@@ -70,12 +70,11 @@
         .card-time { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .occ-link { background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.4); color: #93c5fd; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-decoration: none; }
         .occ-link:hover { background: var(--blue); color: #fff; }
-        .type-tag { background: rgba(148,163,184,0.14); color: #cbd5e1; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
         .comp-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(37,99,235,0.15); border: 1px solid rgba(59,130,246,0.45); padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #bfdbfe; cursor: pointer; }
         .status-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
         .chip-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
         .chip-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
-        .card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .card-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .action-btn { background: #1b2232; border: 1px solid var(--border); color: #cbd5e1; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
         .action-btn:hover { background: #263046; color: #fff; }
         .action-btn.liked { background: rgba(220,38,38,0.22); border-color: var(--red); color: #fca5a5; }
@@ -83,6 +82,16 @@
         .action-btn-approve { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.55); color: #86efac; }
         .action-btn-reject { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.55); color: #fcd34d; }
         .action-btn-del { background: rgba(220,38,38,0.18); border-color: rgba(239,68,68,0.55); color: #fca5a5; }
+        
+        /* Pasek ręcznego oznaczania kategorii dla Admina */
+        .admin-type-box { display: flex; align-items: center; gap: 4px; background: #0c1018; border: 1px solid #1f293d; padding: 3px 6px; border-radius: 8px; margin-left: 2px; }
+        .admin-type-lbl { font-size: 11px; font-weight: 700; color: #64748b; margin-right: 4px; }
+        .type-opt-btn { background: transparent; border: 1px solid transparent; color: #94a3b8; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+        .type-opt-btn:hover { color: #f8fafc; border-color: #334155; }
+        .type-opt-btn.active-news { background: rgba(37,99,235,0.25); border-color: #3b82f6; color: #93c5fd; }
+        .type-opt-btn.active-person { background: rgba(245,158,11,0.25); border-color: var(--amber); color: #fcd34d; }
+        .type-opt-btn.active-author { background: rgba(168,85,247,0.25); border-color: #a855f7; color: #d8b4fe; }
+
         .card-img-wrap { background: #05070b; }
         .card-img-wrap img { width: 100%; height: auto; display: block; }
         .card-ocr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -178,7 +187,7 @@
                     <button type="button" class="filter-btn" id="btnYesterday">Wczoraj</button>
                     <button type="button" class="filter-btn active" id="btnAllDays">Wszystkie dni</button>
                     <button type="button" class="comp-mode-btn" id="compModeBtn">🎬 Generator Kompilacji</button>
-                    <label class="chk-filter" title="Ukrywa belki z podpisem gościa/rozmówcy (niebieskie z kółkiem)">
+                    <label class="chk-filter" title="Ukrywa belki z podpisem gościa/rozmówcy">
                         <input type="checkbox" id="hidePersonChk"> Ukryj podpisy (kropka)
                     </label>
                     <label class="chk-filter" title="Ukrywa podpisy autora reportażu: PRZYGOTOWAŁ / PRZYGOTOWAŁA">
@@ -277,7 +286,6 @@
             logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
             logoutBtn.onclick = async () => { await rpc("rpc_logout"); localStorage.removeItem("paski_session_token"); location.replace("./login.html"); };
 
-            // Domyślnie ukrywamy podpisy z kropką i autorów reportaży (zapamiętywane w localStorage)
             hidePersonChk.checked = localStorage.getItem("paski_hide_person") !== "0";
             hideAuthorChk.checked = localStorage.getItem("paski_hide_author") !== "0";
 
@@ -391,13 +399,44 @@
                     meta.appendChild(occ);
                 }
 
-                if (item.banner_type === "person") { const t = document.createElement("span"); t.className = "type-tag"; t.textContent = "👤 Podpis"; meta.appendChild(t); }
-                else if (item.banner_type === "author") { const t = document.createElement("span"); t.className = "type-tag"; t.textContent = "🎬 Autor"; meta.appendChild(t); }
-
                 if (item.status === "pending") { const ch = document.createElement("span"); ch.className = "status-chip chip-pending"; ch.textContent = "Oczekuje"; meta.appendChild(ch); }
                 else if (item.status === "rejected") { const ch = document.createElement("span"); ch.className = "status-chip chip-rejected"; ch.textContent = "Odrzucony"; meta.appendChild(ch); }
 
                 const actions = document.createElement("div"); actions.className = "card-actions";
+
+                // Pasek ręcznego wyboru typu dla Admina
+                if (IS_ADMIN) {
+                    const typeBox = document.createElement("div");
+                    typeBox.className = "admin-type-box";
+                    typeBox.title = "Ręczna zmiana kategorii paska";
+                    typeBox.innerHTML = `
+                        <span class="admin-type-lbl">Typ:</span>
+                        <button type="button" class="type-opt-btn ${item.banner_type === 'news' ? 'active-news' : ''}" data-t="news">Wiadomość</button>
+                        <button type="button" class="type-opt-btn ${item.banner_type === 'person' ? 'active-person' : ''}" data-t="person">👤 Podpis</button>
+                        <button type="button" class="type-opt-btn ${item.banner_type === 'author' ? 'active-author' : ''}" data-t="author">🎬 Autor</button>
+                    `;
+                    typeBox.querySelectorAll("button").forEach(btn => {
+                        btn.onclick = async () => {
+                            const newType = btn.dataset.t;
+                            if (newType === item.banner_type) return;
+                            const res = await rpc("rpc_admin_set_banner_type", { p_pasek_id: item.id, p_banner_type: newType });
+                            if (res && res.ok) {
+                                item.banner_type = newType;
+                                typeBox.querySelectorAll("button").forEach(b => {
+                                    b.className = "type-opt-btn" + (b.dataset.t === newType ? (" active-" + newType) : "");
+                                });
+                                // Jeśli włączony jest filtr ukrywający i zmieniono na ten typ, ukryj kartę
+                                if ((newType === "person" && hidePersonChk.checked) || (newType === "author" && hideAuthorChk.checked)) {
+                                    card.style.transition = "opacity 0.25s";
+                                    card.style.opacity = "0";
+                                    setTimeout(() => card.remove(), 250);
+                                }
+                            }
+                        };
+                    });
+                    actions.appendChild(typeBox);
+                }
+
                 const likeBtn = document.createElement("button");
                 likeBtn.type = "button"; likeBtn.className = "action-btn" + (item.user_liked ? " liked" : "");
                 likeBtn.textContent = `❤️ ${item.likes_count || 0}`;
