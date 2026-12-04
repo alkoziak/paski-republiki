@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logowanie — Paski Republiki</title>
+    <script src="./config.js"></script>
+    <style>
+        :root { --bg: #090b10; --card: #121620; --border: #232a3b; --text: #f1f5f9; --muted: #94a3b8; --red: #dc2626; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top, #1b1218 0%, var(--bg) 55%);
+            color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .login-card {
+            width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
+            border-top: 4px solid var(--red); border-radius: 12px; padding: 32px 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .badge-tv { background: var(--red); color: #fff; font-weight: 800; font-size: 11px; letter-spacing: 0.08em; padding: 4px 8px; border-radius: 4px; }
+        h1 { font-size: 22px; font-weight: 800; }
+        .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+        .error-box { background: rgba(220,38,38,0.14); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; font-size: 13px; padding: 11px 13px; border-radius: 8px; margin-bottom: 16px; display: none; }
+        .field { margin-bottom: 16px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+        input { width: 100%; padding: 11px 13px; background: #0b0e15; border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 15px; outline: none; }
+        input:focus { border-color: var(--red); }
+        button { width: 100%; margin-top: 8px; padding: 12px; background: var(--red); color: #fff; font-size: 15px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; }
+        button:hover { background: #b91c1c; }
+        button:disabled { opacity: 0.6; cursor: wait; }
+        .footer-note { margin-top: 18px; text-align: center; font-size: 12px; color: var(--muted); }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="brand"><span class="badge-tv">PILNE</span><h1>Paski Republiki</h1></div>
+        <p class="subtitle">Dostęp prywatny — zaloguj się otrzymanymi danymi.</p>
+        <div class="error-box" id="errBox"></div>
+        <form id="loginForm">
+            <div class="field"><label for="username">Nazwa użytkownika</label><input id="username" type="text" required autocomplete="username" autofocus></div>
+            <div class="field"><label for="password">Hasło</label><input id="password" type="password" required autocomplete="current-password"></div>
+            <button type="submit" id="submitBtn">Zaloguj się</button>
+        </form>
+        <p class="footer-note">Konta i hasła są zarządzane wyłącznie przez administratora.</p>
+        <p class="footer-note" style="margin-top:10px;padding-top:10px;border-top:1px solid #232a3b;">
+            Autor strony: <strong style="color:#cbd5e1;">Aleksander Koziak</strong><br>
+            <a href="mailto:koziak.aleksander.10@gmail.com" style="color:#f87171;text-decoration:none;">koziak.aleksander.10@gmail.com</a>
+        </p>
+    </div>
+    <script>
+        (async function () {
+            const cfg = window.PASKI_CONFIG;
+            const tok = localStorage.getItem("paski_session_token");
+            async function rpc(name, body) {
+                const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+                    method: "POST",
+                    headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+                return res.json();
+            }
+            if (tok) {
+                try {
+                    const me = await rpc("rpc_me", { p_token: tok });
+                    if (me && me.ok) { location.replace("./index.html"); return; }
+                } catch (e) {}
+                localStorage.removeItem("paski_session_token");
+            }
+            const form = document.getElementById("loginForm");
+            const errBox = document.getElementById("errBox");
+            const btn = document.getElementById("submitBtn");
+            form.onsubmit = async (e) => {
+                e.preventDefault();
+                errBox.style.display = "none";
+                btn.disabled = true; btn.textContent = "Logowanie...";
+                try {
+                    const data = await rpc("rpc_login", {
+                        p_username: document.getElementById("username").value.trim(),
+                        p_password: document.getElementById("password").value,
+                        p_user_agent: navigator.userAgent || ""
+                    });
+                    if (data && data.ok) {
+                        localStorage.setItem("paski_session_token", data.token);
+                        location.replace("./index.html");
+                    } else {
+                        errBox.textContent = (data && data.error) || "Błąd logowania.";
+                        errBox.style.display = "block";
+                    }
+                } catch (err) {
+                    errBox.textContent = "Błąd połączenia z bazą.";
+                    errBox.style.display = "block";
+                } finally {
+                    btn.disabled = false; btn.textContent = "Zaloguj się";
+                }
+            };
+        })();
+    </script>
+</body>
+</html>
