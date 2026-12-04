@@ -91,7 +91,17 @@
         .type-opt-btn.active-news { background: rgba(37,99,235,0.25); border-color: #3b82f6; color: #93c5fd; }
         .type-opt-btn.active-person { background: rgba(245,158,11,0.25); border-color: var(--amber); color: #fcd34d; }
         .type-opt-btn.active-author { background: rgba(168,85,247,0.25); border-color: #a855f7; color: #d8b4fe; }
-
+.type-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(37, 99, 235, 0.16);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #93c5fd;
+}
         .card-img-wrap { background: #05070b; }
         .card-img-wrap img { width: 100%; height: auto; display: block; }
         .card-ocr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -390,6 +400,25 @@
 
                 const timeEl = document.createElement("div"); timeEl.className = "card-time"; timeEl.textContent = item.created_at;
                 meta.appendChild(timeEl);
+                
+if (item.ai_verified) {
+    const aiChip = document.createElement("span");
+    aiChip.className = "type-tag";
+    aiChip.title = `Zweryfikowane przez ${item.ai_model || 'AI'}`;
+    aiChip.textContent = item.banner_type === "person"
+        ? "🤖 AI: Podpis"
+        : (item.banner_type === "author"
+            ? "🤖 AI: Autor"
+            : "🤖 AI: Wiadomość");
+    meta.appendChild(aiChip);
+} else {
+    const aiPendingChip = document.createElement("span");
+    aiPendingChip.className = "type-tag";
+    aiPendingChip.style.opacity = "0.6";
+    aiPendingChip.textContent = "⏳ AI w kolejce";
+    meta.appendChild(aiPendingChip);
+}
+
 
                 if (item.group_hash) {
                     const occ = document.createElement("a");
@@ -436,6 +465,7 @@
                     });
                     actions.appendChild(typeBox);
                 }
+                
 
                 const likeBtn = document.createElement("button");
                 likeBtn.type = "button"; likeBtn.className = "action-btn" + (item.user_liked ? " liked" : "");
