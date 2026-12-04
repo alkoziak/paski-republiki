@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wystąpienia paska — Paski Republiki</title>
+    <script src="./config.js"></script>
+    <style>
+        :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px 16px 60px; }
+        .container { max-width: 1040px; margin: 0 auto; }
+        .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 2px solid var(--red); }
+        .btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; }
+        .summary-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; padding: 18px; margin-bottom: 22px; }
+        .summary-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+        .summary-stats strong { color: var(--text); }
+        .occ-list { display: flex; flex-direction: column; gap: 14px; }
+        .occ-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .occ-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .occ-img { width: 100%; height: auto; display: block; background: #05070b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar"><h1>Analiza wystąpień paska</h1><a href="./index.html" class="btn">← Wróć do osi czasu</a></div>
+        <div class="summary-card">
+            <div id="repText" style="font-size:17px;font-weight:800;">Ładowanie...</div>
+            <div class="summary-stats" id="repStats"></div>
+        </div>
+        <div class="occ-list" id="occList"></div>
+    </div>
+    <script>
+        (async function () {
+            const cfg = window.PASKI_CONFIG;
+            const tok = localStorage.getItem("paski_session_token");
+            const gh = new URLSearchParams(location.search).get("g") || "";
+            if (!tok) { location.replace("./login.html"); return; }
+            const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/rpc_get_group_occurrences`, {
+                method: "POST",
+                headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+                body: JSON.stringify({ p_token: tok, p_group_hash: gh })
+            });
+            const data = await res.json();
+            if (data.error === "UNAUTHORIZED") { location.replace("./login.html"); return; }
+            const items = data.items || [];
+            if (!items.length) { document.getElementById("repText").textContent = "Nie znaleziono wystąpień."; return; }
+            document.getElementById("repText").textContent = items[0].ocr_text;
+            document.getElementById("repStats").innerHTML = `<span>Liczba wystąpień: <strong>${items.length}</strong></span><span>Pierwsze: <strong>${items[items.length-1].created_at}</strong></span><span>Ostatnie: <strong>${items[0].created_at}</strong></span>`;
+            const list = document.getElementById("occList");
+            items.forEach((it, idx) => {
+                const c = document.createElement("div"); c.className = "occ-card";
+                c.innerHTML = `<div class="occ-head"><strong>#${items.length - idx} &bull; ${it.created_at}</strong><span style="color:#94a3b8">ID #${it.id} &bull; ❤️ ${it.likes_count} &bull; 💬 ${it.comments_count}</span></div>`;
+                const im = document.createElement("img"); im.className = "occ-img"; im.src = it.image_url; im.loading = "lazy";
+                c.appendChild(im); list.appendChild(c);
+            });
+        })();
+    </script>
+</body>
+</html>
