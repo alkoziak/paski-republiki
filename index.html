@@ -1,68 +1,695 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="referrer" content="no-referrer">
-    <meta http-equiv="refresh" content="0; url=https://paski.92-6-221-41.sslip.io/login?next=/?">
-    <title>Paski Republiki — Przekierowanie</title>
-    <script>
-        window.location.replace("https://paski.92-6-221-41.sslip.io/login?next=/?");
-    </script>
+    <title>Paski Republiki — Archiwum i Podgląd NA ŻYWO</title>
+    <script src="./config.js"></script>
     <style>
+        :root {
+            --bg-main: #090b10; --bg-header: #0f131c; --bg-card: #131824; --bg-input: #0b0e16;
+            --border: #232b3d; --text-primary: #f8fafc; --text-secondary: #94a3b8;
+            --red: #dc2626; --red-bright: #ef4444; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #090b10;
-            color: #f8fafc;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            text-align: center;
-        }
-        .box {
-            max-width: 400px;
-            width: 100%;
-            background: #131824;
-            border: 1px solid #232b3d;
-            border-top: 4px solid #dc2626;
-            border-radius: 12px;
-            padding: 28px 22px;
-        }
-        .badge {
-            display: inline-block;
-            background: #dc2626;
-            color: #fff;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 4px 8px;
-            border-radius: 4px;
-            margin-bottom: 10px;
-            letter-spacing: 0.08em;
-        }
-        h1 { font-size: 20px; margin-bottom: 10px; }
-        p { font-size: 14px; color: #94a3b8; margin-bottom: 20px; }
-        .btn {
-            display: inline-block;
-            width: 100%;
-            padding: 12px 16px;
-            background: #dc2626;
-            color: #fff;
-            text-decoration: none;
-            font-weight: 700;
-            border-radius: 8px;
-        }
-        .btn:hover { background: #b91c1c; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; line-height: 1.5; padding-bottom: 95px; }
+        .site-header { background: linear-gradient(180deg, #161b28 0%, var(--bg-header) 100%); border-bottom: 2px solid var(--red); position: sticky; top: 0; z-index: 50; box-shadow: 0 8px 30px rgba(0,0,0,0.45); }
+        .header-inner { max-width: 1100px; margin: 0 auto; padding: 13px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-tag { background: var(--red); color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 0.08em; padding: 4px 9px; border-radius: 4px; }
+        .brand h1 { font-size: 20px; font-weight: 800; }
+        .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .live-pill, .stats-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+        .stats-pill { border-radius: 8px; color: var(--text-secondary); font-weight: 500; }
+        .stats-pill strong { color: var(--text-primary); }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red-bright); }
+        .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.6s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.3); opacity: 0.7; } 100% { transform: scale(1); } }
+        .nav-btn { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
+        .nav-btn:hover { color: var(--text-primary); border-color: #475569; }
+        .nav-btn-admin { border-color: rgba(220,38,38,0.55); color: #fca5a5; }
+        .pending-badge { background: var(--amber); color: #111827; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-left: 4px; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
+        .admin-bar { background: linear-gradient(90deg, rgba(220,38,38,0.12), rgba(19,24,36,0.95)); border: 1px solid rgba(220,38,38,0.35); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .admin-tabs, .admin-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .tab-btn { background: #1b2232; border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .tab-btn.active { background: var(--blue); border-color: #3b82f6; color: #fff; }
+        .tab-btn.active-pending { background: var(--amber); border-color: var(--amber); color: #111827; }
+        .tab-btn.active-rejected { background: var(--red); border-color: var(--red); color: #fff; }
+        .mod-toggle-btn { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid var(--border); }
+        .mod-on { background: rgba(245,158,11,0.2); border-color: var(--amber); color: #fcd34d; }
+        .mod-off { background: rgba(148,163,184,0.1); color: #cbd5e1; }
+        .btn-clear-all { background: rgba(220,38,38,0.18); border: 1px solid rgba(239,68,68,0.55); color: #fca5a5; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .toolbar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .search-wrap { flex: 1 1 250px; }
+        .search-input, .date-input, .sort-select { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary); padding: 9px 13px; border-radius: 8px; font-size: 14px; outline: none; }
+        .search-input { width: 100%; }
+        .date-input { color-scheme: dark; }
+        .quick-dates { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .filter-btn { background: #1b2232; border: 1px solid var(--border); color: var(--text-secondary); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .filter-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+        .comp-mode-btn { background: rgba(37,99,235,0.16); border: 1px solid rgba(59,130,246,0.55); color: #93c5fd; padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .comp-mode-btn.active { background: var(--blue); border-color: #3b82f6; color: #fff; }
+        .toggle-label { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+        .switch { position: relative; width: 42px; height: 22px; display: inline-block; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; background: #273044; border-radius: 999px; transition: 0.2s; }
+        .slider::before { content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
+        .switch input:checked + .slider { background: var(--green); }
+        .switch input:checked + .slider::before { transform: translateX(20px); }
+        .feed { display: flex; flex-direction: column; gap: 16px; }
+        .pasek-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+        .pasek-card.selected-comp { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.4); }
+        .pasek-card.status-pending { border-left-color: var(--amber); }
+        .pasek-card.status-rejected { border-left-color: #64748b; opacity: 0.8; }
+        .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); }
+        .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .card-time { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .occ-link { background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.4); color: #93c5fd; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-decoration: none; }
+        .occ-link:hover { background: var(--blue); color: #fff; }
+        .comp-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(37,99,235,0.15); border: 1px solid rgba(59,130,246,0.45); padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #bfdbfe; cursor: pointer; }
+        .status-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .chip-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
+        .chip-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
+        .card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .action-btn { background: #1b2232; border: 1px solid var(--border); color: #cbd5e1; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
+        .action-btn:hover { background: #263046; color: #fff; }
+        .action-btn.liked { background: rgba(220,38,38,0.22); border-color: var(--red); color: #fca5a5; }
+        .action-btn.copied { background: rgba(34,197,94,0.2); border-color: var(--green); color: #86efac; }
+        .action-btn-approve { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.55); color: #86efac; }
+        .action-btn-reject { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.55); color: #fcd34d; }
+        .action-btn-del { background: rgba(220,38,38,0.18); border-color: rgba(239,68,68,0.55); color: #fca5a5; }
+        .card-img-wrap { background: #05070b; }
+        .card-img-wrap img { width: 100%; height: auto; display: block; }
+        .card-ocr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--text-secondary); background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px; }
+        .pagination-wrap { margin-top: 26px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .page-summary { font-size: 13px; color: var(--text-secondary); }
+        .page-summary strong { color: var(--text-primary); }
+        .page-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .pg-btn { min-width: 36px; height: 36px; padding: 0 10px; background: #1b2232; border: 1px solid var(--border); border-radius: 8px; color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .pg-btn:hover:not(:disabled) { border-color: var(--red); color: #fff; }
+        .pg-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+        .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .pg-dots { color: var(--text-secondary); padding: 0 4px; font-weight: 700; }
+        .comp-dock { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; border-top: 2px solid var(--blue); padding: 12px 18px; z-index: 80; display: none; box-shadow: 0 -10px 30px rgba(0,0,0,0.65); }
+        .comp-dock.visible { display: block; }
+        .comp-dock-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .comp-dock-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn-comp-clear { background: #1e293b; border: 1px solid var(--border); color: #e2e8f0; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .btn-comp-go { background: var(--blue); border: none; color: #fff; padding: 9px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .btn-comp-go:disabled { opacity: 0.45; cursor: not-allowed; }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { width: 100%; max-width: 720px; max-height: 90vh; background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--red); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+        .modal-close { background: #1e293b; border: 1px solid var(--border); color: #fff; padding: 5px 11px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+        .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .modal-preview-img { width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+        .comment-form { display: flex; flex-direction: column; gap: 10px; background: #0b0e16; padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+        .c-input, .c-textarea { background: #121723; border: 1px solid var(--border); color: var(--text-primary); padding: 9px 11px; border-radius: 8px; font-size: 13px; font-family: inherit; }
+        .c-input { width: 220px; max-width: 100%; }
+        .c-textarea { width: 100%; min-height: 68px; resize: vertical; }
+        .c-submit { align-self: flex-start; background: var(--red); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .c-tree { display: flex; flex-direction: column; gap: 10px; }
+        .c-node { background: #0d111a; border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+        .c-children { margin-top: 10px; margin-left: 16px; padding-left: 12px; border-left: 2px solid #2b354b; display: flex; flex-direction: column; gap: 8px; }
+        .c-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; margin-bottom: 6px; }
+        .c-nick { font-weight: 800; }
+        .c-time { color: var(--text-secondary); }
+        .c-text { font-size: 14px; color: #e2e8f0; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+        .c-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .c-btn { background: #1b2232; border: 1px solid var(--border); color: #cbd5e1; padding: 3px 9px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; }
+        .c-btn.liked { background: rgba(220,38,38,0.22); border-color: var(--red); color: #fca5a5; }
+        .c-btn-del { color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+        .c-likes-box { margin-top: 8px; padding: 8px 10px; background: #131926; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; color: var(--text-secondary); display: none; }
+        .c-likes-box.open { display: block; }
+        .c-reply-box { margin-top: 10px; display: none; flex-direction: column; gap: 8px; }
+        .c-reply-box.open { display: flex; }
+        @media (max-width: 640px) { .toggle-label { margin-left: 0; } .pagination-wrap { justify-content: center; } .c-children { margin-left: 8px; padding-left: 8px; } }
     </style>
 </head>
 <body>
-    <div class="box">
-        <span class="badge">PILNE</span>
-        <h1>Paski Republiki</h1>
-        <p>Trwa przenoszenie na serwer... Jeśli przekierowanie nie zadziałało automatycznie, kliknij przycisk poniżej.</p>
-        <a class="btn" href="https://paski.92-6-221-41.sslip.io/login?next=/?">Otwórz Paski Republiki</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand"><span class="brand-tag">PILNE</span><h1>Paski Republiki</h1></div>
+            <div class="header-right">
+                <div class="live-pill"><span class="dot" id="liveDot"></span><span id="liveText">SPRAWDZANIE...</span></div>
+                <div class="stats-pill">Zebrano: <strong id="totalCount">-</strong> (dziś: <strong id="todayCount">-</strong>)</div>
+                <a href="./admin.html" id="adminNavLink" class="nav-btn nav-btn-admin" style="display:none;">
+                    Panel Admina <span class="pending-badge" id="navPendingBadge" style="display:none;">0</span>
+                </a>
+                <button type="button" id="logoutBtn" class="nav-btn">Wyloguj</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="admin-bar" id="adminBar">
+            <div class="admin-tabs">
+                <button type="button" class="tab-btn active" id="tabApproved">Opublikowane</button>
+                <button type="button" class="tab-btn" id="tabPending">Oczekujące (<span id="pendingTabCount">0</span>)</button>
+                <button type="button" class="tab-btn" id="tabRejected">Odrzucone (<span id="rejectedTabCount">0</span>)</button>
+            </div>
+            <div class="admin-controls">
+                <button type="button" id="modToggleBtn" class="mod-toggle-btn mod-off">Tryb moderacji: ...</button>
+                <button type="button" id="clearAllBtn" class="btn-clear-all">Wyczyść całą bazę</button>
+            </div>
+        </section>
+
+        <section class="toolbar">
+            <div class="toolbar-row">
+                <div class="search-wrap"><input type="search" id="searchInput" class="search-input" placeholder="Szukaj w treści pasków (np. Tusk, budżet, szok)..."></div>
+                <input type="date" id="dateInput" class="date-input" aria-label="Wybierz dzień">
+                <select id="sortSelect" class="sort-select" aria-label="Sortowanie">
+                    <option value="newest">Sortuj: Najnowsze</option>
+                    <option value="likes_desc">Najwięcej polubień (❤️ ↓)</option>
+                    <option value="likes_asc">Najmniej polubień (❤️ ↑)</option>
+                    <option value="occurrences_desc">Najczęściej powtarzane (🔁 ↓)</option>
+                </select>
+            </div>
+            <div class="toolbar-row">
+                <div class="quick-dates">
+                    <button type="button" class="filter-btn" id="btnToday">Dzisiaj</button>
+                    <button type="button" class="filter-btn" id="btnYesterday">Wczoraj</button>
+                    <button type="button" class="filter-btn active" id="btnAllDays">Wszystkie dni</button>
+                    <button type="button" class="comp-mode-btn" id="compModeBtn">🎬 Generator Kompilacji</button>
+                </div>
+                <label class="toggle-label">
+                    <span class="switch"><input type="checkbox" id="liveToggle" checked><span class="slider"></span></span>
+                    Auto-odświeżanie (15s)
+                </label>
+            </div>
+        </section>
+
+        <section id="feed" class="feed"></section>
+
+        <nav class="pagination-wrap">
+            <div class="page-summary" id="pageSummary">Ładowanie...</div>
+            <div class="page-buttons" id="pageButtons"></div>
+        </nav>
+
+        <footer style="margin-top:32px;padding:18px 12px;text-align:center;font-size:13px;color:#94a3b8;border-top:1px solid #232b3d;">
+            Autor strony: <strong style="color:#f8fafc;">Aleksander Koziak</strong> &bull;
+            <a href="mailto:koziak.aleksander.10@gmail.com" style="color:#f87171;text-decoration:none;">koziak.aleksander.10@gmail.com</a>
+        </footer>
+    </main>
+
+    <div class="comp-dock" id="compDock">
+        <div class="comp-dock-inner">
+            <div style="font-size:14px;font-weight:700;">🎬 Generator Kompilacji: zaznaczono <strong id="compCount" style="color:#60a5fa;">0</strong> / 20 pasków (min. 2)</div>
+            <div class="comp-dock-actions">
+                <button type="button" class="btn-comp-clear" id="compClearBtn">Odznacz wszystkie</button>
+                <button type="button" class="btn-comp-go" id="compGenerateBtn" disabled>Pobierz kompilację PNG</button>
+            </div>
+        </div>
     </div>
+
+    <div class="modal-backdrop" id="commentsModal">
+        <div class="modal-box">
+            <div class="modal-head"><strong id="modalTitle">Komentarze</strong><button type="button" class="modal-close" id="modalCloseBtn">✕ Zamknij</button></div>
+            <div class="modal-body">
+                <img id="modalImg" class="modal-preview-img" src="" alt="">
+                <form class="comment-form" id="rootCommentForm">
+                    <div><input type="text" id="rootNick" class="c-input" placeholder="Twój nick" maxlength="40" required></div>
+                    <textarea id="rootContent" class="c-textarea" placeholder="Napisz komentarz do paska..." maxlength="1000" required></textarea>
+                    <button type="submit" class="c-submit">Dodaj komentarz</button>
+                </form>
+                <div id="commentsTree" class="c-tree"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (async function () {
+            const cfg = window.PASKI_CONFIG;
+            const TOKEN = localStorage.getItem("paski_session_token");
+            if (!TOKEN) { location.replace("./login.html"); return; }
+
+            async function rpc(name, params) {
+                const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+                    method: "POST",
+                    headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+                    body: JSON.stringify(Object.assign({ p_token: TOKEN }, params || {}))
+                });
+                const data = await res.json();
+                if (data && data.error === "UNAUTHORIZED") {
+                    localStorage.removeItem("paski_session_token");
+                    location.replace("./login.html");
+                    throw new Error("UNAUTHORIZED");
+                }
+                return data;
+            }
+
+            const me = await rpc("rpc_me");
+            if (!me || !me.ok) { localStorage.removeItem("paski_session_token"); location.replace("./login.html"); return; }
+            const CURRENT_USER = me.user.username;
+            const IS_ADMIN = Boolean(me.user.is_admin);
+
+            const feedEl = document.getElementById("feed");
+            const searchInput = document.getElementById("searchInput");
+            const dateInput = document.getElementById("dateInput");
+            const sortSelect = document.getElementById("sortSelect");
+            const btnToday = document.getElementById("btnToday");
+            const btnYesterday = document.getElementById("btnYesterday");
+            const btnAllDays = document.getElementById("btnAllDays");
+            const compModeBtn = document.getElementById("compModeBtn");
+            const liveToggle = document.getElementById("liveToggle");
+            const pageSummary = document.getElementById("pageSummary");
+            const pageButtons = document.getElementById("pageButtons");
+            const liveDot = document.getElementById("liveDot");
+            const liveTxt = document.getElementById("liveText");
+            const totalCountEl = document.getElementById("totalCount");
+            const todayCountEl = document.getElementById("todayCount");
+            const logoutBtn = document.getElementById("logoutBtn");
+            logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
+            logoutBtn.onclick = async () => { await rpc("rpc_logout"); localStorage.removeItem("paski_session_token"); location.replace("./login.html"); };
+
+            const adminBar = document.getElementById("adminBar");
+            const adminNavLink = document.getElementById("adminNavLink");
+            const tabApproved = document.getElementById("tabApproved");
+            const tabPending = document.getElementById("tabPending");
+            const tabRejected = document.getElementById("tabRejected");
+            const pendingTabCount = document.getElementById("pendingTabCount");
+            const rejectedTabCount = document.getElementById("rejectedTabCount");
+            const navPendingBadge = document.getElementById("navPendingBadge");
+            const modToggleBtn = document.getElementById("modToggleBtn");
+            const clearAllBtn = document.getElementById("clearAllBtn");
+            if (IS_ADMIN) { adminBar.style.display = "flex"; adminNavLink.style.display = "inline-block"; }
+
+            const compDock = document.getElementById("compDock");
+            const compCountEl = document.getElementById("compCount");
+            const compClearBtn = document.getElementById("compClearBtn");
+            const compGenerateBtn = document.getElementById("compGenerateBtn");
+            const commentsModal = document.getElementById("commentsModal");
+            const modalCloseBtn = document.getElementById("modalCloseBtn");
+            const modalTitle = document.getElementById("modalTitle");
+            const modalImg = document.getElementById("modalImg");
+            const rootCommentForm = document.getElementById("rootCommentForm");
+            const rootNick = document.getElementById("rootNick");
+            const rootContent = document.getElementById("rootContent");
+            const commentsTree = document.getElementById("commentsTree");
+
+            let currentPage = 1, totalPages = 1, totalMatching = 0;
+            let currentQuery = "", currentDate = "", currentSort = "newest", currentStatus = "approved";
+            let highestId = 0, isLoading = false, debounceTimer = null, moderationEnabled = false, compMode = false, activeModalPasekId = null;
+
+            let selectedIds = [];
+            try { const s = JSON.parse(sessionStorage.getItem("paski_comp_ids") || "[]"); if (Array.isArray(s)) selectedIds = s.slice(0, 20); } catch (e) {}
+            if (selectedIds.length > 0) compMode = true;
+
+            function saveSelection() {
+                try { sessionStorage.setItem("paski_comp_ids", JSON.stringify(selectedIds)); } catch (e) {}
+                compCountEl.textContent = selectedIds.length;
+                compGenerateBtn.disabled = selectedIds.length < 2 || selectedIds.length > 20;
+                compDock.classList.toggle("visible", compMode || selectedIds.length > 0);
+                compModeBtn.classList.toggle("active", compMode);
+            }
+
+            function formatLocalDate(off) {
+                const d = new Date(); d.setDate(d.getDate() + off);
+                return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+            }
+
+            function updateQuickButtons() {
+                btnToday.classList.toggle("active", currentDate === formatLocalDate(0));
+                btnYesterday.classList.toggle("active", currentDate === formatLocalDate(-1));
+                btnAllDays.classList.toggle("active", currentDate === "");
+            }
+
+            function updateModerationUI() {
+                if (!IS_ADMIN) return;
+                modToggleBtn.className = "mod-toggle-btn " + (moderationEnabled ? "mod-on" : "mod-off");
+                modToggleBtn.textContent = moderationEnabled ? "Tryb moderacji: WŁĄCZONY" : "Tryb moderacji: WYŁĄCZONY";
+            }
+
+            function updateAdminTabs() {
+                if (!IS_ADMIN) return;
+                tabApproved.className = "tab-btn" + (currentStatus === "approved" ? " active" : "");
+                tabPending.className = "tab-btn" + (currentStatus === "pending" ? " active-pending" : "");
+                tabRejected.className = "tab-btn" + (currentStatus === "rejected" ? " active-rejected" : "");
+            }
+
+            function copyTextWithFeedback(text, btnEl) {
+                navigator.clipboard?.writeText(text).then(() => {
+                    const o = btnEl.textContent; btnEl.textContent = "Skopiowano!"; btnEl.classList.add("copied");
+                    setTimeout(() => { btnEl.textContent = o; btnEl.classList.remove("copied"); }, 1400);
+                }).catch(() => {});
+            }
+
+            function createCardElement(item) {
+                const isSel = selectedIds.includes(item.id);
+                const card = document.createElement("article");
+                card.className = `pasek-card status-${item.status || "approved"}` + (isSel ? " selected-comp" : "");
+                card.dataset.id = item.id;
+
+                const header = document.createElement("div"); header.className = "card-header";
+                const meta = document.createElement("div"); meta.className = "card-meta";
+
+                if (compMode) {
+                    const lbl = document.createElement("label"); lbl.className = "comp-check-wrap";
+                    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = isSel;
+                    cb.onchange = () => {
+                        if (cb.checked) {
+                            if (selectedIds.length >= 20) { cb.checked = false; alert("Maksymalnie 20 pasków!"); return; }
+                            if (!selectedIds.includes(item.id)) selectedIds.push(item.id);
+                            card.classList.add("selected-comp");
+                        } else {
+                            selectedIds = selectedIds.filter(x => x !== item.id);
+                            card.classList.remove("selected-comp");
+                        }
+                        saveSelection();
+                    };
+                    lbl.append(cb, document.createTextNode("Do kompilacji"));
+                    meta.appendChild(lbl);
+                }
+
+                const timeEl = document.createElement("div"); timeEl.className = "card-time"; timeEl.textContent = item.created_at;
+                meta.appendChild(timeEl);
+
+                if (item.group_hash) {
+                    const occ = document.createElement("a");
+                    occ.className = "occ-link";
+                    occ.href = `./occurrences.html?g=${encodeURIComponent(item.group_hash)}`;
+                    occ.textContent = `🔁 Wystąpił ${item.occurrence_count || 1}x`;
+                    meta.appendChild(occ);
+                }
+
+                if (item.status === "pending") { const ch = document.createElement("span"); ch.className = "status-chip chip-pending"; ch.textContent = "Oczekuje"; meta.appendChild(ch); }
+                else if (item.status === "rejected") { const ch = document.createElement("span"); ch.className = "status-chip chip-rejected"; ch.textContent = "Odrzucony"; meta.appendChild(ch); }
+
+                const actions = document.createElement("div"); actions.className = "card-actions";
+                const likeBtn = document.createElement("button");
+                likeBtn.type = "button"; likeBtn.className = "action-btn" + (item.user_liked ? " liked" : "");
+                likeBtn.textContent = `❤️ ${item.likes_count || 0}`;
+                likeBtn.onclick = async () => {
+                    const r = await rpc("rpc_toggle_pasek_like", { p_pasek_id: item.id });
+                    likeBtn.classList.toggle("liked", Boolean(r.liked));
+                    likeBtn.textContent = `❤️ ${r.likes_count}`;
+                };
+
+                const commBtn = document.createElement("button");
+                commBtn.type = "button"; commBtn.className = "action-btn"; commBtn.dataset.commBtnId = item.id;
+                commBtn.textContent = `💬 Komentarze (${item.comments_count || 0})`;
+                commBtn.onclick = () => openCommentsModal(item);
+
+                const copyBtn = document.createElement("button");
+                copyBtn.type = "button"; copyBtn.className = "action-btn"; copyBtn.textContent = "Kopiuj tekst";
+                copyBtn.onclick = () => copyTextWithFeedback(item.ocr_text, copyBtn);
+
+                const dlBtn = document.createElement("button");
+                dlBtn.type = "button"; dlBtn.className = "action-btn"; dlBtn.textContent = "Pobierz";
+                dlBtn.onclick = async () => {
+                    const b = await fetch(item.image_url).then(r => r.blob());
+                    const u = URL.createObjectURL(b);
+                    const a = document.createElement("a"); a.href = u; a.download = item.image_filename;
+                    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+                };
+
+                actions.append(likeBtn, commBtn, copyBtn, dlBtn);
+
+                if (IS_ADMIN) {
+                    if (item.status !== "approved") {
+                        const ab = document.createElement("button"); ab.type = "button"; ab.className = "action-btn action-btn-approve"; ab.textContent = "✓ Akceptuj";
+                        ab.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "approved" }); card.remove(); refreshStats(); };
+                        actions.appendChild(ab);
+                    }
+                    if (item.status !== "rejected") {
+                        const rb = document.createElement("button"); rb.type = "button"; rb.className = "action-btn action-btn-reject"; rb.textContent = "✕ Odrzuć";
+                        rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); card.remove(); refreshStats(); };
+                        actions.appendChild(rb);
+                    }
+                    const db = document.createElement("button"); db.type = "button"; db.className = "action-btn action-btn-del"; db.textContent = "Usuń";
+                    db.onclick = async () => {
+                        if (!confirm("Usunąć ten pasek trwale?")) return;
+                        await rpc("rpc_admin_delete_pasek", { p_pasek_id: item.id });
+                        selectedIds = selectedIds.filter(x => x !== item.id); saveSelection(); card.remove(); refreshStats();
+                    };
+                    actions.appendChild(db);
+                }
+
+                header.append(meta, actions);
+                const imgWrap = document.createElement("div"); imgWrap.className = "card-img-wrap";
+                const img = document.createElement("img"); img.src = item.image_url; img.alt = item.ocr_text; img.loading = "lazy"; img.decoding = "async";
+                imgWrap.appendChild(img);
+                const ocrHidden = document.createElement("div"); ocrHidden.className = "card-ocr"; ocrHidden.textContent = item.ocr_text;
+                card.append(header, imgWrap, ocrHidden);
+                return card;
+            }
+
+            async function openCommentsModal(item) {
+                activeModalPasekId = item.id;
+                modalTitle.textContent = `Komentarze • ${item.created_at}`;
+                modalImg.src = item.image_url;
+                if (!rootNick.value) rootNick.value = CURRENT_USER;
+                rootContent.value = "";
+                commentsModal.classList.add("open");
+                await loadComments(item.id);
+            }
+            modalCloseBtn.onclick = () => { commentsModal.classList.remove("open"); activeModalPasekId = null; };
+            commentsModal.addEventListener("click", (e) => { if (e.target === commentsModal) { commentsModal.classList.remove("open"); activeModalPasekId = null; } });
+
+            async function loadComments(pasekId) {
+                commentsTree.innerHTML = "<div style='color:#94a3b8;font-size:13px;'>Ładowanie...</div>";
+                const data = await rpc("rpc_get_comments", { p_pasek_id: pasekId });
+                const list = data.comments || [];
+                const btn = document.querySelector(`[data-comm-btn-id="${pasekId}"]`);
+                if (btn) btn.textContent = `💬 Komentarze (${list.length})`;
+                renderCommentTree(list);
+            }
+
+            function renderCommentTree(flatList) {
+                commentsTree.innerHTML = "";
+                if (flatList.length === 0) { commentsTree.innerHTML = "<div style='color:#94a3b8;font-size:13px;'>Brak komentarzy. Napisz pierwszy!</div>"; return; }
+                const byId = {}, roots = [];
+                flatList.forEach(c => { byId[c.id] = Object.assign({}, c, { children: [] }); });
+                flatList.forEach(c => { if (c.parent_id && byId[c.parent_id]) byId[c.parent_id].children.push(byId[c.id]); else roots.push(byId[c.id]); });
+
+                function buildNode(node) {
+                    const box = document.createElement("div"); box.className = "c-node";
+                    const top = document.createElement("div"); top.className = "c-top";
+                    const nickEl = document.createElement("span"); nickEl.className = "c-nick"; nickEl.textContent = node.nickname;
+                    const timeEl = document.createElement("span"); timeEl.className = "c-time"; timeEl.textContent = node.created_at;
+                    top.append(nickEl, timeEl);
+
+                    const body = document.createElement("div"); body.className = "c-text"; body.textContent = node.content;
+                    const acts = document.createElement("div"); acts.className = "c-actions";
+
+                    const likeBtn = document.createElement("button"); likeBtn.type = "button";
+                    likeBtn.className = "c-btn" + (node.user_liked ? " liked" : "");
+                    likeBtn.textContent = `👍 ${node.likes_count || 0}`;
+
+                    const listBtn = document.createElement("button"); listBtn.type = "button"; listBtn.className = "c-btn";
+                    listBtn.textContent = `Lista polubień (${(node.likes_list || []).length})`;
+
+                    const likesBox = document.createElement("div"); likesBox.className = "c-likes-box";
+                    const fillLikes = (arr) => { likesBox.textContent = (!arr || !arr.length) ? "Brak polubień." : "Polubili: " + arr.map(x => `${x.nickname} (${x.created_at})`).join(", "); };
+                    fillLikes(node.likes_list);
+
+                    likeBtn.onclick = async () => {
+                        const r = await rpc("rpc_toggle_comment_like", { p_comment_id: node.id, p_nickname: rootNick.value.trim() || CURRENT_USER });
+                        likeBtn.classList.toggle("liked", Boolean(r.liked));
+                        likeBtn.textContent = `👍 ${r.likes_count}`;
+                        listBtn.textContent = `Lista polubień (${r.likes_count})`;
+                        fillLikes(r.likes_list);
+                    };
+                    listBtn.onclick = () => likesBox.classList.toggle("open");
+
+                    const replyBtn = document.createElement("button"); replyBtn.type = "button"; replyBtn.className = "c-btn"; replyBtn.textContent = "↳ Odpowiedz";
+                    const replyBox = document.createElement("form"); replyBox.className = "c-reply-box";
+                    const rNick = document.createElement("input"); rNick.type = "text"; rNick.className = "c-input"; rNick.value = rootNick.value || CURRENT_USER; rNick.required = true;
+                    const rTxt = document.createElement("textarea"); rTxt.className = "c-textarea"; rTxt.placeholder = "Twoja odpowiedź..."; rTxt.required = true;
+                    const rSend = document.createElement("button"); rSend.type = "submit"; rSend.className = "c-submit"; rSend.textContent = "Wyślij";
+                    replyBox.append(rNick, rTxt, rSend);
+                    replyBtn.onclick = () => replyBox.classList.toggle("open");
+                    replyBox.onsubmit = async (e) => {
+                        e.preventDefault();
+                        const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rNick.value, p_content: rTxt.value, p_parent_id: node.id });
+                        const c = res.comments || [];
+                        const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"]`); if (b) b.textContent = `💬 Komentarze (${c.length})`;
+                        renderCommentTree(c);
+                    };
+
+                    acts.append(likeBtn, listBtn, replyBtn);
+                    if (IS_ADMIN) {
+                        const db = document.createElement("button"); db.type = "button"; db.className = "c-btn c-btn-del"; db.textContent = "🗑 Usuń";
+                        db.onclick = async () => { if (!confirm("Usunąć komentarz?")) return; await rpc("rpc_admin_delete_comment", { p_comment_id: node.id }); await loadComments(activeModalPasekId); };
+                        acts.appendChild(db);
+                    }
+                    box.append(top, body, acts, likesBox, replyBox);
+                    if (node.children.length > 0) {
+                        const cw = document.createElement("div"); cw.className = "c-children";
+                        node.children.forEach(ch => cw.appendChild(buildNode(ch)));
+                        box.appendChild(cw);
+                    }
+                    return box;
+                }
+                roots.forEach(r => commentsTree.appendChild(buildNode(r)));
+            }
+
+            rootCommentForm.onsubmit = async (e) => {
+                e.preventDefault();
+                if (!activeModalPasekId) return;
+                const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rootNick.value, p_content: rootContent.value });
+                if (res.error) { alert(res.error); return; }
+                rootContent.value = "";
+                const c = res.comments || [];
+                const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"]`); if (b) b.textContent = `💬 Komentarze (${c.length})`;
+                renderCommentTree(c);
+            };
+
+            // GENERATOR KOMPILACJI PNG W PRZEGLĄDARCE (HTML5 CANVAS - ZERO OBCIĄŻENIA SERWERA!)
+            compModeBtn.onclick = () => { compMode = !compMode; saveSelection(); loadPage(currentPage); };
+            compClearBtn.onclick = () => {
+                selectedIds = []; saveSelection();
+                document.querySelectorAll(".pasek-card.selected-comp").forEach(el => el.classList.remove("selected-comp"));
+                document.querySelectorAll(".comp-check-wrap input").forEach(cb => { cb.checked = false; });
+            };
+            compGenerateBtn.onclick = async () => {
+                if (selectedIds.length < 2 || selectedIds.length > 20) return;
+                const orig = compGenerateBtn.textContent;
+                compGenerateBtn.disabled = true; compGenerateBtn.textContent = "Sklejanie PNG...";
+                try {
+                    const data = await rpc("rpc_get_paski_by_ids", { p_ids: selectedIds });
+                    const items = data.items || [];
+                    if (items.length < 2) { alert("Nie znaleziono wybranych pasków."); return; }
+
+                    const loadImg = (url) => new Promise((resolve, reject) => {
+                        const im = new Image(); im.crossOrigin = "anonymous";
+                        im.onload = () => resolve(im); im.onerror = () => reject(new Error("Błąd ładowania " + url));
+                        im.src = url;
+                    });
+                    const imgs = await Promise.all(items.map(it => loadImg(it.image_url)));
+                    const targetW = 1080;
+                    const heights = imgs.map(im => Math.max(20, Math.round(im.height * targetW / im.width)));
+                    const totalH = heights.reduce((a, b) => a + b, 0);
+
+                    const canvas = document.createElement("canvas");
+                    canvas.width = targetW; canvas.height = totalH;
+                    const ctx = canvas.getContext("2d");
+                    let y = 0;
+                    for (let i = 0; i < imgs.length; i++) {
+                        ctx.drawImage(imgs[i], 0, y, targetW, heights[i]);
+                        y += heights[i];
+                    }
+                    canvas.toBlob((blob) => {
+                        const u = URL.createObjectURL(blob);
+                        const a = document.createElement("a"); a.href = u; a.download = `kompilacja_paskow_${Date.now()}.png`;
+                        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+                    }, "image/png");
+                } catch (e) {
+                    alert("Nie udało się wygenerować kompilacji: " + e.message);
+                } finally {
+                    compGenerateBtn.textContent = orig;
+                    compGenerateBtn.disabled = selectedIds.length < 2 || selectedIds.length > 20;
+                }
+            };
+
+            function renderPagination() {
+                pageSummary.innerHTML = `Strona <strong>${currentPage}</strong> z <strong>${totalPages}</strong> &bull; Wyników: <strong>${totalMatching}</strong>`;
+                pageButtons.innerHTML = "";
+                const mkBtn = (label, target, disabled, active) => {
+                    const b = document.createElement("button"); b.type = "button";
+                    b.className = "pg-btn" + (active ? " active" : ""); b.textContent = label; b.disabled = disabled;
+                    if (!disabled && !active) b.onclick = () => { loadPage(target); window.scrollTo({ top: 0, behavior: "smooth" }); };
+                    return b;
+                };
+                pageButtons.appendChild(mkBtn("« Pierwsza", 1, currentPage <= 1, false));
+                pageButtons.appendChild(mkBtn("‹ Poprzednia", currentPage - 1, currentPage <= 1, false));
+                const pages = [];
+                for (let p = 1; p <= totalPages; p++) if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) pages.push(p);
+                let prev = 0;
+                for (const p of pages) {
+                    if (prev && p - prev > 1) { const d = document.createElement("span"); d.className = "pg-dots"; d.textContent = "..."; pageButtons.appendChild(d); }
+                    pageButtons.appendChild(mkBtn(String(p), p, false, p === currentPage)); prev = p;
+                }
+                pageButtons.appendChild(mkBtn("Następna ›", currentPage + 1, currentPage >= totalPages, false));
+                pageButtons.appendChild(mkBtn("Ostatnia »", totalPages, currentPage >= totalPages, false));
+            }
+
+            async function loadPage(pageNum) {
+                if (isLoading) return;
+                isLoading = true; currentPage = Math.max(1, pageNum); highestId = 0; feedEl.innerHTML = "";
+                try {
+                    const data = await rpc("rpc_get_paski", {
+                        p_q: currentQuery, p_date: currentDate, p_sort: currentSort,
+                        p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20
+                    });
+                    totalMatching = data.total || 0; totalPages = data.total_pages || 1;
+                    if (currentPage > totalPages) currentPage = totalPages;
+                    const items = data.items || [];
+                    if (items.length === 0) {
+                        const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków spełniających wybrane kryteria."; feedEl.appendChild(empty);
+                    } else {
+                        for (const item of items) { if (item.id > highestId) highestId = item.id; feedEl.appendChild(createCardElement(item)); }
+                    }
+                    renderPagination();
+                } finally { isLoading = false; }
+            }
+
+            async function pollLiveUpdates() {
+                if (!liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || document.hidden) return;
+                try {
+                    const data = await rpc("rpc_get_paski", {
+                        p_q: currentQuery, p_date: currentDate, p_sort: "newest",
+                        p_status: IS_ADMIN ? currentStatus : "approved", p_after_id: highestId
+                    });
+                    const items = data.items || [];
+                    if (items.length > 0) {
+                        totalMatching = data.total || totalMatching;
+                        feedEl.querySelector(".empty-state")?.remove();
+                        for (const item of [...items].reverse()) {
+                            if (!feedEl.querySelector(`[data-id="${item.id}"]`)) { if (item.id > highestId) highestId = item.id; feedEl.prepend(createCardElement(item)); }
+                        }
+                        renderPagination();
+                    }
+                } catch (e) {}
+            }
+
+            async function refreshStats() {
+                if (document.hidden) return;
+                try {
+                    const stats = await rpc("rpc_get_stats");
+                    totalCountEl.textContent = stats.total_count; todayCountEl.textContent = stats.today_count;
+                    liveDot.classList.toggle("online", Boolean(stats.worker_alive));
+                    liveTxt.textContent = stats.worker_alive ? "NA ŻYWO" : "OFFLINE";
+                    moderationEnabled = Boolean(stats.moderation_mode);
+                    updateModerationUI();
+                    if (IS_ADMIN) {
+                        pendingTabCount.textContent = stats.pending_count || 0;
+                        rejectedTabCount.textContent = stats.rejected_count || 0;
+                        navPendingBadge.style.display = stats.pending_count > 0 ? "inline-block" : "none";
+                        navPendingBadge.textContent = stats.pending_count;
+                    }
+                } catch (e) {}
+            }
+
+            if (IS_ADMIN) {
+                tabApproved.onclick = () => { currentStatus = "approved"; updateAdminTabs(); loadPage(1); };
+                tabPending.onclick = () => { currentStatus = "pending"; updateAdminTabs(); loadPage(1); };
+                tabRejected.onclick = () => { currentStatus = "rejected"; updateAdminTabs(); loadPage(1); };
+                modToggleBtn.onclick = async () => {
+                    const r = await rpc("rpc_admin_set_moderation", { p_enabled: !moderationEnabled });
+                    moderationEnabled = Boolean(r.moderation_mode); updateModerationUI();
+                };
+                clearAllBtn.onclick = async () => {
+                    if (!confirm("Na pewno usunąć WSZYSTKIE paski z bazy?")) return;
+                    await rpc("rpc_admin_clear_paski", { p_scope: "all" }); loadPage(1); refreshStats();
+                };
+            }
+
+            searchInput.addEventListener("input", () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(() => { currentQuery = searchInput.value.trim(); loadPage(1); }, 300); });
+            dateInput.addEventListener("change", () => { currentDate = dateInput.value; updateQuickButtons(); loadPage(1); });
+            sortSelect.addEventListener("change", () => { currentSort = sortSelect.value; loadPage(1); });
+            btnToday.onclick = () => { currentDate = formatLocalDate(0); dateInput.value = currentDate; updateQuickButtons(); loadPage(1); };
+            btnYesterday.onclick = () => { currentDate = formatLocalDate(-1); dateInput.value = currentDate; updateQuickButtons(); loadPage(1); };
+            btnAllDays.onclick = () => { currentDate = ""; dateInput.value = ""; updateQuickButtons(); loadPage(1); };
+
+            setInterval(() => { refreshStats(); if (liveToggle.checked) pollLiveUpdates(); }, 15000);
+            saveSelection(); updateQuickButtons(); updateAdminTabs(); refreshStats(); loadPage(1);
+        })();
+    </script>
 </body>
 </html>
