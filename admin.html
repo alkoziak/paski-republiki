@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -46,12 +45,15 @@
         .mod-item-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
         .mod-item img { width: 100%; height: auto; display: block; }
         .stream-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #0b0e15; }
+        /* Pasek postępu AI */
+        .progress-bar-bg { width: 100%; height: 12px; background: #0b0e16; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); transition: width 0.4s ease; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="topbar">
-            <h1>Panel Administratora — Transmisja, Moderacja, Konta</h1>
+            <h1>Panel Administratora — Paski Republiki</h1>
             <div class="actions">
                 <a class="btn" href="./index.html">← Wróć do pasków</a>
                 <button class="btn" id="logoutBtn">Wyloguj</button>
@@ -59,6 +61,32 @@
         </div>
         <div id="alertBox" class="alert"></div>
         <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- SEKCJA: STATUS SZTUCZNEJ INTELIGENCJI (AI VERIFICATION) -->
+        <div class="section" style="border-top: 3px solid #3b82f6;">
+            <div class="section-head">
+                <h2>🤖 Status Sztucznej Inteligencji (Google Gemini AI)</h2>
+                <span class="pill pill-ok" id="aiStatusPill">Działa w tle na serwerze</span>
+            </div>
+            <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+                    <span>Postęp weryfikacji bazy przez AI:</span>
+                    <span id="aiProgressText">Ładowanie...</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="aiProgressBar" style="width: 0%;"></div>
+                </div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+                    Robot na serwerze Oracle autonomicznie weryfikuje bazę w tle (1 zapytanie co ~10s). Nowe napływające paski są klasyfikowane na bieżąco.
+                </div>
+            </div>
+            <div class="box-row" style="margin-top:14px;margin-bottom:0;">
+                <div>
+                    <div><strong>Ostatnia akcja AI:</strong> <span id="aiLastAction">-</span></div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:4px;">Model: <code id="aiModelText">Gemini Flash</code> &bull; Ostatni błąd / status API: <span id="aiLastErrorText" style="color:#86efac;">Brak błędów (OK)</span></div>
+                </div>
+            </div>
+        </div>
 
         <!-- ŹRÓDŁO TRANSMISJI YOUTUBE -->
         <div class="section">
@@ -69,7 +97,7 @@
             <div class="box-row">
                 <div>
                     <div><strong>Aktualnie używany URL przez robota:</strong> <code id="activeUrlText">-</code></div>
-                    <div style="font-size:12px;color:var(--muted);margin-top:4px;">Tryb ustawiony w bazie: <strong id="overrideText">AUTO</strong> &bull; Ostatni sygnał robota: <span id="hbText">-</span></div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:4px;">Tryb w bazie: <strong id="overrideText">AUTO</strong> &bull; Ostatni sygnał: <span id="hbText">-</span></div>
                 </div>
                 <button type="button" class="btn btn-ok btn-sm" id="setAutoBtn">Przywróć tryb AUTO</button>
             </div>
@@ -147,7 +175,7 @@
                 const d = await rpc("rpc_admin_dashboard");
                 if (d.error === "FORBIDDEN" || d.error === "UNAUTHORIZED") { location.replace("./index.html"); return; }
 
-                const ps = d.paski_stats, au = d.auth_stats;
+                const ps = d.paski_stats, au = d.auth_stats, ai = d.ai_stats || {};
                 document.getElementById("statsGrid").innerHTML = `
                     <div class="stat-card"><div class="stat-label">Oczekujące</div><div class="stat-val" style="color:#fcd34d">${ps.pending}</div></div>
                     <div class="stat-card"><div class="stat-label">Opublikowane</div><div class="stat-val">${ps.approved}</div></div>
@@ -155,6 +183,31 @@
                     <div class="stat-card"><div class="stat-label">Aktywne sesje</div><div class="stat-val" style="color:#4ade80">${au.active_sessions}</div></div>
                     <div class="stat-card"><div class="stat-label">Logowania (dziś / łącznie)</div><div class="stat-val">${au.today_logins} / ${au.success_logins}</div></div>
                     <div class="stat-card"><div class="stat-label">Nieudane próby</div><div class="stat-val" style="color:#f87171">${au.failed_logins}</div></div>`;
+
+                // Pasek postępu AI
+                const percent = ai.percent || 0;
+                document.getElementById("aiProgressBar").style.width = percent + "%";
+                document.getElementById("aiProgressText").textContent = `${ai.verified || 0} z ${ai.total || 0} (${percent}%)`;
+
+                const aiDet = (ai.status_details) || {};
+                if (aiDet.last_classified_id) {
+                    const icon = aiDet.last_type === "person" ? "👤 Podpis" : (aiDet.last_type === "author" ? "🎬 Autor" : "📰 News");
+                    document.getElementById("aiLastAction").textContent = `ID #${aiDet.last_classified_id} ➔ ${icon} ("${aiDet.last_text || ''}") o ${aiDet.last_ts || ''}`;
+                } else {
+                    document.getElementById("aiLastAction").textContent = "Oczekiwanie na pierwsze zapytanie w tle...";
+                }
+
+                if (aiDet.last_error) {
+                    document.getElementById("aiLastErrorText").textContent = aiDet.last_error;
+                    document.getElementById("aiLastErrorText").style.color = "#fca5a5";
+                    document.getElementById("aiStatusPill").textContent = "Przerwa API / Odpoczynek";
+                    document.getElementById("aiStatusPill").className = "pill pill-err";
+                } else {
+                    document.getElementById("aiLastErrorText").textContent = "Brak błędów (Połączenie z Google OK)";
+                    document.getElementById("aiLastErrorText").style.color = "#86efac";
+                    document.getElementById("aiStatusPill").textContent = "Działa w tle na serwerze";
+                    document.getElementById("aiStatusPill").className = "pill pill-ok";
+                }
 
                 // Transmisja
                 const hb = d.worker_heartbeat || {};
@@ -251,7 +304,7 @@
                 let val = document.getElementById("manualStreamInput").value.trim();
                 if (/^[A-Za-z0-9_-]{11}$/.test(val)) val = `https://www.youtube.com/watch?v=${val}`;
                 await rpc("rpc_admin_set_stream_override", { p_url: val });
-                showMsg("Zapisano ręczny URL transmisji! Robot przełączy się w ciągu kilkunastu sekund.");
+                showMsg("Zapisano ręczny URL transmisji!");
                 e.target.reset(); refreshAll();
             };
 
@@ -262,7 +315,7 @@
 
             document.getElementById("scanStreamsBtn").onclick = async () => {
                 const btn = document.getElementById("scanStreamsBtn");
-                btn.disabled = true; btn.textContent = "⏳ Skanowanie kanału (ok. 10–15s)...";
+                btn.disabled = true; btn.textContent = "⏳ Skanowanie kanału...";
                 await rpc("rpc_admin_request_scan");
                 for (let i = 0; i < 8; i++) {
                     await new Promise(r => setTimeout(r, 3000));
@@ -272,6 +325,7 @@
                 btn.disabled = false; btn.textContent = "🔍 Skanuj aktywne transmisje teraz";
             };
 
+            setInterval(refreshAll, 12000);
             refreshAll();
         })();
     </script>
