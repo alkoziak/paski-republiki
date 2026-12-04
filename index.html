@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -52,6 +51,8 @@
         .filter-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
         .comp-mode-btn { background: rgba(37,99,235,0.16); border: 1px solid rgba(59,130,246,0.55); color: #93c5fd; padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
         .comp-mode-btn.active { background: var(--blue); border-color: #3b82f6; color: #fff; }
+        .chk-filter { display: inline-flex; align-items: center; gap: 7px; background: #1b2232; border: 1px solid var(--border); padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #cbd5e1; cursor: pointer; user-select: none; }
+        .chk-filter input { width: 14px; height: 14px; accent-color: var(--red); cursor: pointer; }
         .toggle-label { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
         .switch { position: relative; width: 42px; height: 22px; display: inline-block; }
         .switch input { opacity: 0; width: 0; height: 0; }
@@ -69,6 +70,7 @@
         .card-time { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .occ-link { background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.4); color: #93c5fd; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-decoration: none; }
         .occ-link:hover { background: var(--blue); color: #fff; }
+        .type-tag { background: rgba(148,163,184,0.14); color: #cbd5e1; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
         .comp-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(37,99,235,0.15); border: 1px solid rgba(59,130,246,0.45); padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #bfdbfe; cursor: pointer; }
         .status-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
         .chip-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
@@ -176,6 +178,12 @@
                     <button type="button" class="filter-btn" id="btnYesterday">Wczoraj</button>
                     <button type="button" class="filter-btn active" id="btnAllDays">Wszystkie dni</button>
                     <button type="button" class="comp-mode-btn" id="compModeBtn">🎬 Generator Kompilacji</button>
+                    <label class="chk-filter" title="Ukrywa belki z podpisem gościa/rozmówcy (niebieskie z kółkiem)">
+                        <input type="checkbox" id="hidePersonChk"> Ukryj podpisy (kropka)
+                    </label>
+                    <label class="chk-filter" title="Ukrywa podpisy autora reportażu: PRZYGOTOWAŁ / PRZYGOTOWAŁA">
+                        <input type="checkbox" id="hideAuthorChk"> Ukryj autorów (Przygotował/a)
+                    </label>
                 </div>
                 <label class="toggle-label">
                     <span class="switch"><input type="checkbox" id="liveToggle" checked><span class="slider"></span></span>
@@ -256,6 +264,8 @@
             const btnYesterday = document.getElementById("btnYesterday");
             const btnAllDays = document.getElementById("btnAllDays");
             const compModeBtn = document.getElementById("compModeBtn");
+            const hidePersonChk = document.getElementById("hidePersonChk");
+            const hideAuthorChk = document.getElementById("hideAuthorChk");
             const liveToggle = document.getElementById("liveToggle");
             const pageSummary = document.getElementById("pageSummary");
             const pageButtons = document.getElementById("pageButtons");
@@ -266,6 +276,10 @@
             const logoutBtn = document.getElementById("logoutBtn");
             logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
             logoutBtn.onclick = async () => { await rpc("rpc_logout"); localStorage.removeItem("paski_session_token"); location.replace("./login.html"); };
+
+            // Domyślnie ukrywamy podpisy z kropką i autorów reportaży (zapamiętywane w localStorage)
+            hidePersonChk.checked = localStorage.getItem("paski_hide_person") !== "0";
+            hideAuthorChk.checked = localStorage.getItem("paski_hide_author") !== "0";
 
             const adminBar = document.getElementById("adminBar");
             const adminNavLink = document.getElementById("adminNavLink");
@@ -376,6 +390,9 @@
                     occ.textContent = `🔁 Wystąpił ${item.occurrence_count || 1}x`;
                     meta.appendChild(occ);
                 }
+
+                if (item.banner_type === "person") { const t = document.createElement("span"); t.className = "type-tag"; t.textContent = "👤 Podpis"; meta.appendChild(t); }
+                else if (item.banner_type === "author") { const t = document.createElement("span"); t.className = "type-tag"; t.textContent = "🎬 Autor"; meta.appendChild(t); }
 
                 if (item.status === "pending") { const ch = document.createElement("span"); ch.className = "status-chip chip-pending"; ch.textContent = "Oczekuje"; meta.appendChild(ch); }
                 else if (item.status === "rejected") { const ch = document.createElement("span"); ch.className = "status-chip chip-rejected"; ch.textContent = "Odrzucony"; meta.appendChild(ch); }
@@ -540,7 +557,6 @@
                 renderCommentTree(c);
             };
 
-            // GENERATOR KOMPILACJI PNG W PRZEGLĄDARCE (HTML5 CANVAS - ZERO OBCIĄŻENIA SERWERA!)
             compModeBtn.onclick = () => { compMode = !compMode; saveSelection(); loadPage(currentPage); };
             compClearBtn.onclick = () => {
                 selectedIds = []; saveSelection();
@@ -615,7 +631,8 @@
                 try {
                     const data = await rpc("rpc_get_paski", {
                         p_q: currentQuery, p_date: currentDate, p_sort: currentSort,
-                        p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20
+                        p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20,
+                        p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked
                     });
                     totalMatching = data.total || 0; totalPages = data.total_pages || 1;
                     if (currentPage > totalPages) currentPage = totalPages;
@@ -634,7 +651,8 @@
                 try {
                     const data = await rpc("rpc_get_paski", {
                         p_q: currentQuery, p_date: currentDate, p_sort: "newest",
-                        p_status: IS_ADMIN ? currentStatus : "approved", p_after_id: highestId
+                        p_status: IS_ADMIN ? currentStatus : "approved", p_after_id: highestId,
+                        p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked
                     });
                     const items = data.items || [];
                     if (items.length > 0) {
@@ -679,6 +697,9 @@
                     await rpc("rpc_admin_clear_paski", { p_scope: "all" }); loadPage(1); refreshStats();
                 };
             }
+
+            hidePersonChk.onchange = () => { localStorage.setItem("paski_hide_person", hidePersonChk.checked ? "1" : "0"); loadPage(1); };
+            hideAuthorChk.onchange = () => { localStorage.setItem("paski_hide_author", hideAuthorChk.checked ? "1" : "0"); loadPage(1); };
 
             searchInput.addEventListener("input", () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(() => { currentQuery = searchInput.value.trim(); loadPage(1); }, 300); });
             dateInput.addEventListener("change", () => { currentDate = dateInput.value; updateQuickButtons(); loadPage(1); });
