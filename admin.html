@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administratora — Paski Republiki</title>
+    <script src="./config.js"></script>
+    <style>
+        :root { --bg: #090b10; --card: #121620; --input: #0b0e16; --border: #232a3b; --text: #f1f5f9; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 24px 16px 60px; }
+        .container { max-width: 1180px; margin: 0 auto; }
+        .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 2px solid var(--red); }
+        h1 { font-size: 22px; font-weight: 800; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn { display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
+        .btn-blue { background: rgba(37,99,235,0.2); border-color: #3b82f6; color: #93c5fd; }
+        .btn-ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
+        .btn-warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.5); color: #fcd34d; }
+        .btn-danger { background: rgba(220,38,38,0.16); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+        .alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; font-weight: 600; display: none; }
+        .alert-ok { background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.45); color: #86efac; }
+        .alert-err { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+        .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+        .stat-val { font-size: 26px; font-weight: 800; }
+        .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 22px; overflow-x: auto; }
+        .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+        .box-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 10px; background: rgba(255,255,255,0.025); border: 1px solid var(--border); margin-bottom: 14px; }
+        .input { background: var(--input); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 13px; outline: none; }
+        .user-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 18px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+        .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .pill-ok { background: rgba(34,197,94,0.15); color: #86efac; }
+        .pill-err { background: rgba(239,68,68,0.15); color: #fca5a5; }
+        .pill-admin { background: rgba(220,38,38,0.25); color: #fecaca; }
+        .ua-cell { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; }
+        .inline-forms { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .mod-item { border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 10px; overflow: hidden; background: #0b0e15; margin-bottom: 12px; }
+        .mod-item-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+        .mod-item img { width: 100%; height: auto; display: block; }
+        .stream-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #0b0e15; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h1>Panel Administratora — Transmisja, Moderacja, Konta</h1>
+            <div class="actions">
+                <a class="btn" href="./index.html">← Wróć do pasków</a>
+                <button class="btn" id="logoutBtn">Wyloguj</button>
+            </div>
+        </div>
+        <div id="alertBox" class="alert"></div>
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- ŹRÓDŁO TRANSMISJI YOUTUBE -->
+        <div class="section">
+            <div class="section-head">
+                <h2>Źródło transmisji TV Republika (Tryb AUTO / Ręczny)</h2>
+                <button type="button" class="btn btn-blue" id="scanStreamsBtn">🔍 Skanuj aktywne transmisje teraz</button>
+            </div>
+            <div class="box-row">
+                <div>
+                    <div><strong>Aktualnie używany URL przez robota:</strong> <code id="activeUrlText">-</code></div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:4px;">Tryb ustawiony w bazie: <strong id="overrideText">AUTO</strong> &bull; Ostatni sygnał robota: <span id="hbText">-</span></div>
+                </div>
+                <button type="button" class="btn btn-ok btn-sm" id="setAutoBtn">Przywróć tryb AUTO</button>
+            </div>
+            <form class="user-form" id="manualStreamForm">
+                <input class="input" type="text" id="manualStreamInput" style="flex:1 1 300px;" placeholder="Wklej ID filmu (np. dzntyCTgJMQ) lub pełny link YouTube..." required>
+                <button type="submit" class="btn btn-primary">Ustaw tę transmisję ręcznie</button>
+            </form>
+            <div id="streamsList"></div>
+        </div>
+
+        <!-- MODERACJA -->
+        <div class="section">
+            <div class="section-head">
+                <h2>Tryb moderacji i kolejka akceptacji</h2>
+                <button type="button" class="btn btn-danger btn-sm" id="clearRejectedBtn" style="display:none;">Usuń odrzucone</button>
+            </div>
+            <div class="box-row">
+                <div id="modStatusDesc">-</div>
+                <button type="button" class="btn" id="modToggleBtn">-</button>
+            </div>
+            <div id="pendingList"></div>
+        </div>
+
+        <!-- UŻYTKOWNICY -->
+        <div class="section">
+            <div class="section-head"><h2>Tworzenie i zarządzanie kontami użytkowników</h2></div>
+            <form class="user-form" id="createUserForm">
+                <input class="input" type="text" id="newUsername" placeholder="Nowy login (np. marek)" required minlength="2">
+                <input class="input" type="password" id="newPassword" placeholder="Hasło (min. 6 znaków)" required minlength="6">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" id="newIsAdmin"> Administrator</label>
+                <button type="submit" class="btn btn-primary">+ Utwórz konto</button>
+            </form>
+            <table><thead><tr><th>Login</th><th>Rola</th><th>Status</th><th>Logowania / Sesje</th><th>Ostatnie logowanie</th><th>Zarządzanie</th></tr></thead><tbody id="usersTbody"></tbody></table>
+        </div>
+
+        <!-- SESJE -->
+        <div class="section">
+            <div class="section-head"><h2>Aktywne sesje</h2></div>
+            <table><thead><tr><th>ID</th><th>Użytkownik</th><th>Przeglądarka</th><th>Utworzono</th><th>Ostatnia aktywność</th><th>Akcja</th></tr></thead><tbody id="sessionsTbody"></tbody></table>
+        </div>
+
+        <!-- LOGI -->
+        <div class="section">
+            <div class="section-head"><h2>Historia logowań (ostatnie 100)</h2></div>
+            <table><thead><tr><th>Data i godzina</th><th>Login</th><th>Wynik</th><th>Przeglądarka</th></tr></thead><tbody id="logsTbody"></tbody></table>
+        </div>
+    </div>
+
+    <script>
+        (async function () {
+            const cfg = window.PASKI_CONFIG;
+            const TOKEN = localStorage.getItem("paski_session_token");
+            if (!TOKEN) { location.replace("./login.html"); return; }
+
+            async function rpc(name, params) {
+                const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+                    method: "POST",
+                    headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+                    body: JSON.stringify(Object.assign({ p_token: TOKEN }, params || {}))
+                });
+                return res.json();
+            }
+
+            const alertBox = document.getElementById("alertBox");
+            function showMsg(txt, isErr) {
+                alertBox.textContent = txt;
+                alertBox.className = "alert " + (isErr ? "alert-err" : "alert-ok");
+                alertBox.style.display = "block";
+                setTimeout(() => { alertBox.style.display = "none"; }, 5000);
+            }
+
+            document.getElementById("logoutBtn").onclick = async () => { await rpc("rpc_logout"); localStorage.removeItem("paski_session_token"); location.replace("./login.html"); };
+
+            async function refreshAll() {
+                const d = await rpc("rpc_admin_dashboard");
+                if (d.error === "FORBIDDEN" || d.error === "UNAUTHORIZED") { location.replace("./index.html"); return; }
+
+                const ps = d.paski_stats, au = d.auth_stats;
+                document.getElementById("statsGrid").innerHTML = `
+                    <div class="stat-card"><div class="stat-label">Oczekujące</div><div class="stat-val" style="color:#fcd34d">${ps.pending}</div></div>
+                    <div class="stat-card"><div class="stat-label">Opublikowane</div><div class="stat-val">${ps.approved}</div></div>
+                    <div class="stat-card"><div class="stat-label">Odrzucone</div><div class="stat-val" style="color:#94a3b8">${ps.rejected}</div></div>
+                    <div class="stat-card"><div class="stat-label">Aktywne sesje</div><div class="stat-val" style="color:#4ade80">${au.active_sessions}</div></div>
+                    <div class="stat-card"><div class="stat-label">Logowania (dziś / łącznie)</div><div class="stat-val">${au.today_logins} / ${au.success_logins}</div></div>
+                    <div class="stat-card"><div class="stat-label">Nieudane próby</div><div class="stat-val" style="color:#f87171">${au.failed_logins}</div></div>`;
+
+                // Transmisja
+                const hb = d.worker_heartbeat || {};
+                document.getElementById("activeUrlText").textContent = hb.active_url || "-";
+                document.getElementById("hbText").textContent = hb.iso ? `${hb.iso} (${hb.status || ""})` : "-";
+                document.getElementById("overrideText").textContent = d.stream_override_url ? `RĘCZNY (${d.stream_override_url})` : "AUTO (skanuje automatycznie główny stream)";
+
+                const sList = document.getElementById("streamsList");
+                sList.innerHTML = "";
+                const streams = d.available_streams || [];
+                streams.forEach(st => {
+                    const row = document.createElement("div"); row.className = "stream-row";
+                    const left = document.createElement("div");
+                    left.innerHTML = `<strong>${st.title || st.id}</strong><br><span style="font-size:12px;color:#94a3b8">${st.url} &bull; Widzów: ${st.viewers || 0}</span>`;
+                    const btn = document.createElement("button"); btn.className = "btn btn-ok btn-sm"; btn.textContent = "✓ Wybierz tę transmisję";
+                    btn.onclick = async () => { await rpc("rpc_admin_set_stream_override", { p_url: st.url }); showMsg("Przełączono źródło na: " + st.title); refreshAll(); };
+                    row.append(left, btn); sList.appendChild(row);
+                });
+
+                // Moderacja
+                const modBtn = document.getElementById("modToggleBtn");
+                const modDesc = document.getElementById("modStatusDesc");
+                if (d.moderation_mode) {
+                    modDesc.innerHTML = `<strong>Tryb moderacji:</strong> <span class="pill" style="background:rgba(245,158,11,0.2);color:#fcd34d">WŁĄCZONY</span>`;
+                    modBtn.className = "btn btn-ok"; modBtn.textContent = "Wyłącz tryb moderacji";
+                } else {
+                    modDesc.innerHTML = `<strong>Tryb moderacji:</strong> <span class="pill pill-ok">WYŁĄCZONY</span>`;
+                    modBtn.className = "btn btn-warn"; modBtn.textContent = "Włącz tryb moderacji";
+                }
+                modBtn.onclick = async () => { await rpc("rpc_admin_set_moderation", { p_enabled: !d.moderation_mode }); refreshAll(); };
+
+                const clrRej = document.getElementById("clearRejectedBtn");
+                clrRej.style.display = ps.rejected > 0 ? "inline-block" : "none";
+                clrRej.textContent = `Usuń odrzucone (${ps.rejected})`;
+                clrRej.onclick = async () => { if (!confirm("Usunąć odrzucone?")) return; await rpc("rpc_admin_clear_paski", { p_scope: "rejected" }); refreshAll(); };
+
+                const pList = document.getElementById("pendingList");
+                pList.innerHTML = "";
+                if (!d.pending_paski.length) pList.innerHTML = "<p style='color:#94a3b8;font-size:13px'>Kolejka moderacji jest pusta.</p>";
+                d.pending_paski.forEach(p => {
+                    const el = document.createElement("div"); el.className = "mod-item";
+                    el.innerHTML = `<div class="mod-item-top"><strong>${p.created_at} (#${p.id})</strong><div class="inline-forms"><button class="btn btn-ok btn-sm" data-a>✓ Akceptuj</button><button class="btn btn-warn btn-sm" data-r>✕ Odrzuć</button><button class="btn btn-danger btn-sm" data-d>Usuń</button></div></div><img src="${p.image_url}"><div style="padding:10px 14px;font-weight:700">${p.ocr_text}</div>`;
+                    el.querySelector("[data-a]").onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "approved" }); el.remove(); };
+                    el.querySelector("[data-r]").onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "rejected" }); el.remove(); };
+                    el.querySelector("[data-d]").onclick = async () => { await rpc("rpc_admin_delete_pasek", { p_pasek_id: p.id }); el.remove(); };
+                    pList.appendChild(el);
+                });
+
+                // Użytkownicy
+                const utb = document.getElementById("usersTbody"); utb.innerHTML = "";
+                d.users.forEach(u => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td><strong>${u.username}</strong></td><td>${u.is_admin ? '<span class="pill pill-admin">ADMIN</span>' : '<span class="pill" style="background:#1e293b">USER</span>'}</td><td>${u.is_active ? '<span class="pill pill-ok">Aktywny</span>' : '<span class="pill pill-err">Blokada</span>'}</td><td>${u.successful_logins} / ${u.active_sessions} akt.</td><td>${u.last_login_at || '-'}</td><td><div class="inline-forms"><input class="input" type="password" placeholder="Nowe hasło" style="width:120px;padding:5px 8px;"><button class="btn btn-sm" data-pw>Zmień hasło</button><button class="btn btn-sm ${u.is_active ? 'btn-warn' : 'btn-ok'}" data-tg>${u.is_active ? 'Zablokuj' : 'Odblokuj'}</button><button class="btn btn-danger btn-sm" data-dl>Usuń</button></div></td>`;
+                    const pwIn = tr.querySelector("input");
+                    tr.querySelector("[data-pw]").onclick = async () => {
+                        const r = await rpc("rpc_admin_change_password", { p_user_id: u.id, p_new_password: pwIn.value });
+                        if (r.ok) { showMsg("Zmieniono hasło dla " + u.username); pwIn.value = ""; } else showMsg(r.error || "Błąd", true);
+                    };
+                    tr.querySelector("[data-tg]").onclick = async () => { const r = await rpc("rpc_admin_toggle_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
+                    tr.querySelector("[data-dl]").onclick = async () => { if (!confirm("Usunąć konto " + u.username + "?")) return; const r = await rpc("rpc_admin_delete_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
+                    utb.appendChild(tr);
+                });
+
+                // Sesje
+                const stb = document.getElementById("sessionsTbody"); stb.innerHTML = "";
+                d.sessions.forEach(s => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td>#${s.id}</td><td><strong>${s.username}</strong></td><td class="ua-cell">${s.user_agent}</td><td>${s.created_at}</td><td>${s.last_seen_at}</td><td><button class="btn btn-danger btn-sm">Zakończ</button></td>`;
+                    tr.querySelector("button").onclick = async () => { await rpc("rpc_admin_revoke_session", { p_session_id: s.id }); refreshAll(); };
+                    stb.appendChild(tr);
+                });
+
+                // Logi
+                const ltb = document.getElementById("logsTbody"); ltb.innerHTML = "";
+                d.logs.forEach(l => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td>${l.created_at}</td><td><strong>${l.username}</strong></td><td>${l.success ? '<span class="pill pill-ok">Sukces</span>' : '<span class="pill pill-err">Błąd: ' + (l.failure_reason || '') + '</span>'}</td><td class="ua-cell">${l.user_agent}</td>`;
+                    ltb.appendChild(tr);
+                });
+            }
+
+            document.getElementById("createUserForm").onsubmit = async (e) => {
+                e.preventDefault();
+                const r = await rpc("rpc_admin_create_user", {
+                    p_username: document.getElementById("newUsername").value.trim(),
+                    p_password: document.getElementById("newPassword").value,
+                    p_is_admin: document.getElementById("newIsAdmin").checked
+                });
+                if (r.ok) { showMsg("Utworzono nowe konto!"); e.target.reset(); refreshAll(); } else showMsg(r.error || "Błąd", true);
+            };
+
+            document.getElementById("manualStreamForm").onsubmit = async (e) => {
+                e.preventDefault();
+                let val = document.getElementById("manualStreamInput").value.trim();
+                if (/^[A-Za-z0-9_-]{11}$/.test(val)) val = `https://www.youtube.com/watch?v=${val}`;
+                await rpc("rpc_admin_set_stream_override", { p_url: val });
+                showMsg("Zapisano ręczny URL transmisji! Robot przełączy się w ciągu kilkunastu sekund.");
+                e.target.reset(); refreshAll();
+            };
+
+            document.getElementById("setAutoBtn").onclick = async () => {
+                await rpc("rpc_admin_set_stream_override", { p_url: "" });
+                showMsg("Przywrócono tryb AUTO."); refreshAll();
+            };
+
+            document.getElementById("scanStreamsBtn").onclick = async () => {
+                const btn = document.getElementById("scanStreamsBtn");
+                btn.disabled = true; btn.textContent = "⏳ Skanowanie kanału (ok. 10–15s)...";
+                await rpc("rpc_admin_request_scan");
+                for (let i = 0; i < 8; i++) {
+                    await new Promise(r => setTimeout(r, 3000));
+                    const d = await rpc("rpc_admin_dashboard");
+                    if (!d.scan_requested) { await refreshAll(); showMsg("Zaktualizowano listę aktywnych transmisji!"); break; }
+                }
+                btn.disabled = false; btn.textContent = "🔍 Skanuj aktywne transmisje teraz";
+            };
+
+            refreshAll();
+        })();
+    </script>
+</body>
+</html>
