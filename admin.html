@@ -249,7 +249,35 @@
                 if (!d.pending_paski.length) pList.innerHTML = "<p style='color:#94a3b8;font-size:13px'>Kolejka moderacji jest pusta.</p>";
                 d.pending_paski.forEach(p => {
                     const el = document.createElement("div"); el.className = "mod-item";
-                    el.innerHTML = `<div class="mod-item-top"><strong>${p.created_at} (#${p.id})</strong><div class="inline-forms"><button class="btn btn-ok btn-sm" data-a>✓ Akceptuj</button><button class="btn btn-warn btn-sm" data-r>✕ Odrzuć</button><button class="btn btn-danger btn-sm" data-d>Usuń</button></div></div><img src="${p.image_url}"><div style="padding:10px 14px;font-weight:700">${p.ocr_text}</div>`;
+
+el.innerHTML = `
+    <div class="mod-item-top">
+        <strong>${p.created_at} (#${p.id})</strong>
+        <div class="inline-forms">
+            <button class="btn btn-ok btn-sm" data-a>✓ Akceptuj</button>
+            <button class="btn btn-warn btn-sm" data-r>✕ Odrzuć</button>
+            <button class="btn btn-danger btn-sm" data-d>Usuń</button>
+        </div>
+    </div>
+
+    ${p.ai_note ? `
+        <div style="
+            background:rgba(245,158,11,0.16);
+            color:#fde68a;
+            padding:8px 14px;
+            font-size:12px;
+            font-weight:700;
+            border-bottom:1px solid rgba(245,158,11,0.25);
+        ">
+            🤖 Komentarz AI: ${p.ai_note}
+        </div>
+    ` : ''}
+
+    <img src="${p.image_url}">
+    <div style="padding:10px 14px;font-weight:700">
+        ${p.ocr_text}
+    </div>
+`;
                     el.querySelector("[data-a]").onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "approved" }); el.remove(); };
                     el.querySelector("[data-r]").onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "rejected" }); el.remove(); };
                     el.querySelector("[data-d]").onclick = async () => { await rpc("rpc_admin_delete_pasek", { p_pasek_id: p.id }); el.remove(); };
