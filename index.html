@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Paski Republiki — Archiwum i Podgląd NA ŻYWO</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <script src="./config.js"></script>
     <style>
         :root {
@@ -72,8 +73,12 @@
             display: none;
             box-shadow: 0 8px 24px rgba(0,0,0,0.3);
         }
-        .summary-card.visible { display: block; }
-        .summary-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .summary-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; cursor: pointer; user-select: none; }
+        .summary-head-right { display: flex; align-items: center; gap: 8px; }
+        .summary-toggle-btn { background: rgba(37,99,235,0.2); border: 1px solid rgba(59,130,246,0.45); color: #bfdbfe; width: 28px; height: 28px; border-radius: 6px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+        .summary-card.collapsed .summary-head { margin-bottom: 0; }
+        .summary-card.collapsed .summary-body, .summary-card.collapsed .summary-foot { display: none; }
+        .summary-card.collapsed .summary-toggle-btn { transform: rotate(-90deg); }
         .summary-title { font-size: 16px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
         .summary-time { font-size: 12px; color: #93c5fd; background: rgba(37,99,235,0.16); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
         .summary-body { font-size: 14px; color: #e2e8f0; line-height: 1.65; }
@@ -219,11 +224,14 @@
             </div>
         </section>
 
-        <!-- PRZEGLĄD DNIA AI -->
+       <!-- PRZEGLĄD DNIA AI -->
         <section class="summary-card" id="summaryCard">
-            <div class="summary-head">
+            <div class="summary-head" id="summaryHead" title="Kliknij, aby zwinąć lub rozwinąć">
                 <div class="summary-title">📺 O czym dzisiaj w Republice?</div>
-                <div class="summary-time" id="summaryTime">-</div>
+                <div class="summary-head-right">
+                    <div class="summary-time" id="summaryTime">-</div>
+                    <button type="button" class="summary-toggle-btn" id="summaryToggleBtn" aria-label="Zwiń lub rozwiń">▼</button>
+                </div>
             </div>
             <div class="summary-body" id="summaryBody"></div>
             <div class="summary-foot">Przegląd wygenerowany automatycznie przy użyciu AI na podstawie dzisiejszych pasków informacyjnych.</div>
@@ -314,6 +322,14 @@
             const summaryCard = document.getElementById("summaryCard");
             const summaryTime = document.getElementById("summaryTime");
             const summaryBody = document.getElementById("summaryBody");
+            const summaryHead = document.getElementById("summaryHead");
+            if (localStorage.getItem("paski_summary_collapsed") === "1") {
+                summaryCard.classList.add("collapsed");
+            }
+            summaryHead.onclick = () => {
+                const isCollapsed = summaryCard.classList.toggle("collapsed");
+                localStorage.setItem("paski_summary_collapsed", isCollapsed ? "1" : "0");
+            };
             const logoutBtn = document.getElementById("logoutBtn");
             logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
             logoutBtn.onclick = async () => { await rpc("rpc_logout"); localStorage.removeItem("paski_session_token"); location.replace("./login.html"); };
