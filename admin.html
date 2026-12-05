@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -45,7 +46,6 @@
         .mod-item-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
         .mod-item img { width: 100%; height: auto; display: block; }
         .stream-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #0b0e15; }
-        /* Pasek postępu AI */
         .progress-bar-bg { width: 100%; height: 12px; background: #0b0e16; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
         .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); transition: width 0.4s ease; }
     </style>
@@ -62,28 +62,34 @@
         <div id="alertBox" class="alert"></div>
         <div class="stats-grid" id="statsGrid"></div>
 
-        <!-- SEKCJA: STATUS SZTUCZNEJ INTELIGENCJI (AI VERIFICATION) -->
+        <!-- STATUS AI + PRZEGLĄD DNIA -->
         <div class="section" style="border-top: 3px solid #3b82f6;">
             <div class="section-head">
-                <h2>🤖 Status Sztucznej Inteligencji (Google Gemini AI)</h2>
-                <span class="pill pill-ok" id="aiStatusPill">Działa w tle na serwerze</span>
+                <h2>🤖 Status Sztucznej Inteligencji & Przegląd Dnia</h2>
+                <div class="inline-forms">
+                    <button type="button" class="btn btn-blue btn-sm" id="genSummaryBtn">✨ Wygeneruj przegląd dnia teraz</button>
+                    <span class="pill pill-ok" id="aiStatusPill">Działa w tle</span>
+                </div>
             </div>
             <div>
                 <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
                     <span>Postęp weryfikacji bazy przez AI:</span>
                     <span id="aiProgressText">Ładowanie...</span>
                 </div>
-                <div class="progress-bar-bg">
-                    <div class="progress-bar-fill" id="aiProgressBar" style="width: 0%;"></div>
-                </div>
-                <div style="font-size:12px;color:var(--muted);margin-top:6px;">
-                    Robot na serwerze Oracle autonomicznie weryfikuje bazę w tle (1 zapytanie co ~10s). Nowe napływające paski są klasyfikowane na bieżąco.
-                </div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="aiProgressBar" style="width: 0%;"></div></div>
             </div>
-            <div class="box-row" style="margin-top:14px;margin-bottom:0;">
+            <div class="box-row" style="margin-top:14px;">
                 <div>
                     <div><strong>Ostatnia akcja AI:</strong> <span id="aiLastAction">-</span></div>
-                    <div style="font-size:12px;color:var(--muted);margin-top:4px;">Model: <code id="aiModelText">Gemini Flash</code> &bull; Ostatni błąd / status API: <span id="aiLastErrorText" style="color:#86efac;">Brak błędów (OK)</span></div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:4px;">Status API: <span id="aiLastErrorText" style="color:#86efac;">OK</span></div>
+                </div>
+            </div>
+            <div class="box-row" style="margin-bottom:0;border-left:3px solid #3b82f6;">
+                <div style="width:100%;">
+                    <div style="font-size:13px;font-weight:700;margin-bottom:6px;">
+                        📺 Aktualny przegląd „O czym dzisiaj w Republice?” <span id="sumAdminTime" style="color:#93c5fd;font-weight:600;"></span>
+                    </div>
+                    <div id="sumAdminText" style="font-size:13px;color:#cbd5e1;">Brak wygenerowanego przeglądu na dzisiaj.</div>
                 </div>
             </div>
         </div>
@@ -96,7 +102,7 @@
             </div>
             <div class="box-row">
                 <div>
-                    <div><strong>Aktualnie używany URL przez robota:</strong> <code id="activeUrlText">-</code></div>
+                    <div><strong>Aktualny URL:</strong> <code id="activeUrlText">-</code></div>
                     <div style="font-size:12px;color:var(--muted);margin-top:4px;">Tryb w bazie: <strong id="overrideText">AUTO</strong> &bull; Ostatni sygnał: <span id="hbText">-</span></div>
                 </div>
                 <button type="button" class="btn btn-ok btn-sm" id="setAutoBtn">Przywróć tryb AUTO</button>
@@ -114,10 +120,7 @@
                 <h2>Tryb moderacji i kolejka akceptacji</h2>
                 <button type="button" class="btn btn-danger btn-sm" id="clearRejectedBtn" style="display:none;">Usuń odrzucone</button>
             </div>
-            <div class="box-row">
-                <div id="modStatusDesc">-</div>
-                <button type="button" class="btn" id="modToggleBtn">-</button>
-            </div>
+            <div class="box-row"><div id="modStatusDesc">-</div><button type="button" class="btn" id="modToggleBtn">-</button></div>
             <div id="pendingList"></div>
         </div>
 
@@ -133,13 +136,11 @@
             <table><thead><tr><th>Login</th><th>Rola</th><th>Status</th><th>Logowania / Sesje</th><th>Ostatnie logowanie</th><th>Zarządzanie</th></tr></thead><tbody id="usersTbody"></tbody></table>
         </div>
 
-        <!-- SESJE -->
+        <!-- SESJE & LOGI -->
         <div class="section">
             <div class="section-head"><h2>Aktywne sesje</h2></div>
             <table><thead><tr><th>ID</th><th>Użytkownik</th><th>Przeglądarka</th><th>Utworzono</th><th>Ostatnia aktywność</th><th>Akcja</th></tr></thead><tbody id="sessionsTbody"></tbody></table>
         </div>
-
-        <!-- LOGI -->
         <div class="section">
             <div class="section-head"><h2>Historia logowań (ostatnie 100)</h2></div>
             <table><thead><tr><th>Data i godzina</th><th>Login</th><th>Wynik</th><th>Przeglądarka</th></tr></thead><tbody id="logsTbody"></tbody></table>
@@ -168,7 +169,6 @@
                 alertBox.style.display = "block";
                 setTimeout(() => { alertBox.style.display = "none"; }, 5000);
             }
-
             document.getElementById("logoutBtn").onclick = async () => { await rpc("rpc_logout"); localStorage.removeItem("paski_session_token"); location.replace("./login.html"); };
 
             async function refreshAll() {
@@ -184,50 +184,51 @@
                     <div class="stat-card"><div class="stat-label">Logowania (dziś / łącznie)</div><div class="stat-val">${au.today_logins} / ${au.success_logins}</div></div>
                     <div class="stat-card"><div class="stat-label">Nieudane próby</div><div class="stat-val" style="color:#f87171">${au.failed_logins}</div></div>`;
 
-                // Pasek postępu AI
                 const percent = ai.percent || 0;
                 document.getElementById("aiProgressBar").style.width = percent + "%";
                 document.getElementById("aiProgressText").textContent = `${ai.verified || 0} z ${ai.total || 0} (${percent}%)`;
 
-                const aiDet = (ai.status_details) || {};
+                const aiDet = ai.status_details || {};
                 if (aiDet.last_classified_id) {
-                    const icon = aiDet.last_type === "person" ? "👤 Podpis" : (aiDet.last_type === "author" ? "🎬 Autor" : "📰 News");
+                    const icon = aiDet.last_type === "person" ? "👤 Podpis" : (aiDet.last_type === "author" ? "🎬 Autor" : (aiDet.last_type === "review" ? "⚠️ Do moderacji" : "📰 News"));
                     document.getElementById("aiLastAction").textContent = `ID #${aiDet.last_classified_id} ➔ ${icon} ("${aiDet.last_text || ''}") o ${aiDet.last_ts || ''}`;
                 } else {
-                    document.getElementById("aiLastAction").textContent = "Oczekiwanie na pierwsze zapytanie w tle...";
+                    document.getElementById("aiLastAction").textContent = "Oczekiwanie na nowe paski...";
                 }
 
                 if (aiDet.last_error) {
                     document.getElementById("aiLastErrorText").textContent = aiDet.last_error;
                     document.getElementById("aiLastErrorText").style.color = "#fca5a5";
-                    document.getElementById("aiStatusPill").textContent = "Przerwa API / Odpoczynek";
+                    document.getElementById("aiStatusPill").textContent = "Przerwa API";
                     document.getElementById("aiStatusPill").className = "pill pill-err";
                 } else {
-                    document.getElementById("aiLastErrorText").textContent = "Brak błędów (Połączenie z Google OK)";
+                    document.getElementById("aiLastErrorText").textContent = "Brak błędów (OK)";
                     document.getElementById("aiLastErrorText").style.color = "#86efac";
-                    document.getElementById("aiStatusPill").textContent = "Działa w tle na serwerze";
+                    document.getElementById("aiStatusPill").textContent = "Działa w tle";
                     document.getElementById("aiStatusPill").className = "pill pill-ok";
                 }
 
-                // Transmisja
+                const ds = d.daily_summary || {};
+                if (ds.text) {
+                    document.getElementById("sumAdminTime").textContent = `(${ds.updated_at || ""})`;
+                    document.getElementById("sumAdminText").textContent = ds.text;
+                }
+
                 const hb = d.worker_heartbeat || {};
                 document.getElementById("activeUrlText").textContent = hb.active_url || "-";
                 document.getElementById("hbText").textContent = hb.iso ? `${hb.iso} (${hb.status || ""})` : "-";
-                document.getElementById("overrideText").textContent = d.stream_override_url ? `RĘCZNY (${d.stream_override_url})` : "AUTO (skanuje automatycznie główny stream)";
+                document.getElementById("overrideText").textContent = d.stream_override_url ? `RĘCZNY (${d.stream_override_url})` : "AUTO";
 
-                const sList = document.getElementById("streamsList");
-                sList.innerHTML = "";
-                const streams = d.available_streams || [];
-                streams.forEach(st => {
+                const sList = document.getElementById("streamsList"); sList.innerHTML = "";
+                (d.available_streams || []).forEach(st => {
                     const row = document.createElement("div"); row.className = "stream-row";
                     const left = document.createElement("div");
                     left.innerHTML = `<strong>${st.title || st.id}</strong><br><span style="font-size:12px;color:#94a3b8">${st.url} &bull; Widzów: ${st.viewers || 0}</span>`;
-                    const btn = document.createElement("button"); btn.className = "btn btn-ok btn-sm"; btn.textContent = "✓ Wybierz tę transmisję";
-                    btn.onclick = async () => { await rpc("rpc_admin_set_stream_override", { p_url: st.url }); showMsg("Przełączono źródło na: " + st.title); refreshAll(); };
+                    const btn = document.createElement("button"); btn.className = "btn btn-ok btn-sm"; btn.textContent = "✓ Wybierz";
+                    btn.onclick = async () => { await rpc("rpc_admin_set_stream_override", { p_url: st.url }); showMsg("Przełączono źródło."); refreshAll(); };
                     row.append(left, btn); sList.appendChild(row);
                 });
 
-                // Moderacja
                 const modBtn = document.getElementById("modToggleBtn");
                 const modDesc = document.getElementById("modStatusDesc");
                 if (d.moderation_mode) {
@@ -244,47 +245,18 @@
                 clrRej.textContent = `Usuń odrzucone (${ps.rejected})`;
                 clrRej.onclick = async () => { if (!confirm("Usunąć odrzucone?")) return; await rpc("rpc_admin_clear_paski", { p_scope: "rejected" }); refreshAll(); };
 
-                const pList = document.getElementById("pendingList");
-                pList.innerHTML = "";
+                const pList = document.getElementById("pendingList"); pList.innerHTML = "";
                 if (!d.pending_paski.length) pList.innerHTML = "<p style='color:#94a3b8;font-size:13px'>Kolejka moderacji jest pusta.</p>";
                 d.pending_paski.forEach(p => {
                     const el = document.createElement("div"); el.className = "mod-item";
-
-el.innerHTML = `
-    <div class="mod-item-top">
-        <strong>${p.created_at} (#${p.id})</strong>
-        <div class="inline-forms">
-            <button class="btn btn-ok btn-sm" data-a>✓ Akceptuj</button>
-            <button class="btn btn-warn btn-sm" data-r>✕ Odrzuć</button>
-            <button class="btn btn-danger btn-sm" data-d>Usuń</button>
-        </div>
-    </div>
-
-    ${p.ai_note ? `
-        <div style="
-            background:rgba(245,158,11,0.16);
-            color:#fde68a;
-            padding:8px 14px;
-            font-size:12px;
-            font-weight:700;
-            border-bottom:1px solid rgba(245,158,11,0.25);
-        ">
-            🤖 Komentarz AI: ${p.ai_note}
-        </div>
-    ` : ''}
-
-    <img src="${p.image_url}">
-    <div style="padding:10px 14px;font-weight:700">
-        ${p.ocr_text}
-    </div>
-`;
+                    const noteHtml = p.ai_note ? `<div style="background:rgba(245,158,11,0.16);color:#fde68a;padding:7px 14px;font-size:12px;font-weight:700;">${p.ai_note}</div>` : "";
+                    el.innerHTML = `<div class="mod-item-top"><strong>${p.created_at} (#${p.id})</strong><div class="inline-forms"><button class="btn btn-ok btn-sm" data-a>✓ Akceptuj</button><button class="btn btn-warn btn-sm" data-r>✕ Odrzuć</button><button class="btn btn-danger btn-sm" data-d>Usuń</button></div></div>${noteHtml}<img src="${p.image_url}"><div style="padding:10px 14px;font-weight:700">${p.ocr_text}</div>`;
                     el.querySelector("[data-a]").onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "approved" }); el.remove(); };
                     el.querySelector("[data-r]").onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "rejected" }); el.remove(); };
                     el.querySelector("[data-d]").onclick = async () => { await rpc("rpc_admin_delete_pasek", { p_pasek_id: p.id }); el.remove(); };
                     pList.appendChild(el);
                 });
 
-                // Użytkownicy
                 const utb = document.getElementById("usersTbody"); utb.innerHTML = "";
                 d.users.forEach(u => {
                     const tr = document.createElement("tr");
@@ -292,14 +264,13 @@ el.innerHTML = `
                     const pwIn = tr.querySelector("input");
                     tr.querySelector("[data-pw]").onclick = async () => {
                         const r = await rpc("rpc_admin_change_password", { p_user_id: u.id, p_new_password: pwIn.value });
-                        if (r.ok) { showMsg("Zmieniono hasło dla " + u.username); pwIn.value = ""; } else showMsg(r.error || "Błąd", true);
+                        if (r.ok) { showMsg("Zmieniono hasło."); pwIn.value = ""; } else showMsg(r.error || "Błąd", true);
                     };
                     tr.querySelector("[data-tg]").onclick = async () => { const r = await rpc("rpc_admin_toggle_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
                     tr.querySelector("[data-dl]").onclick = async () => { if (!confirm("Usunąć konto " + u.username + "?")) return; const r = await rpc("rpc_admin_delete_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
                     utb.appendChild(tr);
                 });
 
-                // Sesje
                 const stb = document.getElementById("sessionsTbody"); stb.innerHTML = "";
                 d.sessions.forEach(s => {
                     const tr = document.createElement("tr");
@@ -308,7 +279,6 @@ el.innerHTML = `
                     stb.appendChild(tr);
                 });
 
-                // Logi
                 const ltb = document.getElementById("logsTbody"); ltb.innerHTML = "";
                 d.logs.forEach(l => {
                     const tr = document.createElement("tr");
@@ -317,6 +287,18 @@ el.innerHTML = `
                 });
             }
 
+            document.getElementById("genSummaryBtn").onclick = async () => {
+                const btn = document.getElementById("genSummaryBtn");
+                btn.disabled = true; btn.textContent = "⏳ Generowanie przeglądu dnia (ok. 15s)...";
+                await rpc("rpc_admin_request_summary");
+                for (let i = 0; i < 10; i++) {
+                    await new Promise(r => setTimeout(r, 3000));
+                    const d = await rpc("rpc_admin_dashboard");
+                    if (!d.summary_requested) { await refreshAll(); showMsg("Wygenerowano nowy przegląd dnia AI!"); break; }
+                }
+                btn.disabled = false; btn.textContent = "✨ Wygeneruj przegląd dnia teraz";
+            };
+
             document.getElementById("createUserForm").onsubmit = async (e) => {
                 e.preventDefault();
                 const r = await rpc("rpc_admin_create_user", {
@@ -324,7 +306,7 @@ el.innerHTML = `
                     p_password: document.getElementById("newPassword").value,
                     p_is_admin: document.getElementById("newIsAdmin").checked
                 });
-                if (r.ok) { showMsg("Utworzono nowe konto!"); e.target.reset(); refreshAll(); } else showMsg(r.error || "Błąd", true);
+                if (r.ok) { showMsg("Utworzono konto!"); e.target.reset(); refreshAll(); } else showMsg(r.error || "Błąd", true);
             };
 
             document.getElementById("manualStreamForm").onsubmit = async (e) => {
@@ -332,23 +314,21 @@ el.innerHTML = `
                 let val = document.getElementById("manualStreamInput").value.trim();
                 if (/^[A-Za-z0-9_-]{11}$/.test(val)) val = `https://www.youtube.com/watch?v=${val}`;
                 await rpc("rpc_admin_set_stream_override", { p_url: val });
-                showMsg("Zapisano ręczny URL transmisji!");
-                e.target.reset(); refreshAll();
+                showMsg("Zapisano ręczny URL transmisji!"); e.target.reset(); refreshAll();
             };
 
             document.getElementById("setAutoBtn").onclick = async () => {
-                await rpc("rpc_admin_set_stream_override", { p_url: "" });
-                showMsg("Przywrócono tryb AUTO."); refreshAll();
+                await rpc("rpc_admin_set_stream_override", { p_url: "" }); showMsg("Przywrócono tryb AUTO."); refreshAll();
             };
 
             document.getElementById("scanStreamsBtn").onclick = async () => {
                 const btn = document.getElementById("scanStreamsBtn");
-                btn.disabled = true; btn.textContent = "⏳ Skanowanie kanału...";
+                btn.disabled = true; btn.textContent = "⏳ Skanowanie...";
                 await rpc("rpc_admin_request_scan");
                 for (let i = 0; i < 8; i++) {
                     await new Promise(r => setTimeout(r, 3000));
                     const d = await rpc("rpc_admin_dashboard");
-                    if (!d.scan_requested) { await refreshAll(); showMsg("Zaktualizowano listę aktywnych transmisji!"); break; }
+                    if (!d.scan_requested) { await refreshAll(); showMsg("Zaktualizowano listę transmisji!"); break; }
                 }
                 btn.disabled = false; btn.textContent = "🔍 Skanuj aktywne transmisje teraz";
             };
