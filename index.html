@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -39,7 +40,7 @@
         .mod-toggle-btn { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid var(--border); }
         .mod-on { background: rgba(245,158,11,0.2); border-color: var(--amber); color: #fcd34d; }
         .mod-off { background: rgba(148,163,184,0.1); color: #cbd5e1; }
-        .toolbar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .toolbar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px; }
         .toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
         .search-wrap { flex: 1 1 250px; }
         .search-input, .date-input, .sort-select { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary); padding: 9px 13px; border-radius: 8px; font-size: 14px; outline: none; }
@@ -59,6 +60,25 @@
         .slider::before { content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
         .switch input:checked + .slider { background: var(--green); }
         .switch input:checked + .slider::before { transform: translateX(20px); }
+
+        /* BOKS PODSUMOWANIA DNIA AI */
+        .summary-card {
+            background: linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(19,24,36,0.98) 65%);
+            border: 1px solid rgba(59,130,246,0.38);
+            border-left: 4px solid #3b82f6;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            display: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        .summary-card.visible { display: block; }
+        .summary-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .summary-title { font-size: 16px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+        .summary-time { font-size: 12px; color: #93c5fd; background: rgba(37,99,235,0.16); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+        .summary-body { font-size: 14px; color: #e2e8f0; line-height: 1.65; }
+        .summary-foot { margin-top: 10px; font-size: 11px; color: #94a3b8; font-style: italic; }
+
         .feed { display: flex; flex-direction: column; gap: 16px; }
         .pasek-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
         .pasek-card.selected-comp { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.4); }
@@ -90,6 +110,10 @@
         .type-opt-btn.active-news { background: rgba(37,99,235,0.25); border-color: #3b82f6; color: #93c5fd; }
         .type-opt-btn.active-person { background: rgba(245,158,11,0.25); border-color: var(--amber); color: #fcd34d; }
         .type-opt-btn.active-author { background: rgba(168,85,247,0.25); border-color: #a855f7; color: #d8b4fe; }
+        /* Edytor OCR dla Admina */
+        .admin-ocr-editor { display: none; padding: 10px 14px; background: #0b0e16; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap; align-items: center; }
+        .admin-ocr-editor.open { display: flex; }
+        .ocr-edit-input { flex: 1 1 300px; background: #121723; border: 1px solid #334155; color: #f8fafc; padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
         .card-img-wrap { background: #05070b; }
         .card-img-wrap img { width: 100%; height: auto; display: block; }
         .card-ocr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -184,21 +208,25 @@
                     <button type="button" class="filter-btn" id="btnYesterday">Wczoraj</button>
                     <button type="button" class="filter-btn active" id="btnAllDays">Wszystkie dni</button>
                     <button type="button" class="comp-mode-btn" id="compModeBtn">🎬 Generator Kompilacji</button>
-                    <label class="chk-filter" title="Ukrywa paski z podpisami osób">
-                        <input type="checkbox" id="hidePersonChk"> Ukryj podpisy (kropka)
-                    </label>
-                    <label class="chk-filter" title="Ukrywa podpisy autorów (PRZYGOTOWAŁ/A, REPORTER/KA)">
-                        <input type="checkbox" id="hideAuthorChk"> Ukryj autorów (Przygotował/Reporter)
-                    </label>
-                    <label class="chk-filter" title="Ukrywa zwykłe paski informacyjne (zostawia np. tylko podpisy lub autorów)">
-                        <input type="checkbox" id="hideNewsChk"> Ukryj wiadomości (info)
-                    </label>
+                    <label class="chk-filter"><input type="checkbox" id="hidePersonChk"> Ukryj podpisy</label>
+                    <label class="chk-filter"><input type="checkbox" id="hideAuthorChk"> Ukryj autorów reportaży</label>
+                    <label class="chk-filter"><input type="checkbox" id="hideNewsChk"> Ukryj paski informacyjne</label>
                 </div>
                 <label class="toggle-label">
                     <span class="switch"><input type="checkbox" id="liveToggle" checked><span class="slider"></span></span>
                     Auto-odświeżanie (15s)
                 </label>
             </div>
+        </section>
+
+        <!-- PRZEGLĄD DNIA AI -->
+        <section class="summary-card" id="summaryCard">
+            <div class="summary-head">
+                <div class="summary-title">📺 O czym dzisiaj w Republice?</div>
+                <div class="summary-time" id="summaryTime">-</div>
+            </div>
+            <div class="summary-body" id="summaryBody"></div>
+            <div class="summary-foot">Przegląd wygenerowany automatycznie przy użyciu AI na podstawie dzisiejszych pasków informacyjnych.</div>
         </section>
 
         <section id="feed" class="feed"></section>
@@ -283,6 +311,9 @@
             const liveTxt = document.getElementById("liveText");
             const totalCountEl = document.getElementById("totalCount");
             const todayCountEl = document.getElementById("todayCount");
+            const summaryCard = document.getElementById("summaryCard");
+            const summaryTime = document.getElementById("summaryTime");
+            const summaryBody = document.getElementById("summaryBody");
             const logoutBtn = document.getElementById("logoutBtn");
             logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
             logoutBtn.onclick = async () => { await rpc("rpc_logout"); localStorage.removeItem("paski_session_token"); location.replace("./login.html"); };
@@ -400,22 +431,28 @@
                     meta.appendChild(occ);
                 }
 
-                if (item.ai_verified) {
-                    const aiChip = document.createElement("span");
-                    aiChip.className = "type-tag";
-                    aiChip.textContent = item.banner_type === "person" ? "🤖 AI: Podpis" : (item.banner_type === "author" ? "🤖 AI: Autor" : "🤖 AI: Wiadomość");
-                    meta.appendChild(aiChip);
-                } else {
-                    const aiP = document.createElement("span");
-                    aiP.className = "type-tag"; aiP.style.opacity = "0.6";
-                    aiP.textContent = "⏳ AI w kolejce";
-                    meta.appendChild(aiP);
+                // Informacja o weryfikacji AI widoczna WYŁĄCZNIE dla Administratora
+                if (IS_ADMIN) {
+                    if (item.ai_verified) {
+                        const aiChip = document.createElement("span");
+                        aiChip.className = "type-tag";
+                        aiChip.textContent = item.banner_type === "person" ? "🤖 AI: Podpis" : (item.banner_type === "author" ? "🤖 AI: Autor" : "🤖 AI: Wiadomość");
+                        meta.appendChild(aiChip);
+                    } else {
+                        const aiP = document.createElement("span");
+                        aiP.className = "type-tag"; aiP.style.opacity = "0.6";
+                        aiP.textContent = "⏳ AI w kolejce";
+                        meta.appendChild(aiP);
+                    }
                 }
 
                 if (item.status === "pending") { const ch = document.createElement("span"); ch.className = "status-chip chip-pending"; ch.textContent = "Oczekuje"; meta.appendChild(ch); }
                 else if (item.status === "rejected") { const ch = document.createElement("span"); ch.className = "status-chip chip-rejected"; ch.textContent = "Odrzucony"; meta.appendChild(ch); }
 
                 const actions = document.createElement("div"); actions.className = "card-actions";
+
+                let ocrEditorBox = null;
+                let ocrHidden = null;
 
                 if (IS_ADMIN) {
                     const typeBox = document.createElement("div");
@@ -474,6 +511,12 @@
                 actions.append(likeBtn, commBtn, copyBtn, dlBtn);
 
                 if (IS_ADMIN) {
+                    const ocrBtn = document.createElement("button");
+                    ocrBtn.type = "button"; ocrBtn.className = "action-btn"; ocrBtn.textContent = "👁️ OCR";
+                    ocrBtn.title = "Podejrzyj i popraw tekst OCR";
+                    ocrBtn.onclick = () => { if (ocrEditorBox) ocrEditorBox.classList.toggle("open"); };
+                    actions.appendChild(ocrBtn);
+
                     if (item.status !== "approved") {
                         const ab = document.createElement("button"); ab.type = "button"; ab.className = "action-btn action-btn-approve"; ab.textContent = "✓ Akceptuj";
                         ab.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "approved" }); card.remove(); refreshStats(); };
@@ -508,10 +551,32 @@
                     card.appendChild(noteDiv);
                 }
 
+                if (IS_ADMIN) {
+                    ocrEditorBox = document.createElement("div");
+                    ocrEditorBox.className = "admin-ocr-editor";
+                    const inp = document.createElement("input");
+                    inp.type = "text"; inp.className = "ocr-edit-input"; inp.value = item.ocr_text;
+                    const saveBtn = document.createElement("button");
+                    saveBtn.type = "button"; saveBtn.className = "action-btn action-btn-approve"; saveBtn.textContent = "💾 Zapisz OCR";
+                    saveBtn.onclick = async () => {
+                        const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: item.id, p_ocr_text: inp.value });
+                        if (r && r.ok) {
+                            item.ocr_text = r.ocr_text;
+                            if (ocrHidden) ocrHidden.textContent = r.ocr_text;
+                            saveBtn.textContent = "✓ Zapisano!";
+                            setTimeout(() => { saveBtn.textContent = "💾 Zapisz OCR"; }, 1400);
+                        } else {
+                            alert((r && r.error) || "Błąd zapisu OCR");
+                        }
+                    };
+                    ocrEditorBox.append(inp, saveBtn);
+                    card.appendChild(ocrEditorBox);
+                }
+
                 const imgWrap = document.createElement("div"); imgWrap.className = "card-img-wrap";
                 const img = document.createElement("img"); img.src = item.image_url; img.alt = item.ocr_text; img.loading = "lazy"; img.decoding = "async";
                 imgWrap.appendChild(img);
-                const ocrHidden = document.createElement("div"); ocrHidden.className = "card-ocr"; ocrHidden.textContent = item.ocr_text;
+                ocrHidden = document.createElement("div"); ocrHidden.className = "card-ocr"; ocrHidden.textContent = item.ocr_text;
                 card.append(imgWrap, ocrHidden);
                 return card;
             }
@@ -735,6 +800,15 @@
                     liveTxt.textContent = stats.worker_alive ? "NA ŻYWO" : "OFFLINE";
                     moderationEnabled = Boolean(stats.moderation_mode);
                     updateModerationUI();
+
+                    if (stats.daily_summary && stats.daily_summary.text) {
+                        summaryTime.textContent = `Aktualizacja: ${stats.daily_summary.updated_at || "-"}`;
+                        summaryBody.textContent = stats.daily_summary.text;
+                        summaryCard.classList.add("visible");
+                    } else {
+                        summaryCard.classList.remove("visible");
+                    }
+
                     if (IS_ADMIN) {
                         pendingTabCount.textContent = stats.pending_count || 0;
                         rejectedTabCount.textContent = stats.rejected_count || 0;
@@ -767,6 +841,121 @@
 
             setInterval(() => { refreshStats(); if (liveToggle.checked) pollLiveUpdates(); }, 15000);
             saveSelection(); updateQuickButtons(); updateAdminTabs(); refreshStats(); loadPage(1);
+        })();
+    </script>
+</body>
+</html>
+```
+
+#### 2. `occurrences.html` (dodana szybka edycja błędu OCR dla admina!)
+```html
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wystąpienia paska — Paski Republiki</title>
+    <script src="./config.js"></script>
+    <style>
+        :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px 16px 60px; }
+        .container { max-width: 1040px; margin: 0 auto; }
+        .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 2px solid var(--red); }
+        .btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .btn-ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
+        .summary-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; padding: 18px; margin-bottom: 22px; }
+        .summary-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+        .summary-stats strong { color: var(--text); }
+        .occ-list { display: flex; flex-direction: column; gap: 14px; }
+        .occ-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .occ-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .occ-ocr { padding: 10px 14px; font-size: 14px; font-weight: 700; color: #e2e8f0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+        .occ-edit-box { display: none; padding: 10px 14px; background: #0b0e16; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap; }
+        .occ-edit-box.open { display: flex; }
+        .occ-input { flex: 1 1 280px; background: #121723; border: 1px solid #334155; color: #f8fafc; padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+        .occ-img { width: 100%; height: auto; display: block; background: #05070b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar"><h1>Analiza wystąpień paska</h1><a href="./index.html" class="btn">← Wróć do osi czasu</a></div>
+        <div class="summary-card">
+            <div id="repText" style="font-size:17px;font-weight:800;">Ładowanie...</div>
+            <div class="summary-stats" id="repStats"></div>
+        </div>
+        <div class="occ-list" id="occList"></div>
+    </div>
+    <script>
+        (async function () {
+            const cfg = window.PASKI_CONFIG;
+            const tok = localStorage.getItem("paski_session_token");
+            const gh = new URLSearchParams(location.search).get("g") || "";
+            if (!tok) { location.replace("./login.html"); return; }
+
+            async function rpc(name, params) {
+                const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+                    method: "POST",
+                    headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+                    body: JSON.stringify(Object.assign({ p_token: tok }, params || {}))
+                });
+                return res.json();
+            }
+
+            const me = await rpc("rpc_me");
+            if (!me || !me.ok) { location.replace("./login.html"); return; }
+            const IS_ADMIN = Boolean(me.user.is_admin);
+
+            const data = await rpc("rpc_get_group_occurrences", { p_group_hash: gh });
+            const items = data.items || [];
+            if (!items.length) { document.getElementById("repText").textContent = "Nie znaleziono wystąpień."; return; }
+
+            document.getElementById("repText").textContent = items[0].ocr_text;
+            document.getElementById("repStats").innerHTML = `<span>Liczba wystąpień: <strong>${items.length}</strong></span><span>Pierwsze: <strong>${items[items.length-1].created_at}</strong></span><span>Ostatnie: <strong>${items[0].created_at}</strong></span>`;
+            const list = document.getElementById("occList");
+
+            items.forEach((it, idx) => {
+                const c = document.createElement("div"); c.className = "occ-card";
+                const head = document.createElement("div"); head.className = "occ-head";
+                head.innerHTML = `<strong>#${items.length - idx} &bull; ${it.created_at}</strong><span style="color:#94a3b8">ID #${it.id} &bull; ❤️ ${it.likes_count} &bull; 💬 ${it.comments_count}</span>`;
+
+                const ocrRow = document.createElement("div"); ocrRow.className = "occ-ocr";
+                const txtSpan = document.createElement("span"); txtSpan.textContent = it.ocr_text;
+                ocrRow.appendChild(txtSpan);
+
+                c.append(head, ocrRow);
+
+                if (IS_ADMIN) {
+                    const editBtn = document.createElement("button");
+                    editBtn.type = "button"; editBtn.className = "btn btn-sm"; editBtn.textContent = "✏️ Popraw OCR";
+                    ocrRow.appendChild(editBtn);
+
+                    const editBox = document.createElement("div"); editBox.className = "occ-edit-box";
+                    const inp = document.createElement("input"); inp.type = "text"; inp.className = "occ-input"; inp.value = it.ocr_text;
+                    const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-ok"; saveBtn.textContent = "💾 Zapisz";
+                    editBox.append(inp, saveBtn);
+
+                    editBtn.onclick = () => editBox.classList.toggle("open");
+                    saveBtn.onclick = async () => {
+                        const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: it.id, p_ocr_text: inp.value });
+                        if (r && r.ok) {
+                            it.ocr_text = r.ocr_text;
+                            txtSpan.textContent = r.ocr_text;
+                            if (idx === 0) document.getElementById("repText").textContent = r.ocr_text;
+                            saveBtn.textContent = "✓ Zapisano!";
+                            setTimeout(() => { saveBtn.textContent = "💾 Zapisz"; editBox.classList.remove("open"); }, 900);
+                        } else {
+                            alert((r && r.error) || "Błąd zapisu");
+                        }
+                    };
+                    c.appendChild(editBox);
+                }
+
+                const im = document.createElement("img"); im.className = "occ-img"; im.src = it.image_url; im.loading = "lazy";
+                c.appendChild(im);
+                list.appendChild(c);
+            });
         })();
     </script>
 </body>
