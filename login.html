@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Logowanie Administratora — Paski Republiki</title>
+    <title>Logowanie — Paski Republiki</title>
     <script src="./config.js"></script>
     <style>
         :root { --bg: #090b10; --card: #121620; --border: #232a3b; --text: #f1f5f9; --muted: #94a3b8; --red: #dc2626; }
@@ -31,23 +31,22 @@
         button { width: 100%; padding: 12px; background: var(--red); color: #fff; font-size: 15px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; }
         button:hover { background: #b91c1c; }
         button:disabled { opacity: 0.6; cursor: wait; }
-        .back-link { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: #93c5fd; text-decoration: none; }
         .footer-note { margin-top: 16px; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.5; }
     </style>
 </head>
 <body>
     <div class="login-card">
-        <div class="brand"><span class="badge-tv">ADMIN</span><h1>Paski Republiki</h1></div>
-        <p class="subtitle">Logowanie wyłącznie dla administratora serwisu. Zwykli odwiedzający nie muszą się logować.</p>
+        <div class="brand"><span class="badge-tv">PILNE</span><h1>Paski Republiki</h1></div>
+        <p class="subtitle">Dostęp prywatny — zaloguj się otrzymanymi danymi.</p>
         <div class="error-box" id="errBox"></div>
         <form id="loginForm">
-            <div class="field"><label for="username">Login administratora</label><input id="username" type="text" required autocomplete="username" autofocus></div>
+            <div class="field"><label for="username">Nazwa użytkownika</label><input id="username" type="text" required autocomplete="username" autofocus></div>
             <div class="field"><label for="password">Hasło</label><input id="password" type="password" required autocomplete="current-password"></div>
-            <label class="chk-row"><input type="checkbox" id="rememberChk"> Zapamiętaj sesję na 12h (domyślnie tylko do zamknięcia karty)</label>
-            <button type="submit" id="submitBtn">Zaloguj bezpiecznie</button>
+            <label class="chk-row"><input type="checkbox" id="rememberChk"> Zapamiętaj sesję na 12h (domyślnie do zamknięcia karty)</label>
+            <button type="submit" id="submitBtn">Zaloguj się</button>
         </form>
-        <a class="back-link" href="./index.html">← Wróć do publicznego archiwum</a>
-        <p class="footer-note" style="padding-top:12px;border-top:1px solid #232a3b;">
+        <p class="footer-note">Konta są tworzone i zarządzane wyłącznie przez administratora.</p>
+        <p class="footer-note" style="margin-top:10px;padding-top:10px;border-top:1px solid #232a3b;">
             Ochrona: limit 5 prób / 15 min &bull; wiązanie przeglądarki &bull; sesja 12h.<br>
             Autor: <strong style="color:#cbd5e1;">Aleksander Koziak</strong> &bull;
             <a href="mailto:koziak.aleksander.10@gmail.com" style="color:#f87171;text-decoration:none;">koziak.aleksander.10@gmail.com</a>
@@ -103,7 +102,7 @@
                     errBox.textContent = "Błąd połączenia z bazą.";
                     errBox.style.display = "block";
                 } finally {
-                    btn.disabled = false; btn.textContent = "Zaloguj bezpiecznie";
+                    btn.disabled = false; btn.textContent = "Zaloguj się";
                 }
             };
         })();
