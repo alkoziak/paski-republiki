@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
     <title>Wystąpienia paska — Paski Republiki</title>
     <script src="./config.js"></script>
     <style>
@@ -19,8 +20,6 @@
         .summary-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
         .summary-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 14px; color: var(--muted); }
         .summary-stats strong { color: var(--text); }
-
-        /* ROZWIJANY WYKRES WYSTĄPIEŃ (>20) */
         .chart-card { background: linear-gradient(135deg, rgba(220,38,38,0.08) 0%, rgba(19,24,36,0.98) 70%); border: 1px solid rgba(239,68,68,0.35); border-left: 4px solid var(--red); border-radius: 12px; padding: 15px 18px; margin-bottom: 20px; display: none; }
         .chart-card.visible { display: block; }
         .chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
@@ -36,7 +35,6 @@
         .chart-pill.active { background: var(--red); border-color: var(--red); color: #fff; }
         .chart-svg-wrap { position: relative; width: 100%; background: #0a0d14; border: 1px solid var(--border); border-radius: 10px; padding: 10px; overflow-x: auto; }
         .chart-tooltip { margin-top: 8px; font-size: 12px; color: #fca5a5; min-height: 18px; font-weight: 600; }
-
         .occ-list { display: flex; flex-direction: column; gap: 14px; }
         .occ-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
         .occ-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
@@ -56,7 +54,6 @@
             <div class="summary-stats" id="repStats"></div>
         </div>
 
-        <!-- WYKRES WYSTĄPIEŃ (>20) -->
         <section class="chart-card collapsed" id="chartCard">
             <div class="chart-head" id="chartHead" title="Kliknij, aby rozwinąć lub zwinąć wykres">
                 <div style="font-size:15px;font-weight:800;">📈 Wykres występowania paska w czasie</div>
@@ -83,22 +80,27 @@
     <script>
         (async function () {
             const cfg = window.PASKI_CONFIG;
-            const tok = localStorage.getItem("paski_session_token");
+            const tok = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token") || "";
             const gh = new URLSearchParams(location.search).get("g") || "";
-            if (!tok) { location.replace("./login.html"); return; }
 
             async function rpc(name, params) {
+                const payload = Object.assign({}, params || {});
+                if (tok) payload.p_token = tok;
                 const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
                     method: "POST",
                     headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-                    body: JSON.stringify(Object.assign({ p_token: tok }, params || {}))
+                    body: JSON.stringify(payload)
                 });
                 return res.json();
             }
 
-            const me = await rpc("rpc_me");
-            if (!me || !me.ok) { location.replace("./login.html"); return; }
-            const IS_ADMIN = Boolean(me.user.is_admin);
+            let IS_ADMIN = false;
+            if (tok) {
+                try {
+                    const me = await rpc("rpc_me");
+                    if (me && me.ok && me.user) IS_ADMIN = Boolean(me.user.is_admin);
+                } catch (e) {}
+            }
 
             const data = await rpc("rpc_get_group_occurrences", { p_group_hash: gh });
             let items = data.items || [];
@@ -139,47 +141,35 @@
                     const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
                     out.push({ label: iso, short: iso.slice(5), value: map[iso] || 0 });
                 }
-                if (out.length === 1) {
-                    return buildSeries(list, "hours");
-                }
+                if (out.length === 1) return buildSeries(list, "hours");
                 return out;
             }
 
             function renderCurveChart() {
-                if (items.length <= 20) {
-                    chartCard.classList.remove("visible");
-                    return;
-                }
+                if (items.length <= 20) { chartCard.classList.remove("visible"); return; }
                 chartCard.classList.add("visible");
                 const series = buildSeries(items, chartMode);
                 if (!series.length) return;
 
                 let maxPt = series[0], minPt = series[0];
-                series.forEach(pt => {
-                    if (pt.value > maxPt.value) maxPt = pt;
-                    if (pt.value < minPt.value) minPt = pt;
-                });
+                series.forEach(pt => { if (pt.value > maxPt.value) maxPt = pt; if (pt.value < minPt.value) minPt = pt; });
 
                 chartPeakBadge.textContent = `Szczyt: ${maxPt.label} (${maxPt.value}x)`;
-                chartStatsLine.innerHTML = `Najczęściej: <strong>${maxPt.label} (${maxPt.value}x)</strong> &bull; Najrzadziej: <strong>${minPt.label} (${minPt.value}x)</strong>`;
+                chartStatsLine.textContent = `Najczęściej: ${maxPt.label} (${maxPt.value}x) • Najrzadziej: ${minPt.label} (${minPt.value}x)`;
 
                 const W = 760, H = 230, padL = 42, padR = 20, padT = 20, padB = 34;
                 const plotW = W - padL - padR, plotH = H - padT - padB;
                 const maxVal = Math.max(1, maxPt.value);
 
-                const pts = series.map((d, i) => {
-                    const x = series.length === 1 ? padL + plotW / 2 : padL + (i * plotW) / (series.length - 1);
-                    const y = padT + plotH - (d.value / maxVal) * plotH;
-                    return { x, y, label: d.label, short: d.short, value: d.value };
-                });
+                const pts = series.map((d, i) => ({
+                    x: series.length === 1 ? padL + plotW / 2 : padL + (i * plotW) / (series.length - 1),
+                    y: padT + plotH - (d.value / maxVal) * plotH,
+                    label: d.label, short: d.short, value: d.value
+                }));
 
-                // Płynna krzywa Beziera (Catmull-Rom -> Cubic Bezier)
                 let linePath = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
                 for (let i = 0; i < pts.length - 1; i++) {
-                    const p0 = pts[Math.max(0, i - 1)];
-                    const p1 = pts[i];
-                    const p2 = pts[i + 1];
-                    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+                    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
                     const cp1x = p1.x + (p2.x - p0.x) / 6;
                     const cp1y = Math.max(padT, Math.min(padT + plotH, p1.y + (p2.y - p0.y) / 6));
                     const cp2x = p2.x - (p3.x - p1.x) / 6;
@@ -191,47 +181,23 @@
                 let gridHtml = "";
                 for (let g = 0; g <= 4; g++) {
                     const gy = padT + (plotH * g) / 4;
-                    const gVal = Math.round(maxVal * (4 - g) / 4);
                     gridHtml += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#1e293b" stroke-dasharray="3,3" />`;
-                    gridHtml += `<text x="${padL - 8}" y="${gy + 4}" text-anchor="end" fill="#64748b" font-size="11">${gVal}</text>`;
+                    gridHtml += `<text x="${padL - 8}" y="${gy + 4}" text-anchor="end" fill="#64748b" font-size="11">${Math.round(maxVal * (4 - g) / 4)}</text>`;
                 }
 
                 const stepLbl = Math.max(1, Math.ceil(pts.length / 8));
                 let xLbls = "";
                 pts.forEach((p, idx) => {
-                    if (idx % stepLbl === 0 || idx === pts.length - 1) {
-                        xLbls += `<text x="${p.x}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">${p.short}</text>`;
-                    }
+                    if (idx % stepLbl === 0 || idx === pts.length - 1) xLbls += `<text x="${p.x}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">${p.short}</text>`;
                 });
 
                 let dotsHtml = "";
-                pts.forEach((p, idx) => {
-                    dotsHtml += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#ef4444" stroke="#0a0d14" stroke-width="2" style="cursor:pointer;" data-idx="${idx}" />`;
-                });
+                pts.forEach((p, idx) => { dotsHtml += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#ef4444" stroke="#0a0d14" stroke-width="2" style="cursor:pointer;" data-idx="${idx}" />`; });
 
-                chartSvgWrap.innerHTML = `
-                    <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:auto;display:block;">
-                        <defs>
-                            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.45"/>
-                                <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
-                            </linearGradient>
-                        </defs>
-                        ${gridHtml}
-                        <path d="${areaPath}" fill="url(#areaGrad)" />
-                        <path d="${linePath}" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" />
-                        ${xLbls}
-                        ${dotsHtml}
-                    </svg>
-                `;
-
+                chartSvgWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:auto;display:block;"><defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.45"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/></linearGradient></defs>${gridHtml}<path d="${areaPath}" fill="url(#areaGrad)" /><path d="${linePath}" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" />${xLbls}${dotsHtml}</svg>`;
                 chartSvgWrap.querySelectorAll("circle").forEach(c => {
-                    const showPt = () => {
-                        const pt = pts[parseInt(c.dataset.idx, 10)];
-                        chartTooltip.textContent = `${pt.label} — ${pt.value} wystąpień`;
-                    };
-                    c.onmouseenter = showPt;
-                    c.onclick = showPt;
+                    const showPt = () => { const pt = pts[parseInt(c.dataset.idx, 10)]; chartTooltip.textContent = `${pt.label} — ${pt.value} wystąpień`; };
+                    c.onmouseenter = showPt; c.onclick = showPt;
                 });
             }
 
@@ -248,16 +214,35 @@
                     return;
                 }
                 document.getElementById("repText").textContent = items[0].ocr_text;
-                document.getElementById("repStats").innerHTML = `<span>Liczba wystąpień: <strong>${items.length}</strong></span><span>Pierwsze: <strong>${items[items.length-1].created_at}</strong></span><span>Ostatnie: <strong>${items[0].created_at}</strong></span>`;
+                const repStatsEl = document.getElementById("repStats");
+                repStatsEl.innerHTML = "";
+                [
+                    ["Liczba wystąpień: ", String(items.length)],
+                    ["Pierwsze: ", items[items.length - 1].created_at],
+                    ["Ostatnie: ", items[0].created_at]
+                ].forEach(([lbl, val]) => {
+                    const sp = document.createElement("span");
+                    sp.appendChild(document.createTextNode(lbl));
+                    const st = document.createElement("strong");
+                    st.textContent = val;
+                    sp.appendChild(st);
+                    repStatsEl.appendChild(sp);
+                });
                 renderCurveChart();
 
                 items.forEach((it, idx) => {
                     const c = document.createElement("div"); c.className = "occ-card";
                     const head = document.createElement("div"); head.className = "occ-head";
                     const leftInfo = document.createElement("div");
-                    leftInfo.innerHTML = `<strong>#${items.length - idx} &bull; ${it.created_at}</strong>`;
+                    const bNum = document.createElement("strong");
+                    bNum.textContent = `#${items.length - idx} • ${it.created_at}`;
+                    leftInfo.appendChild(bNum);
+
                     const rightInfo = document.createElement("div"); rightInfo.className = "occ-head-actions";
-                    rightInfo.innerHTML = `<span style="color:#94a3b8">ID #${it.id} &bull; ❤️ ${it.likes_count} &bull; 💬 ${it.comments_count}</span>`;
+                    const statSpan = document.createElement("span");
+                    statSpan.style.color = "#94a3b8";
+                    statSpan.textContent = `ID #${it.id} • ❤️ ${it.likes_count} • 💬 ${it.comments_count}`;
+                    rightInfo.appendChild(statSpan);
 
                     if (IS_ADMIN) {
                         const detachBtn = document.createElement("button");
@@ -267,12 +252,8 @@
                         detachBtn.onclick = async () => {
                             if (!confirm("Wypiąć ten pasek do osobnej grupy (zostanie w bazie, ale zniknie z tego zestawu)?")) return;
                             const r = await rpc("rpc_admin_detach_pasek", { p_pasek_id: it.id });
-                            if (r && r.ok) {
-                                items = items.filter(x => x.id !== it.id);
-                                renderAll();
-                            } else {
-                                alert((r && r.error) || "Błąd wypinania");
-                            }
+                            if (r && r.ok) { items = items.filter(x => x.id !== it.id); renderAll(); }
+                            else { alert((r && r.error) || "Błąd wypinania"); }
                         };
                         rightInfo.appendChild(detachBtn);
                     }
@@ -285,29 +266,27 @@
 
                     if (IS_ADMIN) {
                         const editBtn = document.createElement("button");
-                        editBtn.type = "button"; editBtn.className = "btn btn-sm"; editBtn.textContent = "✏️ Popraw OCR";
+                        editBtn.type = "button"; editBtn.className = "btn btn-sm"; editBtn.textContent = "✏️ Popraw OCR dla całej grupy";
                         ocrRow.appendChild(editBtn);
 
                         const editBox = document.createElement("div"); editBox.className = "occ-edit-box";
                         const inp = document.createElement("input"); inp.type = "text"; inp.className = "occ-input"; inp.value = it.ocr_text;
-                        const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-ok"; saveBtn.textContent = "💾 Zapisz";
+                        const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-ok"; saveBtn.textContent = "💾 Zapisz dla wszystkich";
                         editBox.append(inp, saveBtn);
 
                         editBtn.onclick = () => editBox.classList.toggle("open");
                         saveBtn.onclick = async () => {
                             const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: it.id, p_ocr_text: inp.value });
                             if (r && r.ok) {
-                                it.ocr_text = r.ocr_text;
-                                txtSpan.textContent = r.ocr_text;
-                                if (idx === 0) document.getElementById("repText").textContent = r.ocr_text;
-                                saveBtn.textContent = "✓ Zapisano!";
-                                setTimeout(() => { saveBtn.textContent = "💾 Zapisz"; editBox.classList.remove("open"); }, 900);
+                                // Automatycznie aktualizuje tekst na WSZYSTKICH paskach w tej grupie
+                                items.forEach(x => { x.ocr_text = r.ocr_text; });
+                                renderAll();
                             } else { alert((r && r.error) || "Błąd zapisu"); }
                         };
                         c.appendChild(editBox);
                     }
 
-                    const im = document.createElement("img"); im.className = "occ-img"; im.src = it.image_url; im.loading = "lazy";
+                    const im = document.createElement("img"); im.className = "occ-img"; im.src = it.image_url; im.alt = it.ocr_text; im.loading = "lazy";
                     c.appendChild(im);
                     list.appendChild(c);
                 });
