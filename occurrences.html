@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="noindex, nofollow">
     <title>Wystąpienia paska — Paski Republiki</title>
     <script src="./config.js"></script>
     <style>
@@ -80,27 +80,29 @@
     <script>
         (async function () {
             const cfg = window.PASKI_CONFIG;
-            const tok = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token") || "";
+            const tok = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
             const gh = new URLSearchParams(location.search).get("g") || "";
+            if (!tok) { location.replace("./login.html"); return; }
 
             async function rpc(name, params) {
-                const payload = Object.assign({}, params || {});
-                if (tok) payload.p_token = tok;
                 const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
                     method: "POST",
                     headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify(Object.assign({ p_token: tok }, params || {}))
                 });
-                return res.json();
+                const d = await res.json();
+                if (d && d.error === "UNAUTHORIZED") {
+                    sessionStorage.removeItem("paski_session_token");
+                    localStorage.removeItem("paski_session_token");
+                    location.replace("./login.html");
+                    throw new Error("UNAUTHORIZED");
+                }
+                return d;
             }
 
-            let IS_ADMIN = false;
-            if (tok) {
-                try {
-                    const me = await rpc("rpc_me");
-                    if (me && me.ok && me.user) IS_ADMIN = Boolean(me.user.is_admin);
-                } catch (e) {}
-            }
+            const me = await rpc("rpc_me");
+            if (!me || !me.ok) { location.replace("./login.html"); return; }
+            const IS_ADMIN = Boolean(me.user.is_admin);
 
             const data = await rpc("rpc_get_group_occurrences", { p_group_hash: gh });
             let items = data.items || [];
@@ -128,10 +130,7 @@
                     return counts.map((v, h) => ({ label: String(h).padStart(2, "0") + ":00", short: String(h).padStart(2, "0"), value: v }));
                 }
                 const map = {};
-                list.forEach(it => {
-                    const d = (it.created_at || "").slice(0, 10);
-                    if (d) map[d] = (map[d] || 0) + 1;
-                });
+                list.forEach(it => { const d = (it.created_at || "").slice(0, 10); if (d) map[d] = (map[d] || 0) + 1; });
                 const dates = Object.keys(map).sort();
                 if (!dates.length) return [];
                 const start = new Date(dates[0] + "T00:00:00");
@@ -223,10 +222,8 @@
                 ].forEach(([lbl, val]) => {
                     const sp = document.createElement("span");
                     sp.appendChild(document.createTextNode(lbl));
-                    const st = document.createElement("strong");
-                    st.textContent = val;
-                    sp.appendChild(st);
-                    repStatsEl.appendChild(sp);
+                    const st = document.createElement("strong"); st.textContent = val;
+                    sp.appendChild(st); repStatsEl.appendChild(sp);
                 });
                 renderCurveChart();
 
@@ -234,13 +231,11 @@
                     const c = document.createElement("div"); c.className = "occ-card";
                     const head = document.createElement("div"); head.className = "occ-head";
                     const leftInfo = document.createElement("div");
-                    const bNum = document.createElement("strong");
-                    bNum.textContent = `#${items.length - idx} • ${it.created_at}`;
+                    const bNum = document.createElement("strong"); bNum.textContent = `#${items.length - idx} • ${it.created_at}`;
                     leftInfo.appendChild(bNum);
 
                     const rightInfo = document.createElement("div"); rightInfo.className = "occ-head-actions";
-                    const statSpan = document.createElement("span");
-                    statSpan.style.color = "#94a3b8";
+                    const statSpan = document.createElement("span"); statSpan.style.color = "#94a3b8";
                     statSpan.textContent = `ID #${it.id} • ❤️ ${it.likes_count} • 💬 ${it.comments_count}`;
                     rightInfo.appendChild(statSpan);
 
@@ -278,7 +273,6 @@
                         saveBtn.onclick = async () => {
                             const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: it.id, p_ocr_text: inp.value });
                             if (r && r.ok) {
-                                // Automatycznie aktualizuje tekst na WSZYSTKICH paskach w tej grupie
                                 items.forEach(x => { x.ocr_text = r.ocr_text; });
                                 renderAll();
                             } else { alert((r && r.error) || "Błąd zapisu"); }
