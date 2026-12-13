@@ -1,9 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Panel Administratora — Paski Republiki</title>
     <script src="./config.js"></script>
     <style>
@@ -62,7 +62,6 @@
         <div id="alertBox" class="alert"></div>
         <div class="stats-grid" id="statsGrid"></div>
 
-        <!-- STATUS AI + PRZEGLĄD DNIA -->
         <div class="section" style="border-top: 3px solid #3b82f6;">
             <div class="section-head">
                 <h2>🤖 Status Sztucznej Inteligencji & Przegląd Dnia</h2>
@@ -94,7 +93,6 @@
             </div>
         </div>
 
-        <!-- ŹRÓDŁO TRANSMISJI YOUTUBE -->
         <div class="section">
             <div class="section-head">
                 <h2>Źródło transmisji TV Republika (Tryb AUTO / Ręczny)</h2>
@@ -114,7 +112,6 @@
             <div id="streamsList"></div>
         </div>
 
-        <!-- MODERACJA -->
         <div class="section">
             <div class="section-head">
                 <h2>Tryb moderacji i kolejka akceptacji</h2>
@@ -124,11 +121,10 @@
             <div id="pendingList"></div>
         </div>
 
-        <!-- UŻYTKOWNICY -->
         <div class="section">
-            <div class="section-head"><h2>Tworzenie i zarządzanie kontami użytkowników</h2></div>
+            <div class="section-head"><h2>Zarządzanie kontami</h2></div>
             <form class="user-form" id="createUserForm">
-                <input class="input" type="text" id="newUsername" placeholder="Nowy login (np. marek)" required minlength="2">
+                <input class="input" type="text" id="newUsername" placeholder="Nowy login" required minlength="2">
                 <input class="input" type="password" id="newPassword" placeholder="Hasło (min. 6 znaków)" required minlength="6">
                 <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" id="newIsAdmin"> Administrator</label>
                 <button type="submit" class="btn btn-primary">+ Utwórz konto</button>
@@ -136,11 +132,14 @@
             <table><thead><tr><th>Login</th><th>Rola</th><th>Status</th><th>Logowania / Sesje</th><th>Ostatnie logowanie</th><th>Zarządzanie</th></tr></thead><tbody id="usersTbody"></tbody></table>
         </div>
 
-        <!-- SESJE & LOGI -->
         <div class="section">
-            <div class="section-head"><h2>Aktywne sesje</h2></div>
+            <div class="section-head">
+                <h2>Aktywne sesje</h2>
+                <button type="button" class="btn btn-danger btn-sm" id="revokeAllBtn">🚪 Wyloguj wszystkie inne sesje</button>
+            </div>
             <table><thead><tr><th>ID</th><th>Użytkownik</th><th>Przeglądarka</th><th>Utworzono</th><th>Ostatnia aktywność</th><th>Akcja</th></tr></thead><tbody id="sessionsTbody"></tbody></table>
         </div>
+
         <div class="section">
             <div class="section-head"><h2>Historia logowań (ostatnie 100)</h2></div>
             <table><thead><tr><th>Data i godzina</th><th>Login</th><th>Wynik</th><th>Przeglądarka</th></tr></thead><tbody id="logsTbody"></tbody></table>
@@ -150,7 +149,7 @@
     <script>
         (async function () {
             const cfg = window.PASKI_CONFIG;
-            const TOKEN = localStorage.getItem("paski_session_token");
+            const TOKEN = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
             if (!TOKEN) { location.replace("./login.html"); return; }
 
             async function rpc(name, params) {
@@ -169,22 +168,35 @@
                 alertBox.style.display = "block";
                 setTimeout(() => { alertBox.style.display = "none"; }, 5000);
             }
-            document.getElementById("logoutBtn").onclick = async () => { await rpc("rpc_logout"); localStorage.removeItem("paski_session_token"); location.replace("./login.html"); };
+            document.getElementById("logoutBtn").onclick = async () => {
+                await rpc("rpc_logout");
+                sessionStorage.removeItem("paski_session_token");
+                localStorage.removeItem("paski_session_token");
+                location.replace("./login.html");
+            };
+
+            function mkTd(txt, bold, cls) {
+                const td = document.createElement("td");
+                if (cls) td.className = cls;
+                if (bold) { const s = document.createElement("strong"); s.textContent = txt; td.appendChild(s); }
+                else td.textContent = txt;
+                return td;
+            }
 
             async function refreshAll() {
                 const d = await rpc("rpc_admin_dashboard");
-                if (d.error === "FORBIDDEN" || d.error === "UNAUTHORIZED") { location.replace("./index.html"); return; }
+                if (d.error === "FORBIDDEN" || d.error === "UNAUTHORIZED") { location.replace("./login.html"); return; }
 
                 const ps = d.paski_stats, au = d.auth_stats, ai = d.ai_stats || {};
                 document.getElementById("statsGrid").innerHTML = `
-                    <div class="stat-card"><div class="stat-label">Oczekujące</div><div class="stat-val" style="color:#fcd34d">${ps.pending}</div></div>
-                    <div class="stat-card"><div class="stat-label">Opublikowane</div><div class="stat-val">${ps.approved}</div></div>
-                    <div class="stat-card"><div class="stat-label">Odrzucone</div><div class="stat-val" style="color:#94a3b8">${ps.rejected}</div></div>
-                    <div class="stat-card"><div class="stat-label">Aktywne sesje</div><div class="stat-val" style="color:#4ade80">${au.active_sessions}</div></div>
-                    <div class="stat-card"><div class="stat-label">Logowania (dziś / łącznie)</div><div class="stat-val">${au.today_logins} / ${au.success_logins}</div></div>
-                    <div class="stat-card"><div class="stat-label">Nieudane próby</div><div class="stat-val" style="color:#f87171">${au.failed_logins}</div></div>`;
+                    <div class="stat-card"><div class="stat-label">Oczekujące</div><div class="stat-val" style="color:#fcd34d">${Number(ps.pending)}</div></div>
+                    <div class="stat-card"><div class="stat-label">Opublikowane</div><div class="stat-val">${Number(ps.approved)}</div></div>
+                    <div class="stat-card"><div class="stat-label">Odrzucone</div><div class="stat-val" style="color:#94a3b8">${Number(ps.rejected)}</div></div>
+                    <div class="stat-card"><div class="stat-label">Aktywne sesje</div><div class="stat-val" style="color:#4ade80">${Number(au.active_sessions)}</div></div>
+                    <div class="stat-card"><div class="stat-label">Logowania (dziś / łącznie)</div><div class="stat-val">${Number(au.today_logins)} / ${Number(au.success_logins)}</div></div>
+                    <div class="stat-card"><div class="stat-label">Nieudane próby</div><div class="stat-val" style="color:#f87171">${Number(au.failed_logins)}</div></div>`;
 
-                const percent = ai.percent || 0;
+                const percent = Number(ai.percent || 0);
                 document.getElementById("aiProgressBar").style.width = percent + "%";
                 document.getElementById("aiProgressText").textContent = `${ai.verified || 0} z ${ai.total || 0} (${percent}%)`;
 
@@ -223,7 +235,10 @@
                 (d.available_streams || []).forEach(st => {
                     const row = document.createElement("div"); row.className = "stream-row";
                     const left = document.createElement("div");
-                    left.innerHTML = `<strong>${st.title || st.id}</strong><br><span style="font-size:12px;color:#94a3b8">${st.url} &bull; Widzów: ${st.viewers || 0}</span>`;
+                    const stTitle = document.createElement("strong"); stTitle.textContent = st.title || st.id;
+                    const stSub = document.createElement("div"); stSub.style.cssText = "font-size:12px;color:#94a3b8;";
+                    stSub.textContent = `${st.url} • Widzów: ${st.viewers || 0}`;
+                    left.append(stTitle, stSub);
                     const btn = document.createElement("button"); btn.className = "btn btn-ok btn-sm"; btn.textContent = "✓ Wybierz";
                     btn.onclick = async () => { await rpc("rpc_admin_set_stream_override", { p_url: st.url }); showMsg("Przełączono źródło."); refreshAll(); };
                     row.append(left, btn); sList.appendChild(row);
@@ -231,13 +246,17 @@
 
                 const modBtn = document.getElementById("modToggleBtn");
                 const modDesc = document.getElementById("modStatusDesc");
+                modDesc.innerHTML = "";
+                const modLbl = document.createElement("strong"); modLbl.textContent = "Tryb moderacji: ";
+                const modPill = document.createElement("span");
                 if (d.moderation_mode) {
-                    modDesc.innerHTML = `<strong>Tryb moderacji:</strong> <span class="pill" style="background:rgba(245,158,11,0.2);color:#fcd34d">WŁĄCZONY</span>`;
+                    modPill.className = "pill"; modPill.style.cssText = "background:rgba(245,158,11,0.2);color:#fcd34d;"; modPill.textContent = "WŁĄCZONY";
                     modBtn.className = "btn btn-ok"; modBtn.textContent = "Wyłącz tryb moderacji";
                 } else {
-                    modDesc.innerHTML = `<strong>Tryb moderacji:</strong> <span class="pill pill-ok">WYŁĄCZONY</span>`;
+                    modPill.className = "pill pill-ok"; modPill.textContent = "WYŁĄCZONY";
                     modBtn.className = "btn btn-warn"; modBtn.textContent = "Włącz tryb moderacji";
                 }
+                modDesc.append(modLbl, modPill);
                 modBtn.onclick = async () => { await rpc("rpc_admin_set_moderation", { p_enabled: !d.moderation_mode }); refreshAll(); };
 
                 const clrRej = document.getElementById("clearRejectedBtn");
@@ -246,46 +265,99 @@
                 clrRej.onclick = async () => { if (!confirm("Usunąć odrzucone?")) return; await rpc("rpc_admin_clear_paski", { p_scope: "rejected" }); refreshAll(); };
 
                 const pList = document.getElementById("pendingList"); pList.innerHTML = "";
-                if (!d.pending_paski.length) pList.innerHTML = "<p style='color:#94a3b8;font-size:13px'>Kolejka moderacji jest pusta.</p>";
+                if (!d.pending_paski.length) {
+                    const emp = document.createElement("p"); emp.style.cssText = "color:#94a3b8;font-size:13px"; emp.textContent = "Kolejka moderacji jest pusta."; pList.appendChild(emp);
+                }
                 d.pending_paski.forEach(p => {
                     const el = document.createElement("div"); el.className = "mod-item";
-                    const noteHtml = p.ai_note ? `<div style="background:rgba(245,158,11,0.16);color:#fde68a;padding:7px 14px;font-size:12px;font-weight:700;">${p.ai_note}</div>` : "";
-                    el.innerHTML = `<div class="mod-item-top"><strong>${p.created_at} (#${p.id})</strong><div class="inline-forms"><button class="btn btn-ok btn-sm" data-a>✓ Akceptuj</button><button class="btn btn-warn btn-sm" data-r>✕ Odrzuć</button><button class="btn btn-danger btn-sm" data-d>Usuń</button></div></div>${noteHtml}<img src="${p.image_url}"><div style="padding:10px 14px;font-weight:700">${p.ocr_text}</div>`;
-                    el.querySelector("[data-a]").onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "approved" }); el.remove(); };
-                    el.querySelector("[data-r]").onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "rejected" }); el.remove(); };
-                    el.querySelector("[data-d]").onclick = async () => { await rpc("rpc_admin_delete_pasek", { p_pasek_id: p.id }); el.remove(); };
+                    const top = document.createElement("div"); top.className = "mod-item-top";
+                    const dt = document.createElement("strong"); dt.textContent = `${p.created_at} (#${p.id})`;
+                    const forms = document.createElement("div"); forms.className = "inline-forms";
+                    const ba = document.createElement("button"); ba.className = "btn btn-ok btn-sm"; ba.textContent = "✓ Akceptuj";
+                    const br = document.createElement("button"); br.className = "btn btn-warn btn-sm"; br.textContent = "✕ Odrzuć";
+                    const bd = document.createElement("button"); bd.className = "btn btn-danger btn-sm"; bd.textContent = "Usuń";
+                    ba.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "approved" }); el.remove(); };
+                    br.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "rejected" }); el.remove(); };
+                    bd.onclick = async () => { await rpc("rpc_admin_delete_pasek", { p_pasek_id: p.id }); el.remove(); };
+                    forms.append(ba, br, bd); top.append(dt, forms); el.appendChild(top);
+                    if (p.ai_note) {
+                        const nd = document.createElement("div"); nd.style.cssText = "background:rgba(245,158,11,0.16);color:#fde68a;padding:7px 14px;font-size:12px;font-weight:700;";
+                        nd.textContent = p.ai_note; el.appendChild(nd);
+                    }
+                    const im = document.createElement("img"); im.src = p.image_url; el.appendChild(im);
+                    const tx = document.createElement("div"); tx.style.cssText = "padding:10px 14px;font-weight:700;"; tx.textContent = p.ocr_text; el.appendChild(tx);
                     pList.appendChild(el);
                 });
 
                 const utb = document.getElementById("usersTbody"); utb.innerHTML = "";
                 d.users.forEach(u => {
                     const tr = document.createElement("tr");
-                    tr.innerHTML = `<td><strong>${u.username}</strong></td><td>${u.is_admin ? '<span class="pill pill-admin">ADMIN</span>' : '<span class="pill" style="background:#1e293b">USER</span>'}</td><td>${u.is_active ? '<span class="pill pill-ok">Aktywny</span>' : '<span class="pill pill-err">Blokada</span>'}</td><td>${u.successful_logins} / ${u.active_sessions} akt.</td><td>${u.last_login_at || '-'}</td><td><div class="inline-forms"><input class="input" type="password" placeholder="Nowe hasło" style="width:120px;padding:5px 8px;"><button class="btn btn-sm" data-pw>Zmień hasło</button><button class="btn btn-sm ${u.is_active ? 'btn-warn' : 'btn-ok'}" data-tg>${u.is_active ? 'Zablokuj' : 'Odblokuj'}</button><button class="btn btn-danger btn-sm" data-dl>Usuń</button></div></td>`;
-                    const pwIn = tr.querySelector("input");
-                    tr.querySelector("[data-pw]").onclick = async () => {
-                        const r = await rpc("rpc_admin_change_password", { p_user_id: u.id, p_new_password: pwIn.value });
-                        if (r.ok) { showMsg("Zmieniono hasło."); pwIn.value = ""; } else showMsg(r.error || "Błąd", true);
-                    };
-                    tr.querySelector("[data-tg]").onclick = async () => { const r = await rpc("rpc_admin_toggle_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
-                    tr.querySelector("[data-dl]").onclick = async () => { if (!confirm("Usunąć konto " + u.username + "?")) return; const r = await rpc("rpc_admin_delete_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
+                    tr.appendChild(mkTd(u.username, true));
+                    const tdRole = document.createElement("td");
+                    const rp = document.createElement("span");
+                    rp.className = "pill " + (u.is_admin ? "pill-admin" : "");
+                    if (!u.is_admin) rp.style.background = "#1e293b";
+                    rp.textContent = u.is_admin ? "ADMIN" : "USER";
+                    tdRole.appendChild(rp); tr.appendChild(tdRole);
+
+                    const tdSt = document.createElement("td");
+                    const sp = document.createElement("span");
+                    sp.className = "pill " + (u.is_active ? "pill-ok" : "pill-err");
+                    sp.textContent = u.is_active ? "Aktywny" : "Blokada";
+                    tdSt.appendChild(sp); tr.appendChild(tdSt);
+
+                    tr.appendChild(mkTd(`${u.successful_logins} / ${u.active_sessions} akt.`));
+                    tr.appendChild(mkTd(u.last_login_at || "-"));
+
+                    const tdAct = document.createElement("td");
+                    const box = document.createElement("div"); box.className = "inline-forms";
+                    const pwIn = document.createElement("input"); pwIn.type = "password"; pwIn.className = "input"; pwIn.placeholder = "Nowe hasło"; pwIn.style.cssText = "width:120px;padding:5px 8px;";
+                    const bPw = document.createElement("button"); bPw.className = "btn btn-sm"; bPw.textContent = "Zmień hasło";
+                    bPw.onclick = async () => { const r = await rpc("rpc_admin_change_password", { p_user_id: u.id, p_new_password: pwIn.value }); if (r.ok) { showMsg("Zmieniono hasło."); pwIn.value = ""; } else showMsg(r.error || "Błąd", true); };
+                    const bTg = document.createElement("button"); bTg.className = "btn btn-sm " + (u.is_active ? "btn-warn" : "btn-ok"); bTg.textContent = u.is_active ? "Zablokuj" : "Odblokuj";
+                    bTg.onclick = async () => { const r = await rpc("rpc_admin_toggle_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
+                    const bDl = document.createElement("button"); bDl.className = "btn btn-danger btn-sm"; bDl.textContent = "Usuń";
+                    bDl.onclick = async () => { if (!confirm("Usunąć konto " + u.username + "?")) return; const r = await rpc("rpc_admin_delete_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
+                    box.append(pwIn, bPw, bTg, bDl); tdAct.appendChild(box); tr.appendChild(tdAct);
                     utb.appendChild(tr);
                 });
 
                 const stb = document.getElementById("sessionsTbody"); stb.innerHTML = "";
                 d.sessions.forEach(s => {
                     const tr = document.createElement("tr");
-                    tr.innerHTML = `<td>#${s.id}</td><td><strong>${s.username}</strong></td><td class="ua-cell">${s.user_agent}</td><td>${s.created_at}</td><td>${s.last_seen_at}</td><td><button class="btn btn-danger btn-sm">Zakończ</button></td>`;
-                    tr.querySelector("button").onclick = async () => { await rpc("rpc_admin_revoke_session", { p_session_id: s.id }); refreshAll(); };
+                    tr.appendChild(mkTd("#" + s.id));
+                    tr.appendChild(mkTd(s.username, true));
+                    const tdUa = mkTd(s.user_agent || "", false, "ua-cell"); tdUa.title = s.user_agent || ""; tr.appendChild(tdUa);
+                    tr.appendChild(mkTd(s.created_at));
+                    tr.appendChild(mkTd(s.last_seen_at));
+                    const tdB = document.createElement("td");
+                    const b = document.createElement("button"); b.className = "btn btn-danger btn-sm"; b.textContent = "Zakończ";
+                    b.onclick = async () => { await rpc("rpc_admin_revoke_session", { p_session_id: s.id }); refreshAll(); };
+                    tdB.appendChild(b); tr.appendChild(tdB);
                     stb.appendChild(tr);
                 });
 
                 const ltb = document.getElementById("logsTbody"); ltb.innerHTML = "";
                 d.logs.forEach(l => {
                     const tr = document.createElement("tr");
-                    tr.innerHTML = `<td>${l.created_at}</td><td><strong>${l.username}</strong></td><td>${l.success ? '<span class="pill pill-ok">Sukces</span>' : '<span class="pill pill-err">Błąd: ' + (l.failure_reason || '') + '</span>'}</td><td class="ua-cell">${l.user_agent}</td>`;
+                    tr.appendChild(mkTd(l.created_at));
+                    tr.appendChild(mkTd(l.username, true));
+                    const tdRes = document.createElement("td");
+                    const pill = document.createElement("span");
+                    pill.className = "pill " + (l.success ? "pill-ok" : "pill-err");
+                    pill.textContent = l.success ? "Sukces" : ("Błąd: " + (l.failure_reason || ""));
+                    tdRes.appendChild(pill); tr.appendChild(tdRes);
+                    const tdUa = mkTd(l.user_agent || "", false, "ua-cell"); tdUa.title = l.user_agent || ""; tr.appendChild(tdUa);
                     ltb.appendChild(tr);
                 });
             }
+
+            document.getElementById("revokeAllBtn").onclick = async () => {
+                if (!confirm("Wylogować wszystkie inne aktywne sesje?")) return;
+                await rpc("rpc_admin_revoke_all_sessions");
+                showMsg("Wylogowano wszystkie pozostałe sesje.");
+                refreshAll();
+            };
 
             document.getElementById("genSummaryBtn").onclick = async () => {
                 const btn = document.getElementById("genSummaryBtn");
