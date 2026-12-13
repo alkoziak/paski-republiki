@@ -3,11 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="index, follow">
-    <meta name="description" content="Paski Republiki — niezależne, niekomercyjne archiwum dokumentacyjne i wyszukiwarka pasków informacyjnych z emisji TV Republika wraz ze statystyką i podsumowaniem dnia.">
-    <meta property="og:title" content="Paski Republiki — Niezależne Archiwum Pasków Informacyjnych">
-    <meta property="og:description" content="Publiczne archiwum, wyszukiwarka i analiza częstotliwości pasków informacyjnych.">
-    <meta property="og:type" content="website">
+    <meta name="robots" content="noindex, nofollow">
     <title>Paski Republiki — Archiwum i Podgląd NA ŻYWO</title>
     <script src="./config.js"></script>
     <style>
@@ -41,6 +37,7 @@
         .tab-btn.active { background: var(--blue); border-color: #3b82f6; color: #fff; }
         .tab-btn.active-pending { background: var(--amber); border-color: var(--amber); color: #111827; }
         .tab-btn.active-rejected { background: var(--red); border-color: var(--red); color: #fff; }
+        .tab-btn.active-suggestions { background: var(--purple); border-color: #a855f7; color: #fff; }
         .mod-toggle-btn { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid var(--border); }
         .mod-on { background: rgba(245,158,11,0.2); border-color: var(--amber); color: #fcd34d; }
         .mod-off { background: rgba(148,163,184,0.1); color: #cbd5e1; }
@@ -79,6 +76,16 @@
         .summary-time { font-size: 12px; color: #93c5fd; background: rgba(37,99,235,0.16); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
         .summary-body { font-size: 14px; color: #e2e8f0; line-height: 1.65; }
         .summary-foot { margin-top: 10px; font-size: 11px; color: #94a3b8; font-style: italic; }
+
+        /* SUGESTIE POŁĄCZEŃ */
+        .sugg-pair-card { background: rgba(147,51,234,0.06); border: 1px solid rgba(168,85,247,0.45); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .sugg-pair-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(168,85,247,0.3); }
+        .sugg-reason { font-size: 13px; font-weight: 800; color: #e9d5ff; }
+        .sugg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn-sugg-merge { background: var(--purple); border: none; color: #fff; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .btn-sugg-merge:hover { background: #7e22ce; }
+        .btn-sugg-reject { background: rgba(220,38,38,0.18); border: 1px solid rgba(239,68,68,0.55); color: #fca5a5; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .sugg-scan-bar { font-size: 12px; color: #d8b4fe; background: rgba(147,51,234,0.1); border: 1px solid rgba(168,85,247,0.3); padding: 8px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
         .feed { display: flex; flex-direction: column; gap: 16px; }
         .pasek-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
@@ -173,7 +180,7 @@
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <div class="brand"><span class="brand-tag">ARCHIWUM</span><h1>Paski Republiki</h1></div>
+            <div class="brand"><span class="brand-tag">PILNE</span><h1>Paski Republiki</h1></div>
             <div class="header-right">
                 <div class="live-pill"><span class="dot" id="liveDot"></span><span id="liveText">SPRAWDZANIE...</span></div>
                 <div class="stats-pill">Zebrano: <strong id="totalCount">-</strong> (dziś: <strong id="todayCount">-</strong>)</div>
@@ -181,8 +188,7 @@
                 <a href="./admin.html" id="adminNavLink" class="nav-btn nav-btn-admin" style="display:none;">
                     Panel Admina <span class="pending-badge" id="navPendingBadge" style="display:none;">0</span>
                 </a>
-                <a href="./login.html" id="loginNavLink" class="nav-btn">🔐 Logowanie Admina</a>
-                <button type="button" id="logoutBtn" class="nav-btn" style="display:none;">Wyloguj</button>
+                <button type="button" id="logoutBtn" class="nav-btn">Wyloguj</button>
             </div>
         </div>
     </header>
@@ -193,6 +199,7 @@
                 <button type="button" class="tab-btn active" id="tabApproved">Opublikowane</button>
                 <button type="button" class="tab-btn" id="tabPending">Oczekujące (<span id="pendingTabCount">0</span>)</button>
                 <button type="button" class="tab-btn" id="tabRejected">Odrzucone (<span id="rejectedTabCount">0</span>)</button>
+                <button type="button" class="tab-btn" id="tabSuggestions">🔗 Sugestie połączenia (<span id="suggTabCount">0</span>)</button>
             </div>
             <div class="admin-controls">
                 <button type="button" id="mergeModeBtn" class="merge-mode-btn">🔗 Łącz paski</button>
@@ -200,7 +207,7 @@
             </div>
         </section>
 
-        <section class="toolbar">
+        <section class="toolbar" id="mainToolbar">
             <div class="toolbar-row">
                 <div class="search-wrap"><input type="search" id="searchInput" class="search-input" placeholder="Szukaj w treści pasków (np. Tusk, budżet, szok)..."></div>
                 <input type="date" id="dateInput" class="date-input" aria-label="Wybierz dzień">
@@ -243,15 +250,14 @@
 
         <section id="feed" class="feed"></section>
 
-        <nav class="pagination-wrap">
+        <nav class="pagination-wrap" id="paginationWrap">
             <div class="page-summary" id="pageSummary">Ładowanie...</div>
             <div class="page-buttons" id="pageButtons"></div>
         </nav>
 
         <footer style="margin-top:32px;padding:18px 14px;text-align:center;font-size:12.5px;color:#94a3b8;border-top:1px solid #232b3d;line-height:1.7;">
             <p style="margin-bottom:6px;">
-                <strong>Niezależny projekt dokumentacyjno-archiwalny.</strong> Strona nie jest powiązana, finansowana ani autoryzowana przez Telewizję Republika S.A.
-                Wszelkie znaki towarowe i elementy graficzne należą do ich właścicieli. Serwis nie retransmituje wideo — archiwizuje wyłącznie wycinki pasków informacyjnych w celach dokumentacyjnych, statystycznych i komentatorskich (prawo cytatu, art. 29 Prawa autorskiego).
+                <strong>Niezależny prywatny projekt dokumentacyjno-archiwalny.</strong> Strona nie jest powiązana z Telewizją Republika S.A. Materiały prezentowane wyłącznie w celach archiwalno-analitycznych i komentatorskich.
             </p>
             <p>
                 Autor strony: <strong style="color:#f8fafc;">Aleksander Koziak</strong> &bull;
@@ -260,24 +266,23 @@
         </footer>
     </main>
 
-    <!-- MODAL POWITALNY / NOTA PRAWNA -->
+    <!-- MODAL POWITALNY -->
     <div class="modal-backdrop" id="welcomeModal">
         <div class="modal-box" style="max-width:620px;">
             <div class="modal-head">
-                <strong>ℹ️ Witaj w niezależnym archiwum „Paski Republiki”</strong>
+                <strong>ℹ️ Informacje o prywatnym archiwum „Paski Republiki”</strong>
                 <button type="button" class="modal-close" id="welcomeCloseBtn">✕</button>
             </div>
             <div class="modal-body">
                 <p style="font-size:14px;color:#e2e8f0;">
-                    Ten serwis to niekomercyjne, niezależne narzędzie do monitoringu i analizy przekazów medialnych. Zanim zaczniesz przeglądać, zapoznaj się z zasadami działania strony:
+                    Ten serwis jest prywatnym, niekomercyjnym projektem dokumentacyjno-analitycznym dla zaproszonych użytkowników.
                 </p>
                 <ul class="legal-list">
-                    <li><strong>Brak powiązań z TV Republika:</strong> Strona jest niezależną inicjatywą prywatną i nie reprezentuje Telewizji Republika S.A. Wszystkie logotypy oraz elementy oprawy widoczne na wycinkach należą wyłącznie do stacji.</li>
-                    <li><strong>Cel dokumentacyjny, statystyczny i komentatorski:</strong> Archiwizujemy pojedyncze kadry pasków tekstowych na potrzeby dokumentacji debaty publicznej, analizy powtarzalności tematów oraz dyskusji użytkowników — zgodnie z zasadą dozwolonego użytku publicznego i prawem cytatu (art. 29 ustawy o prawie autorskim).</li>
-                    <li><strong>Brak retransmisji programu:</strong> Serwis nie nadaje i nie udostępnia streamu wideo ani pełnych audycji stacji — prezentuje wyłącznie krótkie, statyczne wycinki graficzne z godziną emisji.</li>
-                    <li><strong>Zasady korzystania:</strong> Komentarze użytkowników powinny mieścić się w granicach kultury i obowiązującego prawa.</li>
+                    <li><strong>Brak powiązań z TV Republika:</strong> Strona jest niezależną inicjatywą prywatną i nie reprezentuje Telewizji Republika S.A.</li>
+                    <li><strong>Cel dokumentacyjny i analityczny:</strong> Archiwizujemy pojedyncze kadry pasków tekstowych w celach dokumentacji, analizy powtarzalności oraz dyskusji w zamkniętym gronie (art. 29 Prawa autorskiego).</li>
+                    <li><strong>Brak retransmisji wideo:</strong> Serwis nie udostępnia transmisji na żywo ani pełnych audycji stacji.</li>
                 </ul>
-                <button type="button" id="welcomeAcceptBtn" class="c-submit" style="width:100%;padding:11px;font-size:14px;">Rozumiem, przejdź do archiwum</button>
+                <button type="button" id="welcomeAcceptBtn" class="c-submit" style="width:100%;padding:11px;font-size:14px;">Rozumiem, przejdź dalej</button>
             </div>
         </div>
     </div>
@@ -320,41 +325,38 @@
     <script>
         (async function () {
             const cfg = window.PASKI_CONFIG;
-            const TOKEN = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token") || "";
-
-            let VISITOR_KEY = localStorage.getItem("paski_visitor_id");
-            if (!VISITOR_KEY) {
-                VISITOR_KEY = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)));
-                localStorage.setItem("paski_visitor_id", VISITOR_KEY);
-            }
+            const TOKEN = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
+            if (!TOKEN) { location.replace("./login.html"); return; }
 
             async function rpc(name, params) {
-                const payload = Object.assign({}, params || {});
-                if (TOKEN) payload.p_token = TOKEN;
                 const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
                     method: "POST",
                     headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify(Object.assign({ p_token: TOKEN }, params || {}))
                 });
-                return res.json();
+                const data = await res.json();
+                if (data && data.error === "UNAUTHORIZED") {
+                    sessionStorage.removeItem("paski_session_token");
+                    localStorage.removeItem("paski_session_token");
+                    location.replace("./login.html");
+                    throw new Error("UNAUTHORIZED");
+                }
+                return data;
             }
 
-            let CURRENT_USER = "";
-            let IS_ADMIN = false;
-            if (TOKEN) {
-                try {
-                    const me = await rpc("rpc_me");
-                    if (me && me.ok && me.user) {
-                        CURRENT_USER = me.user.username;
-                        IS_ADMIN = Boolean(me.user.is_admin);
-                    } else {
-                        sessionStorage.removeItem("paski_session_token");
-                        localStorage.removeItem("paski_session_token");
-                    }
-                } catch (e) {}
+            const me = await rpc("rpc_me");
+            if (!me || !me.ok) {
+                sessionStorage.removeItem("paski_session_token");
+                localStorage.removeItem("paski_session_token");
+                location.replace("./login.html");
+                return;
             }
+            const CURRENT_USER = me.user.username;
+            const IS_ADMIN = Boolean(me.user.is_admin);
 
             const feedEl = document.getElementById("feed");
+            const mainToolbar = document.getElementById("mainToolbar");
+            const paginationWrap = document.getElementById("paginationWrap");
             const searchInput = document.getElementById("searchInput");
             const dateInput = document.getElementById("dateInput");
             const sortSelect = document.getElementById("sortSelect");
@@ -377,49 +379,22 @@
             const summaryHead = document.getElementById("summaryHead");
             const summaryTime = document.getElementById("summaryTime");
             const summaryBody = document.getElementById("summaryBody");
-
-            const loginNavLink = document.getElementById("loginNavLink");
             const logoutBtn = document.getElementById("logoutBtn");
-            const adminBar = document.getElementById("adminBar");
-            const adminNavLink = document.getElementById("adminNavLink");
-            const tabApproved = document.getElementById("tabApproved");
-            const tabPending = document.getElementById("tabPending");
-            const tabRejected = document.getElementById("tabRejected");
-            const pendingTabCount = document.getElementById("pendingTabCount");
-            const rejectedTabCount = document.getElementById("rejectedTabCount");
-            const navPendingBadge = document.getElementById("navPendingBadge");
-            const modToggleBtn = document.getElementById("modToggleBtn");
-            const mergeModeBtn = document.getElementById("mergeModeBtn");
-
-            if (CURRENT_USER) {
-                loginNavLink.style.display = "none";
-                logoutBtn.style.display = "inline-block";
-                logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
-                logoutBtn.onclick = async () => {
-                    await rpc("rpc_logout");
-                    sessionStorage.removeItem("paski_session_token");
-                    localStorage.removeItem("paski_session_token");
-                    location.reload();
-                };
-            }
-            if (IS_ADMIN) {
-                adminBar.style.display = "flex";
-                adminNavLink.style.display = "inline-block";
-            }
-
-            // Modal powitalny (nie blokuje Googlebota; otwiera się przy pierwszym wejściu lub przez "O projekcie")
-            const welcomeModal = document.getElementById("welcomeModal");
-            const closeWelcome = () => {
-                localStorage.setItem("paski_welcome_accepted", "1");
-                welcomeModal.classList.remove("open");
+            logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
+            logoutBtn.onclick = async () => {
+                await rpc("rpc_logout");
+                sessionStorage.removeItem("paski_session_token");
+                localStorage.removeItem("paski_session_token");
+                location.replace("./login.html");
             };
+
+            const welcomeModal = document.getElementById("welcomeModal");
+            const closeWelcome = () => { localStorage.setItem("paski_welcome_accepted", "1"); welcomeModal.classList.remove("open"); };
             document.getElementById("aboutBtn").onclick = () => welcomeModal.classList.add("open");
             document.getElementById("welcomeCloseBtn").onclick = closeWelcome;
             document.getElementById("welcomeAcceptBtn").onclick = closeWelcome;
             welcomeModal.addEventListener("click", (e) => { if (e.target === welcomeModal) closeWelcome(); });
-            if (!localStorage.getItem("paski_welcome_accepted") && !/bot|crawl|spider|google/i.test(navigator.userAgent || "")) {
-                welcomeModal.classList.add("open");
-            }
+            if (!localStorage.getItem("paski_welcome_accepted")) welcomeModal.classList.add("open");
 
             if (localStorage.getItem("paski_summary_collapsed") === "1") summaryCard.classList.add("collapsed");
             summaryHead.onclick = () => {
@@ -431,6 +406,20 @@
             hideAuthorChk.checked = localStorage.getItem("paski_hide_author") !== "0";
             hideNewsChk.checked = localStorage.getItem("paski_hide_news") === "1";
             hideDupChk.checked = localStorage.getItem("paski_hide_dups") === "1";
+
+            const adminBar = document.getElementById("adminBar");
+            const adminNavLink = document.getElementById("adminNavLink");
+            const tabApproved = document.getElementById("tabApproved");
+            const tabPending = document.getElementById("tabPending");
+            const tabRejected = document.getElementById("tabRejected");
+            const tabSuggestions = document.getElementById("tabSuggestions");
+            const pendingTabCount = document.getElementById("pendingTabCount");
+            const rejectedTabCount = document.getElementById("rejectedTabCount");
+            const suggTabCount = document.getElementById("suggTabCount");
+            const navPendingBadge = document.getElementById("navPendingBadge");
+            const modToggleBtn = document.getElementById("modToggleBtn");
+            const mergeModeBtn = document.getElementById("mergeModeBtn");
+            if (IS_ADMIN) { adminBar.style.display = "flex"; adminNavLink.style.display = "inline-block"; }
 
             const compDock = document.getElementById("compDock");
             const compCountEl = document.getElementById("compCount");
@@ -500,6 +489,10 @@
                 tabApproved.className = "tab-btn" + (currentStatus === "approved" ? " active" : "");
                 tabPending.className = "tab-btn" + (currentStatus === "pending" ? " active-pending" : "");
                 tabRejected.className = "tab-btn" + (currentStatus === "rejected" ? " active-rejected" : "");
+                tabSuggestions.className = "tab-btn" + (currentStatus === "suggestions" ? " active-suggestions" : "");
+                const isSugg = currentStatus === "suggestions";
+                mainToolbar.style.display = isSugg ? "none" : "flex";
+                paginationWrap.style.display = isSugg ? "none" : "flex";
             }
 
             function copyTextWithFeedback(text, btnEl) {
@@ -509,7 +502,7 @@
                 }).catch(() => {});
             }
 
-            function createCardElement(item) {
+            function createCardElement(item, onMutate) {
                 const isSel = selectedIds.includes(item.id);
                 const isMergeSel = mergeIds.includes(item.id);
                 const card = document.createElement("article");
@@ -521,7 +514,7 @@
                 const header = document.createElement("div"); header.className = "card-header";
                 const meta = document.createElement("div"); meta.className = "card-meta";
 
-                if (compMode) {
+                if (compMode && currentStatus !== "suggestions") {
                     const lbl = document.createElement("label"); lbl.className = "comp-check-wrap";
                     const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = isSel;
                     cb.onchange = () => {
@@ -539,7 +532,7 @@
                     meta.appendChild(lbl);
                 }
 
-                if (IS_ADMIN && mergeMode) {
+                if (IS_ADMIN && mergeMode && currentStatus !== "suggestions") {
                     const lblM = document.createElement("label"); lblM.className = "merge-check-wrap";
                     const cbM = document.createElement("input"); cbM.type = "checkbox"; cbM.checked = isMergeSel;
                     cbM.onchange = () => {
@@ -604,7 +597,7 @@
                             if (res && res.ok) {
                                 item.banner_type = newType;
                                 typeBox.querySelectorAll("button").forEach(b => { b.className = "type-opt-btn" + (b.dataset.t === newType ? (" active-" + newType) : ""); });
-                                if ((newType === "person" && hidePersonChk.checked) || (newType === "author" && hideAuthorChk.checked) || (newType === "news" && hideNewsChk.checked)) {
+                                if (currentStatus !== "suggestions" && ((newType === "person" && hidePersonChk.checked) || (newType === "author" && hideAuthorChk.checked) || (newType === "news" && hideNewsChk.checked))) {
                                     card.style.transition = "opacity 0.25s"; card.style.opacity = "0";
                                     setTimeout(() => card.remove(), 250);
                                 }
@@ -618,11 +611,8 @@
                 likeBtn.type = "button"; likeBtn.className = "action-btn" + (item.user_liked ? " liked" : "");
                 likeBtn.textContent = `❤️ ${item.likes_count || 0}`;
                 likeBtn.onclick = async () => {
-                    const r = await rpc("rpc_toggle_pasek_like", { p_pasek_id: item.id, p_visitor_key: VISITOR_KEY });
-                    if (r && !r.error) {
-                        likeBtn.classList.toggle("liked", Boolean(r.liked));
-                        likeBtn.textContent = `❤️ ${r.likes_count}`;
-                    }
+                    const r = await rpc("rpc_toggle_pasek_like", { p_pasek_id: item.id });
+                    if (r && !r.error) { likeBtn.classList.toggle("liked", Boolean(r.liked)); likeBtn.textContent = `❤️ ${r.likes_count}`; }
                 };
 
                 const commBtn = document.createElement("button");
@@ -653,17 +643,17 @@
 
                     if (item.status !== "approved") {
                         const ab = document.createElement("button"); ab.type = "button"; ab.className = "action-btn action-btn-approve"; ab.textContent = "✓ Akceptuj";
-                        ab.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "approved" }); card.remove(); refreshStats(); };
+                        ab.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "approved" }); if (onMutate) onMutate("status", "approved"); else card.remove(); refreshStats(); };
                         actions.appendChild(ab);
                     }
                     if (item.status !== "pending") {
                         const mb = document.createElement("button"); mb.type = "button"; mb.className = "action-btn action-btn-mod"; mb.textContent = "↩ Do moderacji";
-                        mb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "pending" }); card.remove(); refreshStats(); };
+                        mb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "pending" }); if (onMutate) onMutate("status", "pending"); else card.remove(); refreshStats(); };
                         actions.appendChild(mb);
                     }
                     if (item.status !== "rejected") {
                         const rb = document.createElement("button"); rb.type = "button"; rb.className = "action-btn action-btn-reject"; rb.textContent = "✕ Odrzuć";
-                        rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); card.remove(); refreshStats(); };
+                        rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); if (onMutate) onMutate("status", "rejected"); else card.remove(); refreshStats(); };
                         actions.appendChild(rb);
                     }
                     const db = document.createElement("button"); db.type = "button"; db.className = "action-btn action-btn-del"; db.textContent = "Usuń";
@@ -672,7 +662,8 @@
                         await rpc("rpc_admin_delete_pasek", { p_pasek_id: item.id });
                         selectedIds = selectedIds.filter(x => x !== item.id); saveSelection();
                         mergeIds = mergeIds.filter(x => x !== item.id); saveMergeSelection();
-                        card.remove(); refreshStats();
+                        if (onMutate) onMutate("delete"); else card.remove();
+                        refreshStats();
                     };
                     actions.appendChild(db);
                 }
@@ -714,11 +705,235 @@
                 return card;
             }
 
+            // ==========================================
+            // SKANER TŁA PIKSELE + OCR (TYLKO DLA ADMINA)
+            // ==========================================
+            function popcnt32(v) {
+                v = v - ((v >>> 1) & 0x55555555);
+                v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
+                return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+            }
+
+            function parsePixWords(hex) {
+                if (!hex || hex.length !== 32) return null;
+                return [
+                    parseInt(hex.slice(0, 8), 16) >>> 0,
+                    parseInt(hex.slice(8, 16), 16) >>> 0,
+                    parseInt(hex.slice(16, 24), 16) >>> 0,
+                    parseInt(hex.slice(24, 32), 16) >>> 0
+                ];
+            }
+
+            function levSim(a, b) {
+                if (a === b) return 100;
+                const la = a.length, lb = b.length;
+                if (!la || !lb) return 0;
+                if (Math.abs(la - lb) / Math.max(la, lb) > 0.45) return 0;
+                const dp = new Array(lb + 1);
+                for (let j = 0; j <= lb; j++) dp[j] = j;
+                for (let i = 1; i <= la; i++) {
+                    let prev = dp[0];
+                    dp[0] = i;
+                    const ca = a.charCodeAt(i - 1);
+                    for (let j = 1; j <= lb; j++) {
+                        const tmp = dp[j];
+                        dp[j] = ca === b.charCodeAt(j - 1) ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+                        prev = tmp;
+                    }
+                }
+                return (1 - dp[lb] / Math.max(la, lb)) * 100;
+            }
+
+            let bgScanRunning = false;
+            let lastScanGroupsCount = 0;
+
+            async function runBackgroundSimilarityScan() {
+                if (!IS_ADMIN || bgScanRunning || document.hidden) return;
+                bgScanRunning = true;
+                try {
+                    const data = await rpc("rpc_admin_get_scan_candidates");
+                    if (!data || !data.ok) return;
+                    const rawGroups = data.groups || [];
+                    lastScanGroupsCount = rawGroups.length;
+                    const rejSet = new Set();
+                    (data.rejected || []).forEach(([ga, gb]) => {
+                        rejSet.add(ga < gb ? `${ga}|${gb}` : `${gb}|${ga}`);
+                    });
+
+                    const prepared = rawGroups.map(g => {
+                        const norm = (g.ocr_text || "").toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9 ]/g, "").replace(/\s+/g, " ").trim();
+                        const words = norm.split(" ").filter(w => w.length >= 3);
+                        return {
+                            gh: g.group_hash,
+                            pw: parsePixWords(g.pixel_hash),
+                            norm,
+                            wSet: new Set(words),
+                            len: norm.length
+                        };
+                    });
+
+                    const foundPairs = [];
+                    let idx = 0;
+                    const n = prepared.length;
+
+                    await new Promise((resolve) => {
+                        function step() {
+                            const end = Math.min(idx + 30, n);
+                            for (let i = idx; i < end; i++) {
+                                const a = prepared[i];
+                                for (let j = i + 1; j < n; j++) {
+                                    const b = prepared[j];
+                                    if (a.gh === b.gh) continue;
+                                    const key = a.gh < b.gh ? `${a.gh}|${b.gh}` : `${b.gh}|${a.gh}`;
+                                    if (rejSet.has(key)) continue;
+
+                                    let pixDist = 999;
+                                    if (a.pw && b.pw) {
+                                        pixDist = popcnt32(a.pw[0] ^ b.pw[0]) + popcnt32(a.pw[1] ^ b.pw[1]) +
+                                                  popcnt32(a.pw[2] ^ b.pw[2]) + popcnt32(a.pw[3] ^ b.pw[3]);
+                                    }
+
+                                    let wordOverlap = 0;
+                                    if (a.wSet.size > 0 && b.wSet.size > 0) {
+                                        let shared = 0;
+                                        a.wSet.forEach(w => { if (b.wSet.has(w)) shared++; });
+                                        wordOverlap = shared / Math.min(a.wSet.size, b.wSet.size);
+                                    }
+
+                                    if (pixDist > 26 && wordOverlap < 0.42 && Math.abs(a.len - b.len) > 6) continue;
+
+                                    const sim = (pixDist <= 26 || wordOverlap >= 0.42 || Math.abs(a.len - b.len) <= 6) ? levSim(a.norm, b.norm) : 0;
+                                    let reason = "", score = 0;
+
+                                    if (sim >= 78) {
+                                        reason = `Podobieństwo OCR ${Math.round(sim)}%` + (pixDist < 999 ? ` • Piksele: dystans ${pixDist}/128` : "");
+                                        score = sim + (pixDist <= 20 ? 15 : 0);
+                                    } else if (pixDist <= 20 && sim >= 52) {
+                                        reason = `Zgodne piksele (dystans ${pixDist}/128) + OCR ${Math.round(sim)}%`;
+                                        score = 75 + (20 - pixDist);
+                                    } else if (pixDist <= 10 && sim >= 28) {
+                                        reason = `Niemal identyczny układ pikseli (dystans ${pixDist}/128)`;
+                                        score = 70 + (10 - pixDist);
+                                    }
+
+                                    if (reason) {
+                                        foundPairs.push({
+                                            group_a: a.gh < b.gh ? a.gh : b.gh,
+                                            group_b: a.gh < b.gh ? b.gh : a.gh,
+                                            reason,
+                                            score: Math.round(score * 10) / 10
+                                        });
+                                    }
+                                }
+                            }
+                            idx = end;
+                            if (idx < n) setTimeout(step, 50);
+                            else resolve();
+                        }
+                        step();
+                    });
+
+                    if (foundPairs.length > 0) {
+                        foundPairs.sort((x, y) => y.score - x.score);
+                        await rpc("rpc_admin_save_merge_suggestions", { p_pairs: foundPairs.slice(0, 50) });
+                        await refreshStats();
+                        if (currentStatus === "suggestions") await loadSuggestionsTab();
+                    }
+                } catch (e) {
+                    console.error("Błąd skanera tła:", e);
+                } finally {
+                    bgScanRunning = false;
+                }
+            }
+
+            async function loadSuggestionsTab() {
+                if (!IS_ADMIN || isLoading) return;
+                isLoading = true;
+                feedEl.innerHTML = "";
+                try {
+                    const bar = document.createElement("div");
+                    bar.className = "sugg-scan-bar";
+                    const barTxt = document.createElement("span");
+                    barTxt.textContent = `🔍 Skaner tła (Piksele + OCR): aktywny • Przeanalizowano grup: ${lastScanGroupsCount || "..."}`;
+                    const rescanBtn = document.createElement("button");
+                    rescanBtn.type = "button"; rescanBtn.className = "action-btn"; rescanBtn.textContent = "🔄 Skanuj teraz";
+                    rescanBtn.onclick = async () => { rescanBtn.disabled = true; rescanBtn.textContent = "⏳ Skanowanie..."; await runBackgroundSimilarityScan(); await loadSuggestionsTab(); };
+                    bar.append(barTxt, rescanBtn);
+                    feedEl.appendChild(bar);
+
+                    const res = await rpc("rpc_admin_get_merge_suggestions");
+                    const suggs = (res && res.suggestions) || [];
+                    suggTabCount.textContent = suggs.length;
+
+                    if (suggs.length === 0) {
+                        const emp = document.createElement("div");
+                        emp.className = "empty-state";
+                        emp.textContent = "Brak nowych sugestii połączeń. Skaner automatycznie monitoruje bazę w tle.";
+                        feedEl.appendChild(emp);
+                        return;
+                    }
+
+                    suggs.forEach(s => {
+                        const wrap = document.createElement("div");
+                        wrap.className = "sugg-pair-card";
+
+                        const pHead = document.createElement("div");
+                        pHead.className = "sugg-pair-head";
+                        const rTxt = document.createElement("div");
+                        rTxt.className = "sugg-reason";
+                        rTxt.textContent = `🔗 ${s.reason}`;
+
+                        const pActs = document.createElement("div");
+                        pActs.className = "sugg-actions";
+
+                        const mergeBtn = document.createElement("button");
+                        mergeBtn.type = "button"; mergeBtn.className = "btn-sugg-merge";
+                        mergeBtn.textContent = "✓ Scal oba zestawy w jeden";
+                        mergeBtn.onclick = async () => {
+                            mergeBtn.disabled = true;
+                            const r = await rpc("rpc_admin_merge_paski", { p_ids: [s.item_a.id, s.item_b.id] });
+                            if (r && r.ok) {
+                                wrap.remove();
+                                refreshStats();
+                                loadSuggestionsTab();
+                            } else {
+                                mergeBtn.disabled = false;
+                                alert((r && r.error) || "Błąd scalania");
+                            }
+                        };
+
+                        const rejBtn = document.createElement("button");
+                        rejBtn.type = "button"; rejBtn.className = "btn-sugg-reject";
+                        rejBtn.textContent = "✕ Odrzuć (nie pokazuj ponownie)";
+                        rejBtn.onclick = async () => {
+                            rejBtn.disabled = true;
+                            await rpc("rpc_admin_reject_suggestion", { p_suggestion_id: s.id });
+                            wrap.remove();
+                            refreshStats();
+                        };
+
+                        pActs.append(mergeBtn, rejBtn);
+                        pHead.append(rTxt, pActs);
+                        wrap.appendChild(pHead);
+
+                        const onCardMutate = (action) => {
+                            if (action === "delete") { wrap.remove(); refreshStats(); }
+                            else { loadSuggestionsTab(); }
+                        };
+                        wrap.appendChild(createCardElement(s.item_a, onCardMutate));
+                        wrap.appendChild(createCardElement(s.item_b, onCardMutate));
+                        feedEl.appendChild(wrap);
+                    });
+                } finally {
+                    isLoading = false;
+                }
+            }
+
             async function openCommentsModal(item) {
                 activeModalPasekId = item.id;
                 modalTitle.textContent = `Komentarze • ${item.created_at}`;
                 modalImg.src = item.image_url;
-                if (!rootNick.value) rootNick.value = CURRENT_USER || localStorage.getItem("paski_guest_nick") || "";
+                if (!rootNick.value) rootNick.value = CURRENT_USER;
                 rootContent.value = "";
                 commentsModal.classList.add("open");
                 await loadComments(item.id);
@@ -728,7 +943,7 @@
 
             async function loadComments(pasekId) {
                 commentsTree.innerHTML = "<div style='color:#94a3b8;font-size:13px;'>Ładowanie...</div>";
-                const data = await rpc("rpc_get_comments", { p_pasek_id: pasekId, p_visitor_key: VISITOR_KEY });
+                const data = await rpc("rpc_get_comments", { p_pasek_id: pasekId });
                 const list = data.comments || [];
                 const btn = document.querySelector(`[data-comm-btn-id="${pasekId}"]`);
                 if (btn) btn.textContent = `💬 Komentarze (${list.length})`;
@@ -764,7 +979,7 @@
                     fillLikes(node.likes_list);
 
                     likeBtn.onclick = async () => {
-                        const r = await rpc("rpc_toggle_comment_like", { p_comment_id: node.id, p_nickname: rootNick.value.trim() || CURRENT_USER || "Gość", p_visitor_key: VISITOR_KEY });
+                        const r = await rpc("rpc_toggle_comment_like", { p_comment_id: node.id, p_nickname: rootNick.value.trim() || CURRENT_USER });
                         likeBtn.classList.toggle("liked", Boolean(r.liked));
                         likeBtn.textContent = `👍 ${r.likes_count}`;
                         listBtn.textContent = `Lista polubień (${r.likes_count})`;
@@ -774,15 +989,14 @@
 
                     const replyBtn = document.createElement("button"); replyBtn.type = "button"; replyBtn.className = "c-btn"; replyBtn.textContent = "↳ Odpowiedz";
                     const replyBox = document.createElement("form"); replyBox.className = "c-reply-box";
-                    const rNick = document.createElement("input"); rNick.type = "text"; rNick.className = "c-input"; rNick.placeholder = "Twój nick"; rNick.value = rootNick.value || CURRENT_USER || ""; rNick.required = true;
+                    const rNick = document.createElement("input"); rNick.type = "text"; rNick.className = "c-input"; rNick.value = rootNick.value || CURRENT_USER; rNick.required = true;
                     const rTxt = document.createElement("textarea"); rTxt.className = "c-textarea"; rTxt.placeholder = "Twoja odpowiedź..."; rTxt.required = true;
                     const rSend = document.createElement("button"); rSend.type = "submit"; rSend.className = "c-submit"; rSend.textContent = "Wyślij";
                     replyBox.append(rNick, rTxt, rSend);
                     replyBtn.onclick = () => replyBox.classList.toggle("open");
                     replyBox.onsubmit = async (e) => {
                         e.preventDefault();
-                        localStorage.setItem("paski_guest_nick", rNick.value.trim());
-                        const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rNick.value, p_content: rTxt.value, p_parent_id: node.id, p_visitor_key: VISITOR_KEY });
+                        const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rNick.value, p_content: rTxt.value, p_parent_id: node.id });
                         if (res.error) { alert(res.error); return; }
                         const c = res.comments || [];
                         const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"]`); if (b) b.textContent = `💬 Komentarze (${c.length})`;
@@ -809,8 +1023,7 @@
             rootCommentForm.onsubmit = async (e) => {
                 e.preventDefault();
                 if (!activeModalPasekId) return;
-                localStorage.setItem("paski_guest_nick", rootNick.value.trim());
-                const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rootNick.value, p_content: rootContent.value, p_visitor_key: VISITOR_KEY });
+                const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rootNick.value, p_content: rootContent.value });
                 if (res.error) { alert(res.error); return; }
                 rootContent.value = "";
                 const c = res.comments || [];
@@ -818,11 +1031,7 @@
                 renderCommentTree(c);
             };
 
-            compModeBtn.onclick = () => {
-                compMode = !compMode;
-                if (compMode) mergeMode = false;
-                saveSelection(); saveMergeSelection(); loadPage(currentPage);
-            };
+            compModeBtn.onclick = () => { compMode = !compMode; if (compMode) mergeMode = false; saveSelection(); saveMergeSelection(); loadPage(currentPage); };
             compClearBtn.onclick = () => {
                 selectedIds = []; saveSelection();
                 document.querySelectorAll(".pasek-card.selected-comp").forEach(el => el.classList.remove("selected-comp"));
@@ -836,7 +1045,6 @@
                     const data = await rpc("rpc_get_paski_by_ids", { p_ids: selectedIds });
                     const items = data.items || [];
                     if (items.length < 2) { alert("Nie znaleziono wybranych pasków."); return; }
-
                     const loadImg = (url) => new Promise((resolve, reject) => {
                         const im = new Image(); im.crossOrigin = "anonymous";
                         im.onload = () => resolve(im); im.onerror = () => reject(new Error("Błąd ładowania " + url));
@@ -846,15 +1054,11 @@
                     const targetW = 1080;
                     const heights = imgs.map(im => Math.max(20, Math.round(im.height * targetW / im.width)));
                     const totalH = heights.reduce((a, b) => a + b, 0);
-
                     const canvas = document.createElement("canvas");
                     canvas.width = targetW; canvas.height = totalH;
                     const ctx = canvas.getContext("2d");
                     let y = 0;
-                    for (let i = 0; i < imgs.length; i++) {
-                        ctx.drawImage(imgs[i], 0, y, targetW, heights[i]);
-                        y += heights[i];
-                    }
+                    for (let i = 0; i < imgs.length; i++) { ctx.drawImage(imgs[i], 0, y, targetW, heights[i]); y += heights[i]; }
                     canvas.toBlob((blob) => {
                         const u = URL.createObjectURL(blob);
                         const a = document.createElement("a"); a.href = u; a.download = `kompilacja_paskow_${Date.now()}.png`;
@@ -869,11 +1073,7 @@
             };
 
             if (IS_ADMIN) {
-                mergeModeBtn.onclick = () => {
-                    mergeMode = !mergeMode;
-                    if (mergeMode) compMode = false;
-                    saveMergeSelection(); saveSelection(); loadPage(currentPage);
-                };
+                mergeModeBtn.onclick = () => { mergeMode = !mergeMode; if (mergeMode) compMode = false; saveMergeSelection(); saveSelection(); if (currentStatus !== "suggestions") loadPage(currentPage); };
                 mergeClearBtn.onclick = () => {
                     mergeIds = []; saveMergeSelection();
                     document.querySelectorAll(".pasek-card.selected-merge").forEach(el => el.classList.remove("selected-merge"));
@@ -886,13 +1086,10 @@
                     try {
                         const r = await rpc("rpc_admin_merge_paski", { p_ids: mergeIds });
                         if (r && r.ok) {
-                            mergeIds = []; mergeMode = false;
-                            saveMergeSelection();
+                            mergeIds = []; mergeMode = false; saveMergeSelection();
                             await loadPage(currentPage);
                             alert(`Połączono pomyślnie! Zaktualizowano ${r.updated} powiązanych wpisów.`);
-                        } else {
-                            alert((r && r.error) || "Błąd łączenia.");
-                        }
+                        } else { alert((r && r.error) || "Błąd łączenia."); }
                     } finally {
                         mergeConfirmBtn.textContent = orig;
                         mergeConfirmBtn.disabled = mergeIds.length < 2;
@@ -923,6 +1120,7 @@
             }
 
             async function loadPage(pageNum) {
+                if (currentStatus === "suggestions") { await loadSuggestionsTab(); return; }
                 if (isLoading) return;
                 isLoading = true; currentPage = Math.max(1, pageNum); highestId = 0; feedEl.innerHTML = "";
                 try {
@@ -930,8 +1128,7 @@
                         p_q: currentQuery, p_date: currentDate, p_sort: currentSort,
                         p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20,
                         p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked,
-                        p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked,
-                        p_visitor_key: VISITOR_KEY
+                        p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
                     });
                     totalMatching = data.total || 0; totalPages = data.total_pages || 1;
                     if (currentPage > totalPages) currentPage = totalPages;
@@ -946,14 +1143,13 @@
             }
 
             async function pollLiveUpdates() {
-                if (!liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || document.hidden) return;
+                if (!liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || currentStatus === "suggestions" || document.hidden) return;
                 try {
                     const data = await rpc("rpc_get_paski", {
                         p_q: currentQuery, p_date: currentDate, p_sort: "newest",
                         p_status: IS_ADMIN ? currentStatus : "approved", p_after_id: highestId,
                         p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked,
-                        p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked,
-                        p_visitor_key: VISITOR_KEY
+                        p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
                     });
                     const items = data.items || [];
                     if (items.length > 0) {
@@ -988,6 +1184,7 @@
                     if (IS_ADMIN) {
                         pendingTabCount.textContent = stats.pending_count || 0;
                         rejectedTabCount.textContent = stats.rejected_count || 0;
+                        suggTabCount.textContent = stats.suggestions_count || 0;
                         navPendingBadge.style.display = stats.pending_count > 0 ? "inline-block" : "none";
                         navPendingBadge.textContent = stats.pending_count;
                     }
@@ -998,6 +1195,7 @@
                 tabApproved.onclick = () => { currentStatus = "approved"; updateAdminTabs(); loadPage(1); };
                 tabPending.onclick = () => { currentStatus = "pending"; updateAdminTabs(); loadPage(1); };
                 tabRejected.onclick = () => { currentStatus = "rejected"; updateAdminTabs(); loadPage(1); };
+                tabSuggestions.onclick = () => { currentStatus = "suggestions"; updateAdminTabs(); loadSuggestionsTab(); };
                 modToggleBtn.onclick = async () => {
                     const r = await rpc("rpc_admin_set_moderation", { p_enabled: !moderationEnabled });
                     moderationEnabled = Boolean(r.moderation_mode); updateModerationUI();
@@ -1017,6 +1215,10 @@
             btnAllDays.onclick = () => { currentDate = ""; dateInput.value = ""; updateQuickButtons(); loadPage(1); };
 
             setInterval(() => { refreshStats(); if (liveToggle.checked) pollLiveUpdates(); }, 15000);
+            if (IS_ADMIN) {
+                setTimeout(runBackgroundSimilarityScan, 2500);
+                setInterval(runBackgroundSimilarityScan, 90000);
+            }
             saveSelection(); saveMergeSelection(); updateQuickButtons(); updateAdminTabs(); refreshStats(); loadPage(1);
         })();
     </script>
