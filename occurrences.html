@@ -13,10 +13,11 @@
         .container { max-width: 1040px; margin: 0 auto; }
         .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 2px solid var(--red); }
         .btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
-        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
         .btn-ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
         .btn-detach { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.55); color: #fcd34d; }
         .btn-detach:hover { background: #d97706; color: #fff; }
+        .manual-tag { background: rgba(34,197,94,0.18); border: 1px solid rgba(34,197,94,0.45); color: #86efac; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; margin-left: 8px; }
         .summary-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
         .summary-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 14px; color: var(--muted); }
         .summary-stats strong { color: var(--text); }
@@ -40,9 +41,11 @@
         .occ-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
         .occ-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .occ-ocr { padding: 10px 14px; font-size: 14px; font-weight: 700; color: #e2e8f0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-        .occ-edit-box { display: none; padding: 10px 14px; background: #0b0e16; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap; }
+        .occ-edit-box { display: none; padding: 12px 14px; background: #0b0e16; border-bottom: 1px solid var(--border); flex-direction: column; gap: 10px; }
         .occ-edit-box.open { display: flex; }
-        .occ-input { flex: 1 1 280px; background: #121723; border: 1px solid #334155; color: #f8fafc; padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+        .occ-textarea { width: 100%; min-height: 76px; background: #121723; border: 1px solid #3b4760; border-radius: 8px; color: #f8fafc; padding: 10px 12px; font-size: 16px; font-weight: 600; font-family: inherit; line-height: 1.45; resize: vertical; outline: none; }
+        .occ-textarea:focus { border-color: #3b82f6; }
+        .occ-edit-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
         .occ-img { width: 100%; height: auto; display: block; background: #05070b; }
     </style>
 </head>
@@ -50,7 +53,10 @@
     <div class="container">
         <div class="topbar"><h1>Analiza wystąpień paska</h1><a href="./index.html" class="btn">← Wróć do osi czasu</a></div>
         <div class="summary-card">
-            <div id="repText" style="font-size:17px;font-weight:800;">Ładowanie...</div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                <span id="repText" style="font-size:17px;font-weight:800;">Ładowanie...</span>
+                <span id="repManualBadge" class="manual-tag" style="display:none;">✏️ OCR poprawiony ręcznie</span>
+            </div>
             <div class="summary-stats" id="repStats"></div>
         </div>
 
@@ -208,11 +214,14 @@
                 list.innerHTML = "";
                 if (!items.length) {
                     document.getElementById("repText").textContent = "Brak pasków w tym zestawie.";
+                    document.getElementById("repManualBadge").style.display = "none";
                     document.getElementById("repStats").innerHTML = "";
                     renderCurveChart();
                     return;
                 }
                 document.getElementById("repText").textContent = items[0].ocr_text;
+                document.getElementById("repManualBadge").style.display = (IS_ADMIN && items.some(x => x.ocr_edited_manually)) ? "inline-block" : "none";
+
                 const repStatsEl = document.getElementById("repStats");
                 repStatsEl.innerHTML = "";
                 [
@@ -233,6 +242,12 @@
                     const leftInfo = document.createElement("div");
                     const bNum = document.createElement("strong"); bNum.textContent = `#${items.length - idx} • ${it.created_at}`;
                     leftInfo.appendChild(bNum);
+                    if (IS_ADMIN && it.ocr_edited_manually) {
+                        const mb = document.createElement("span");
+                        mb.className = "manual-tag";
+                        mb.textContent = "✏️ OCR poprawiony ręcznie";
+                        leftInfo.appendChild(mb);
+                    }
 
                     const rightInfo = document.createElement("div"); rightInfo.className = "occ-head-actions";
                     const statSpan = document.createElement("span"); statSpan.style.color = "#94a3b8";
@@ -245,7 +260,7 @@
                         detachBtn.className = "btn btn-sm btn-detach";
                         detachBtn.textContent = "✂️ Ten pasek nie należy do tego zestawu";
                         detachBtn.onclick = async () => {
-                            if (!confirm("Wypiąć ten pasek do osobnej grupy (zostanie w bazie, ale zniknie z tego zestawu)?")) return;
+                            if (!confirm("Wypiąć ten pasek do osobnej grupy?")) return;
                             const r = await rpc("rpc_admin_detach_pasek", { p_pasek_id: it.id });
                             if (r && r.ok) { items = items.filter(x => x.id !== it.id); renderAll(); }
                             else { alert((r && r.error) || "Błąd wypinania"); }
@@ -265,15 +280,29 @@
                         ocrRow.appendChild(editBtn);
 
                         const editBox = document.createElement("div"); editBox.className = "occ-edit-box";
-                        const inp = document.createElement("input"); inp.type = "text"; inp.className = "occ-input"; inp.value = it.ocr_text;
-                        const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-ok"; saveBtn.textContent = "💾 Zapisz dla wszystkich";
-                        editBox.append(inp, saveBtn);
+                        const ta = document.createElement("textarea"); ta.className = "occ-textarea"; ta.rows = 2; ta.value = it.ocr_text;
+                        ta.oninput = () => { ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; };
 
-                        editBtn.onclick = () => editBox.classList.toggle("open");
+                        const ctrl = document.createElement("div"); ctrl.className = "occ-edit-controls";
+                        const lBtns = document.createElement("div"); lBtns.style.cssText = "display:flex;gap:6px;";
+                        const upBtn = document.createElement("button"); upBtn.type = "button"; upBtn.className = "btn btn-sm"; upBtn.textContent = "🔠 WIELKIE";
+                        upBtn.onclick = () => { ta.value = ta.value.toUpperCase(); };
+                        const clBtn = document.createElement("button"); clBtn.type = "button"; clBtn.className = "btn btn-sm"; clBtn.textContent = "Zamknij";
+                        clBtn.onclick = () => editBox.classList.remove("open");
+                        lBtns.append(upBtn, clBtn);
+
+                        const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-ok"; saveBtn.textContent = "💾 Zapisz dla wszystkich";
+                        ctrl.append(lBtns, saveBtn);
+                        editBox.append(ta, ctrl);
+
+                        editBtn.onclick = () => {
+                            const opened = editBox.classList.toggle("open");
+                            if (opened) { ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; }
+                        };
                         saveBtn.onclick = async () => {
-                            const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: it.id, p_ocr_text: inp.value });
+                            const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: it.id, p_ocr_text: ta.value });
                             if (r && r.ok) {
-                                items.forEach(x => { x.ocr_text = r.ocr_text; });
+                                items.forEach(x => { x.ocr_text = r.ocr_text; x.ocr_edited_manually = true; });
                                 renderAll();
                             } else { alert((r && r.error) || "Błąd zapisu"); }
                         };
