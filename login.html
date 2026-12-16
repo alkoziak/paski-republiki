@@ -45,7 +45,7 @@
             <label class="chk-row"><input type="checkbox" id="rememberChk"> Zapamiętaj sesję na 12h (domyślnie do zamknięcia karty)</label>
             <button type="submit" id="submitBtn">Zaloguj się</button>
         </form>
-        <p class="footer-note">Konta są tworzone i zarządzane wyłącznie przez administratora.</p>
+        <p class="footer-note">Konta i hasła są zarządzane wyłącznie przez administratora.</p>
         <p class="footer-note" style="margin-top:10px;padding-top:10px;border-top:1px solid #232a3b;">
             Ochrona: limit 5 prób / 15 min &bull; wiązanie przeglądarki &bull; sesja 12h.<br>
             Autor: <strong style="color:#cbd5e1;">Aleksander Koziak</strong> &bull;
@@ -88,11 +88,8 @@
                     if (data && data.ok) {
                         sessionStorage.removeItem("paski_session_token");
                         localStorage.removeItem("paski_session_token");
-                        if (document.getElementById("rememberChk").checked) {
-                            localStorage.setItem("paski_session_token", data.token);
-                        } else {
-                            sessionStorage.setItem("paski_session_token", data.token);
-                        }
+                        if (document.getElementById("rememberChk").checked) localStorage.setItem("paski_session_token", data.token);
+                        else sessionStorage.setItem("paski_session_token", data.token);
                         location.replace("./index.html");
                     } else {
                         errBox.textContent = (data && data.error) || "Błąd logowania.";
