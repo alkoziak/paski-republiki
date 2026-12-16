@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <title>Paski Republiki — Archiwum i Podgląd NA ŻYWO</title>
     <script src="./config.js"></script>
     <style>
@@ -78,15 +77,14 @@
         .summary-body { font-size: 14px; color: #e2e8f0; line-height: 1.65; }
         .summary-foot { margin-top: 10px; font-size: 11px; color: #94a3b8; font-style: italic; }
 
-        /* SUGESTIE POŁĄCZEŃ */
         .sugg-pair-card { background: rgba(147,51,234,0.06); border: 1px solid rgba(168,85,247,0.45); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
         .sugg-pair-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(168,85,247,0.3); }
         .sugg-reason { font-size: 13px; font-weight: 800; color: #e9d5ff; }
         .sugg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .btn-sugg-merge { background: var(--purple); border: none; color: #fff; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .btn-sugg-merge { background: var(--purple); border: none; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .btn-sugg-merge:hover { background: #7e22ce; }
-        .btn-sugg-reject { background: rgba(220,38,38,0.18); border: 1px solid rgba(239,68,68,0.55); color: #fca5a5; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-        .sugg-scan-bar { font-size: 12px; color: #d8b4fe; background: rgba(147,51,234,0.1); border: 1px solid rgba(168,85,247,0.3); padding: 8px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .btn-sugg-reject { background: rgba(220,38,38,0.18); border: 1px solid rgba(239,68,68,0.55); color: #fca5a5; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .sugg-scan-bar { font-size: 12px; color: #d8b4fe; background: rgba(147,51,234,0.1); border: 1px solid rgba(168,85,247,0.3); padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
         .feed { display: flex; flex-direction: column; gap: 16px; }
         .pasek-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
@@ -100,6 +98,7 @@
         .occ-link { background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.4); color: #93c5fd; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-decoration: none; }
         .occ-link:hover { background: var(--blue); color: #fff; }
         .type-tag { background: rgba(148,163,184,0.14); color: #cbd5e1; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .manual-tag { background: rgba(34,197,94,0.18); border: 1px solid rgba(34,197,94,0.45); color: #86efac; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
         .ai-note-banner { background: rgba(245,158,11,0.14); border-bottom: 1px solid rgba(245,158,11,0.35); color: #fde68a; padding: 7px 14px; font-size: 12px; font-weight: 700; }
         .comp-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(37,99,235,0.15); border: 1px solid rgba(59,130,246,0.45); padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #bfdbfe; cursor: pointer; }
         .merge-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(147,51,234,0.18); border: 1px solid rgba(168,85,247,0.5); padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #e9d5ff; cursor: pointer; }
@@ -121,9 +120,19 @@
         .type-opt-btn.active-news { background: rgba(37,99,235,0.25); border-color: #3b82f6; color: #93c5fd; }
         .type-opt-btn.active-person { background: rgba(245,158,11,0.25); border-color: var(--amber); color: #fcd34d; }
         .type-opt-btn.active-author { background: rgba(168,85,247,0.25); border-color: #a855f7; color: #d8b4fe; }
-        .admin-ocr-editor { display: none; padding: 10px 14px; background: #0b0e16; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        /* WYGODNY RESPONSYWNY EDYTOR OCR (IDEALNY NA TELEFONY) */
+        .admin-ocr-editor { display: none; padding: 12px 14px; background: #0b0e16; border-bottom: 1px solid var(--border); flex-direction: column; gap: 10px; }
         .admin-ocr-editor.open { display: flex; }
-        .ocr-edit-input { flex: 1 1 300px; background: #121723; border: 1px solid #334155; color: #f8fafc; padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+        .ocr-edit-textarea {
+            width: 100%; min-height: 76px; background: #121723; border: 1px solid #3b4760; border-radius: 8px;
+            color: #f8fafc; padding: 10px 12px; font-size: 16px; font-weight: 600; font-family: inherit;
+            line-height: 1.45; resize: vertical; overflow-y: auto; outline: none;
+        }
+        .ocr-edit-textarea:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.25); }
+        .ocr-edit-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+        .ocr-edit-btn-lg { padding: 8px 14px; font-size: 13px; font-weight: 700; border-radius: 7px; }
+
         .card-img-wrap { background: #05070b; }
         .card-img-wrap img { width: 100%; height: auto; display: block; }
         .empty-state { text-align: center; padding: 48px 20px; color: var(--text-secondary); background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px; }
@@ -156,7 +165,7 @@
         .legal-list li { background: #0b0e16; border: 1px solid var(--border); border-left: 3px solid #3b82f6; padding: 10px 13px; border-radius: 8px; }
         .legal-list strong { color: #f8fafc; }
         .comment-form { display: flex; flex-direction: column; gap: 10px; background: #0b0e16; padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
-        .c-input, .c-textarea { background: #121723; border: 1px solid var(--border); color: var(--text-primary); padding: 9px 11px; border-radius: 8px; font-size: 13px; font-family: inherit; }
+        .c-input, .c-textarea { background: #121723; border: 1px solid var(--border); color: var(--text-primary); padding: 9px 11px; border-radius: 8px; font-size: 15px; font-family: inherit; }
         .c-input { width: 220px; max-width: 100%; }
         .c-textarea { width: 100%; min-height: 68px; resize: vertical; }
         .c-submit { align-self: flex-start; background: var(--red); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
@@ -511,6 +520,7 @@
                     + (compMode && isSel ? " selected-comp" : "")
                     + (mergeMode && isMergeSel ? " selected-merge" : "");
                 card.dataset.id = item.id;
+                if (item.group_hash) card.dataset.groupHash = item.group_hash;
 
                 const header = document.createElement("div"); header.className = "card-header";
                 const meta = document.createElement("div"); meta.className = "card-meta";
@@ -561,7 +571,14 @@
                     meta.appendChild(occ);
                 }
 
+                let manualBadge = null;
                 if (IS_ADMIN) {
+                    if (item.ocr_edited_manually) {
+                        manualBadge = document.createElement("span");
+                        manualBadge.className = "manual-tag";
+                        manualBadge.textContent = "✏️ OCR poprawiony ręcznie";
+                        meta.appendChild(manualBadge);
+                    }
                     if (item.ai_verified) {
                         const aiChip = document.createElement("span");
                         aiChip.className = "type-tag";
@@ -639,22 +656,30 @@
                 if (IS_ADMIN) {
                     const ocrBtn = document.createElement("button");
                     ocrBtn.type = "button"; ocrBtn.className = "action-btn"; ocrBtn.textContent = "👁️ OCR";
-                    ocrBtn.onclick = () => { if (ocrEditorBox) ocrEditorBox.classList.toggle("open"); };
+                    ocrBtn.onclick = () => {
+                        if (!ocrEditorBox) return;
+                        const opened = ocrEditorBox.classList.toggle("open");
+                        if (opened) {
+                            const ta = ocrEditorBox.querySelector("textarea");
+                            ta.style.height = "auto";
+                            ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px";
+                        }
+                    };
                     actions.appendChild(ocrBtn);
 
                     if (item.status !== "approved") {
                         const ab = document.createElement("button"); ab.type = "button"; ab.className = "action-btn action-btn-approve"; ab.textContent = "✓ Akceptuj";
-                        ab.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "approved" }); if (onMutate) onMutate("status", "approved"); else card.remove(); refreshStats(); };
+                        ab.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "approved" }); item.status = "approved"; if (onMutate) onMutate("status", "approved"); else card.remove(); refreshStats(); };
                         actions.appendChild(ab);
                     }
                     if (item.status !== "pending") {
                         const mb = document.createElement("button"); mb.type = "button"; mb.className = "action-btn action-btn-mod"; mb.textContent = "↩ Do moderacji";
-                        mb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "pending" }); if (onMutate) onMutate("status", "pending"); else card.remove(); refreshStats(); };
+                        mb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "pending" }); item.status = "pending"; if (onMutate) onMutate("status", "pending"); else card.remove(); refreshStats(); };
                         actions.appendChild(mb);
                     }
                     if (item.status !== "rejected") {
                         const rb = document.createElement("button"); rb.type = "button"; rb.className = "action-btn action-btn-reject"; rb.textContent = "✕ Odrzuć";
-                        rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); if (onMutate) onMutate("status", "rejected"); else card.remove(); refreshStats(); };
+                        rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); item.status = "rejected"; if (onMutate) onMutate("status", "rejected"); else card.remove(); refreshStats(); };
                         actions.appendChild(rb);
                     }
                     const db = document.createElement("button"); db.type = "button"; db.className = "action-btn action-btn-del"; db.textContent = "Usuń";
@@ -682,20 +707,45 @@
                 if (IS_ADMIN) {
                     ocrEditorBox = document.createElement("div");
                     ocrEditorBox.className = "admin-ocr-editor";
-                    const inp = document.createElement("input");
-                    inp.type = "text"; inp.className = "ocr-edit-input"; inp.value = item.ocr_text;
+                    const ta = document.createElement("textarea");
+                    ta.className = "ocr-edit-textarea";
+                    ta.rows = 2;
+                    ta.value = item.ocr_text;
+                    ta.oninput = () => { ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; };
+
+                    const ctrl = document.createElement("div");
+                    ctrl.className = "ocr-edit-controls";
+
+                    const leftBtns = document.createElement("div");
+                    leftBtns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+                    const upperBtn = document.createElement("button");
+                    upperBtn.type = "button"; upperBtn.className = "action-btn"; upperBtn.textContent = "🔠 WIELKIE";
+                    upperBtn.onclick = () => { ta.value = ta.value.toUpperCase(); };
+                    const cancelBtn = document.createElement("button");
+                    cancelBtn.type = "button"; cancelBtn.className = "action-btn"; cancelBtn.textContent = "Zamknij";
+                    cancelBtn.onclick = () => ocrEditorBox.classList.remove("open");
+                    leftBtns.append(upperBtn, cancelBtn);
+
                     const saveBtn = document.createElement("button");
-                    saveBtn.type = "button"; saveBtn.className = "action-btn action-btn-approve"; saveBtn.textContent = "💾 Zapisz OCR dla grupy";
+                    saveBtn.type = "button"; saveBtn.className = "action-btn action-btn-approve ocr-edit-btn-lg"; saveBtn.textContent = "💾 Zapisz OCR dla grupy";
                     saveBtn.onclick = async () => {
-                        const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: item.id, p_ocr_text: inp.value });
+                        const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: item.id, p_ocr_text: ta.value });
                         if (r && r.ok) {
                             item.ocr_text = r.ocr_text;
+                            item.ocr_edited_manually = true;
                             if (imgEl) imgEl.alt = r.ocr_text;
+                            if (!manualBadge) {
+                                manualBadge = document.createElement("span");
+                                manualBadge.className = "manual-tag";
+                                manualBadge.textContent = "✏️ OCR poprawiony ręcznie";
+                                meta.appendChild(manualBadge);
+                            }
                             saveBtn.textContent = `✓ Zapisano (${r.updated || 1}x)!`;
                             setTimeout(() => { saveBtn.textContent = "💾 Zapisz OCR dla grupy"; }, 1800);
                         } else { alert((r && r.error) || "Błąd zapisu OCR"); }
                     };
-                    ocrEditorBox.append(inp, saveBtn);
+                    ctrl.append(leftBtns, saveBtn);
+                    ocrEditorBox.append(ta, ctrl);
                     card.appendChild(ocrEditorBox);
                 }
 
@@ -707,14 +757,13 @@
             }
 
             // ==========================================
-            // SKANER TŁA PIKSELE + OCR (TYLKO DLA ADMINA)
+            // SKANER TŁA PIKSELE + OCR (AUTO-SCALANIE + SUGESTIE)
             // ==========================================
             function popcnt32(v) {
                 v = v - ((v >>> 1) & 0x55555555);
                 v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
                 return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
             }
-
             function parsePixWords(hex) {
                 if (!hex || hex.length !== 32) return null;
                 return [
@@ -724,7 +773,6 @@
                     parseInt(hex.slice(24, 32), 16) >>> 0
                 ];
             }
-
             function levSim(a, b) {
                 if (a === b) return 100;
                 const la = a.length, lb = b.length;
@@ -733,8 +781,7 @@
                 const dp = new Array(lb + 1);
                 for (let j = 0; j <= lb; j++) dp[j] = j;
                 for (let i = 1; i <= la; i++) {
-                    let prev = dp[0];
-                    dp[0] = i;
+                    let prev = dp[0]; dp[0] = i;
                     const ca = a.charCodeAt(i - 1);
                     for (let j = 1; j <= lb; j++) {
                         const tmp = dp[j];
@@ -757,23 +804,24 @@
                     const rawGroups = data.groups || [];
                     lastScanGroupsCount = rawGroups.length;
                     const rejSet = new Set();
-                    (data.rejected || []).forEach(([ga, gb]) => {
-                        rejSet.add(ga < gb ? `${ga}|${gb}` : `${gb}|${ga}`);
-                    });
+                    (data.rejected || []).forEach(([ga, gb]) => { rejSet.add(ga < gb ? `${ga}|${gb}` : `${gb}|${ga}`); });
 
                     const prepared = rawGroups.map(g => {
                         const norm = (g.ocr_text || "").toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9 ]/g, "").replace(/\s+/g, " ").trim();
                         const words = norm.split(" ").filter(w => w.length >= 3);
                         return {
+                            id: g.id,
                             gh: g.group_hash,
                             pw: parsePixWords(g.pixel_hash),
                             norm,
+                            manual: Boolean(g.manual_edited),
                             wSet: new Set(words),
                             len: norm.length
                         };
                     });
 
-                    const foundPairs = [];
+                    const autoMergePairs = [];
+                    const foundSugg = [];
                     let idx = 0;
                     const n = prepared.length;
 
@@ -788,11 +836,17 @@
                                     const key = a.gh < b.gh ? `${a.gh}|${b.gh}` : `${b.gh}|${a.gh}`;
                                     if (rejSet.has(key)) continue;
 
+                                    // Mechanizm 2: jeśli oba były edytowane ręcznie i są różne -> NIGDY nie łącz i nie sugeruj!
+                                    if (a.manual && b.manual && a.norm !== b.norm) continue;
+
                                     let pixDist = 999;
                                     if (a.pw && b.pw) {
                                         pixDist = popcnt32(a.pw[0] ^ b.pw[0]) + popcnt32(a.pw[1] ^ b.pw[1]) +
                                                   popcnt32(a.pw[2] ^ b.pw[2]) + popcnt32(a.pw[3] ^ b.pw[3]);
                                     }
+
+                                    // Mechanizm 3: jeżeli piksele są zupełnie inne lub bardzo różne -> nie dawaj do scalania!
+                                    if (a.pw && b.pw && pixDist > 26) continue;
 
                                     let wordOverlap = 0;
                                     if (a.wSet.size > 0 && b.wSet.size > 0) {
@@ -801,24 +855,32 @@
                                         wordOverlap = shared / Math.min(a.wSet.size, b.wSet.size);
                                     }
 
-                                    if (pixDist > 26 && wordOverlap < 0.42 && Math.abs(a.len - b.len) > 6) continue;
+                                    const exactSameOcr = (a.norm.length >= 10 && a.norm === b.norm);
+                                    const megaSimilarPixels = (a.pw && b.pw && pixDist <= 5);
 
-                                    const sim = (pixDist <= 26 || wordOverlap >= 0.42 || Math.abs(a.len - b.len) <= 6) ? levSim(a.norm, b.norm) : 0;
+                                    if (!exactSameOcr && !megaSimilarPixels && pixDist > 22 && wordOverlap < 0.40 && Math.abs(a.len - b.len) > 6) {
+                                        continue;
+                                    }
+
+                                    const sim = exactSameOcr ? 100 : levSim(a.norm, b.norm);
+
+                                    // Mechanizm 1: identyczne OCR lub mega mega podobne piksele -> scal automatycznie bez pytania!
+                                    if ((exactSameOcr && (!a.pw || !b.pw || pixDist <= 26)) || (megaSimilarPixels && sim >= 45) || (pixDist <= 8 && sim >= 84)) {
+                                        autoMergePairs.push({ id_a: a.id, id_b: b.id });
+                                        continue;
+                                    }
+
                                     let reason = "", score = 0;
-
-                                    if (sim >= 78) {
-                                        reason = `Podobieństwo OCR ${Math.round(sim)}%` + (pixDist < 999 ? ` • Piksele: dystans ${pixDist}/128` : "");
-                                        score = sim + (pixDist <= 20 ? 15 : 0);
-                                    } else if (pixDist <= 20 && sim >= 52) {
-                                        reason = `Zgodne piksele (dystans ${pixDist}/128) + OCR ${Math.round(sim)}%`;
-                                        score = 75 + (20 - pixDist);
-                                    } else if (pixDist <= 10 && sim >= 28) {
-                                        reason = `Niemal identyczny układ pikseli (dystans ${pixDist}/128)`;
-                                        score = 70 + (10 - pixDist);
+                                    if (sim >= 76 && (!a.pw || !b.pw || pixDist <= 24)) {
+                                        reason = `Podobny OCR (${Math.round(sim)}%)` + (pixDist < 999 ? ` • Piksele: ${pixDist}/128` : "");
+                                        score = sim + (pixDist <= 18 ? 15 : 0);
+                                    } else if (pixDist <= 18 && sim >= 52) {
+                                        reason = `Zgodne piksele (${pixDist}/128) + OCR (${Math.round(sim)}%)`;
+                                        score = 75 + (18 - pixDist);
                                     }
 
                                     if (reason) {
-                                        foundPairs.push({
+                                        foundSugg.push({
                                             group_a: a.gh < b.gh ? a.gh : b.gh,
                                             group_b: a.gh < b.gh ? b.gh : a.gh,
                                             reason,
@@ -834,11 +896,19 @@
                         step();
                     });
 
-                    if (foundPairs.length > 0) {
-                        foundPairs.sort((x, y) => y.score - x.score);
-                        await rpc("rpc_admin_save_merge_suggestions", { p_pairs: foundPairs.slice(0, 50) });
-                        await refreshStats();
-                        if (currentStatus === "suggestions") await loadSuggestionsTab();
+                    if (autoMergePairs.length > 0) {
+                        await rpc("rpc_admin_auto_merge_groups", { p_pairs: autoMergePairs.slice(0, 60) });
+                    }
+                    if (foundSugg.length > 0) {
+                        foundSugg.sort((x, y) => y.score - x.score);
+                        await rpc("rpc_admin_save_merge_suggestions", { p_pairs: foundSugg.slice(0, 50) });
+                    }
+                    await refreshStats();
+
+                    // Mechanizm 5: nigdy nie przeładowuj otwartej listy sugestii automatycznie, żeby nie przerwać edycji!
+                    const noticeEl = document.getElementById("suggNewNotice");
+                    if (currentStatus === "suggestions" && noticeEl && (autoMergePairs.length > 0 || foundSugg.length > 0)) {
+                        noticeEl.style.display = "inline";
                     }
                 } catch (e) {
                     console.error("Błąd skanera tła:", e);
@@ -855,11 +925,18 @@
                     const bar = document.createElement("div");
                     bar.className = "sugg-scan-bar";
                     const barTxt = document.createElement("span");
-                    barTxt.textContent = `🔍 Skaner tła (Piksele + OCR): aktywny • Przeanalizowano grup: ${lastScanGroupsCount || "..."}`;
+                    barTxt.textContent = `🔍 Skaner tła: auto-scalanie identycznych włączone • Grup: ${lastScanGroupsCount || "..."}`;
+                    const rightGrp = document.createElement("div");
+                    rightGrp.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;";
+                    const notice = document.createElement("span");
+                    notice.id = "suggNewNotice";
+                    notice.style.cssText = "display:none;color:#86efac;font-weight:700;";
+                    notice.textContent = "Znaleziono nowe ➔";
                     const rescanBtn = document.createElement("button");
-                    rescanBtn.type = "button"; rescanBtn.className = "action-btn"; rescanBtn.textContent = "🔄 Skanuj teraz";
+                    rescanBtn.type = "button"; rescanBtn.className = "action-btn"; rescanBtn.textContent = "🔄 Skanuj / Odśwież listę";
                     rescanBtn.onclick = async () => { rescanBtn.disabled = true; rescanBtn.textContent = "⏳ Skanowanie..."; await runBackgroundSimilarityScan(); await loadSuggestionsTab(); };
-                    bar.append(barTxt, rescanBtn);
+                    rightGrp.append(notice, rescanBtn);
+                    bar.append(barTxt, rightGrp);
                     feedEl.appendChild(bar);
 
                     const res = await rpc("rpc_admin_get_merge_suggestions");
@@ -869,7 +946,7 @@
                     if (suggs.length === 0) {
                         const emp = document.createElement("div");
                         emp.className = "empty-state";
-                        emp.textContent = "Brak nowych sugestii połączeń. Skaner automatycznie monitoruje bazę w tle.";
+                        emp.textContent = "Brak niepewnych sugestii. Wszystkie identyczne paski scaliły się automatycznie!";
                         feedEl.appendChild(emp);
                         return;
                     }
@@ -889,14 +966,13 @@
 
                         const mergeBtn = document.createElement("button");
                         mergeBtn.type = "button"; mergeBtn.className = "btn-sugg-merge";
-                        mergeBtn.textContent = "✓ Scal oba zestawy w jeden";
+                        mergeBtn.textContent = "✓ Scal oba zestawy (zachowaj ręczny OCR)";
                         mergeBtn.onclick = async () => {
                             mergeBtn.disabled = true;
                             const r = await rpc("rpc_admin_merge_paski", { p_ids: [s.item_a.id, s.item_b.id] });
                             if (r && r.ok) {
                                 wrap.remove();
                                 refreshStats();
-                                loadSuggestionsTab();
                             } else {
                                 mergeBtn.disabled = false;
                                 alert((r && r.error) || "Błąd scalania");
@@ -919,7 +995,6 @@
 
                         const onCardMutate = (action) => {
                             if (action === "delete") { wrap.remove(); refreshStats(); }
-                            else { loadSuggestionsTab(); }
                         };
                         wrap.appendChild(createCardElement(s.item_a, onCardMutate));
                         wrap.appendChild(createCardElement(s.item_b, onCardMutate));
@@ -1089,7 +1164,7 @@
                         if (r && r.ok) {
                             mergeIds = []; mergeMode = false; saveMergeSelection();
                             await loadPage(currentPage);
-                            alert(`Połączono pomyślnie! Zaktualizowano ${r.updated} powiązanych wpisów.`);
+                            alert(`Połączono! Zaktualizowano ${r.updated} wpisów` + (r.inherited_manual_ocr ? " (przeniesiono ręcznie poprawiony OCR!)." : "."));
                         } else { alert((r && r.error) || "Błąd łączenia."); }
                     } finally {
                         mergeConfirmBtn.textContent = orig;
@@ -1145,6 +1220,7 @@
 
             async function pollLiveUpdates() {
                 if (!liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || currentStatus === "suggestions" || document.hidden) return;
+                if (document.querySelector(".admin-ocr-editor.open")) return; // Nie przerywaj otwartej edycji OCR!
                 try {
                     const data = await rpc("rpc_get_paski", {
                         p_q: currentQuery, p_date: currentDate, p_sort: "newest",
