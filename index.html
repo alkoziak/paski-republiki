@@ -194,6 +194,7 @@
             <div class="brand"><span class="brand-tag">PILNE</span><h1>Paski Republiki</h1></div>
             <div class="header-right">
                 <div class="live-pill"><span class="dot" id="liveDot"></span><span id="liveText">SPRAWDZANIE...</span></div>
+                <a href="./news.html" class="nav-btn">📰 Aktualności</a>
                 <div class="stats-pill">Zebrano: <strong id="totalCount">-</strong> (dziś: <strong id="todayCount">-</strong>)</div>
                 <button type="button" id="aboutBtn" class="nav-btn">ℹ️ O projekcie</button>
                 <a href="./admin.html" id="adminNavLink" class="nav-btn nav-btn-admin" style="display:none;">
@@ -545,6 +546,12 @@
                 }
 
                 if (IS_ADMIN && mergeMode && currentStatus !== "suggestions") {
+                    const postBtn = document.createElement("a");
+postBtn.className = "action-btn";
+postBtn.href = `./news.html?attach_pasek=${item.id}`;
+postBtn.textContent = "📰 Post";
+postBtn.title = "Użyj tego paska jako grafikę w Aktualnościach";
+actions.appendChild(postBtn);
                     const lblM = document.createElement("label"); lblM.className = "merge-check-wrap";
                     const cbM = document.createElement("input"); cbM.type = "checkbox"; cbM.checked = isMergeSel;
                     cbM.onchange = () => {
