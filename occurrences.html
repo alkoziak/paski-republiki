@@ -52,6 +52,7 @@
 <body>
     <div class="container">
         <div class="topbar"><h1>Analiza wystąpień paska</h1><a href="./index.html" class="btn">← Wróć do osi czasu</a></div>
+        <a href="./news.html" class="btn">📰 Aktualności</a>
         <div class="summary-card">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                 <span id="repText" style="font-size:17px;font-weight:800;">Ładowanie...</span>
@@ -113,7 +114,14 @@
             const data = await rpc("rpc_get_group_occurrences", { p_group_hash: gh });
             let items = data.items || [];
             if (!items.length) { document.getElementById("repText").textContent = "Nie znaleziono wystąpień."; return; }
-
+if (IS_ADMIN) {
+    const postChBtn = document.createElement("a");
+    postChBtn.className = "btn btn-sm";
+    postChBtn.href = `./news.html?attach_chart=pasek_curve&g=${encodeURIComponent(gh)}`;
+    postChBtn.textContent = "📰 Użyj wykres jako post";
+    postChBtn.onclick = (e) => e.stopPropagation();
+    document.querySelector(".chart-head-right").prepend(postChBtn);
+}
             const chartCard = document.getElementById("chartCard");
             const chartHead = document.getElementById("chartHead");
             const chartPeakBadge = document.getElementById("chartPeakBadge");
