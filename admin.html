@@ -56,6 +56,7 @@
             <h1>Panel Administratora — Paski Republiki</h1>
             <div class="actions">
                 <a class="btn" href="./index.html">← Wróć do pasków</a>
+                <a class="btn" href="./news.html">📰 Aktualności</a>
                 <button class="btn" id="logoutBtn">Wyloguj</button>
             </div>
         </div>
@@ -229,6 +230,9 @@
                 const hb = d.worker_heartbeat || {};
                 document.getElementById("activeUrlText").textContent = hb.active_url || "-";
                 document.getElementById("hbText").textContent = hb.iso ? `${hb.iso} (${hb.status || ""})` : "-";
+                if (hb.last_error) {
+    document.getElementById("hbText").textContent += " — Błąd: " + hb.last_error;
+}
                 document.getElementById("overrideText").textContent = d.stream_override_url ? `RĘCZNY (${d.stream_override_url})` : "AUTO";
 
                 const sList = document.getElementById("streamsList"); sList.innerHTML = "";
