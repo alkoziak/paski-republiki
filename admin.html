@@ -1,459 +1,895 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
-    <title>Panel Administratora — Paski Republiki</title>
-    <script src="./config.js"></script>
-    <style>
-        :root { --bg: #090b10; --card: #121620; --input: #0b0e16; --border: #232a3b; --text: #f1f5f9; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 24px 16px 60px; }
-        .container { max-width: 1180px; margin: 0 auto; }
-        .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 2px solid var(--red); }
-        h1 { font-size: 22px; font-weight: 800; }
-        .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-        .btn { display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
-        .btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
-        .btn-blue { background: rgba(37,99,235,0.2); border-color: #3b82f6; color: #93c5fd; }
-        .btn-ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
-        .btn-warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.5); color: #fcd34d; }
-        .btn-danger { background: rgba(220,38,38,0.16); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
-        .btn-sm { padding: 5px 10px; font-size: 12px; }
-        .alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; font-weight: 600; display: none; }
-        .alert-ok { background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.45); color: #86efac; }
-        .alert-err { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
-        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-        .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-        .stat-val { font-size: 26px; font-weight: 800; }
-        .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 22px; overflow-x: auto; }
-        .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-        .box-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 10px; background: rgba(255,255,255,0.025); border: 1px solid var(--border); margin-bottom: 14px; }
-        .input { background: var(--input); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 13px; outline: none; }
-        .user-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 18px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-        th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
-        .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-        .pill-ok { background: rgba(34,197,94,0.15); color: #86efac; }
-        .pill-err { background: rgba(239,68,68,0.15); color: #fca5a5; }
-        .pill-admin { background: rgba(220,38,38,0.25); color: #fecaca; }
-        .ua-cell { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; }
-        .inline-forms { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-        .mod-item { border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 10px; overflow: hidden; background: #0b0e15; margin-bottom: 12px; }
-        .mod-item-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
-        .mod-item img { width: 100%; height: auto; display: block; }
-        .stream-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #0b0e15; }
-        .progress-bar-bg { width: 100%; height: 12px; background: #0b0e16; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
-        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); transition: width 0.4s ease; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="topbar">
-            <h1>Panel Administratora — Paski Republiki</h1>
-            <div class="actions">
-                <a class="btn" href="./index.html">← Wróć do pasków</a>
-                <a class="btn" href="./news.html">📰 Aktualności</a>
-                <button class="btn" id="logoutBtn">Wyloguj</button>
-            </div>
-        </div>
-        <div id="alertBox" class="alert"></div>
-        <div class="stats-grid" id="statsGrid"></div>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel Administratora — Paski Republiki</title>
+<script src="./config.js"></script>
 
-        <div class="section" style="border-top: 3px solid #3b82f6;">
-            <div class="section-head">
-                <h2>🤖 Status Sztucznej Inteligencji & Przegląd Dnia</h2>
-                <div class="inline-forms">
-                    <button type="button" class="btn btn-blue btn-sm" id="genSummaryBtn">✨ Wygeneruj przegląd dnia teraz</button>
-                    <span class="pill pill-ok" id="aiStatusPill">Działa w tle</span>
-                </div>
-            </div>
-            <div>
-                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
-                    <span>Postęp weryfikacji bazy przez AI:</span>
-                    <span id="aiProgressText">Ładowanie...</span>
-                </div>
-                <div class="progress-bar-bg"><div class="progress-bar-fill" id="aiProgressBar" style="width: 0%;"></div></div>
-            </div>
-            <div class="box-row" style="margin-top:14px;">
-                <div>
-                    <div><strong>Ostatnia akcja AI:</strong> <span id="aiLastAction">-</span></div>
-                    <div style="font-size:12px;color:var(--muted);margin-top:4px;">Status API: <span id="aiLastErrorText" style="color:#86efac;">OK</span></div>
-                </div>
-            </div>
-            <div class="box-row" style="margin-bottom:0;border-left:3px solid #3b82f6;">
-                <div style="width:100%;">
-                    <div style="font-size:13px;font-weight:700;margin-bottom:6px;">
-                        📺 Aktualny przegląd „O czym dzisiaj w Republice?” <span id="sumAdminTime" style="color:#93c5fd;font-weight:600;"></span>
-                    </div>
-                    <div id="sumAdminText" style="font-size:13px;color:#cbd5e1;">Brak wygenerowanego przeglądu na dzisiaj.</div>
-                </div>
-            </div>
-        </div>
-        <div class="section">
-    <div class="section-head">
-        <h2>🚫 Baza słów zakazanych (bezwzględna moderacja)</h2>
-        <span style="font-size:12px;color:var(--muted);">Pasek zawierający fragment z listy zawsze trafia do kolejki moderacji</span>
-    </div>
-    <form class="user-form" id="bannedWordForm">
-        <input class="input" type="text" id="newBannedWord" placeholder="Dodaj słowo lub fragment (np. goryla.pl, konkurs)..." required style="flex:1 1 260px;">
-        <button type="submit" class="btn btn-primary">+ Dodaj słowo zakazane</button>
-    </form>
-    <div id="bannedWordsList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+<style>
+:root {
+    --bg:#090b10;
+    --card:#121620;
+    --input:#0b0e16;
+    --border:#232a3b;
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --red:#dc2626;
+    --green:#22c55e;
+    --amber:#f59e0b;
+    --blue:#2563eb;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:24px 16px 60px;
+}
+.container {max-width:1180px;margin:0 auto}
+.topbar {
+    display:flex;flex-wrap:wrap;align-items:center;
+    justify-content:space-between;gap:12px;
+    margin-bottom:22px;padding-bottom:16px;
+    border-bottom:2px solid var(--red);
+}
+h1 {font-size:22px;font-weight:800}
+.actions,.inline-forms {display:flex;flex-wrap:wrap;gap:10px}
+.btn {
+    display:inline-block;padding:8px 14px;border-radius:8px;
+    border:1px solid var(--border);background:var(--card);
+    color:var(--text);text-decoration:none;font-size:13px;
+    font-weight:600;cursor:pointer;
+}
+.btn:disabled {opacity:.5;cursor:wait}
+.btn-primary {background:var(--red);border-color:var(--red);color:#fff}
+.btn-blue {background:rgba(37,99,235,.2);border-color:#3b82f6;color:#93c5fd}
+.btn-ok {background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.5);color:#86efac}
+.btn-warn {background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.5);color:#fcd34d}
+.btn-danger {background:rgba(220,38,38,.16);border-color:rgba(239,68,68,.5);color:#fca5a5}
+.btn-sm {padding:5px 10px;font-size:12px}
+.alert {padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:14px;font-weight:600;display:none}
+.alert-ok {background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.45);color:#86efac}
+.alert-err {background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);color:#fca5a5}
+.stats-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.stat-card {background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+.stat-label {font-size:12px;color:var(--muted);margin-bottom:6px}
+.stat-val {font-size:26px;font-weight:800}
+.section {background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:22px;overflow-x:auto}
+.section-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.box-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid var(--border);margin-bottom:14px}
+.input {background:var(--input);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13px;outline:none}
+.user-form {display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(255,255,255,.02);border:1px solid var(--border);padding:14px;border-radius:10px;margin-bottom:18px}
+table {width:100%;border-collapse:collapse;font-size:13px}
+th,td {text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+th {color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
+.pill {display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.pill-ok {background:rgba(34,197,94,.15);color:#86efac}
+.pill-err {background:rgba(239,68,68,.15);color:#fca5a5}
+.pill-admin {background:rgba(220,38,38,.25);color:#fecaca}
+.ua-cell {max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12px}
+.mod-item {border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:10px;overflow:hidden;background:#0b0e15;margin-bottom:12px}
+.mod-item-top {display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.mod-item img {width:100%;height:auto;display:block}
+.stream-row {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:#0b0e15}
+.progress-bar-bg {width:100%;height:12px;background:#0b0e16;border-radius:999px;overflow:hidden;border:1px solid var(--border);margin:8px 0}
+.progress-bar-fill {height:100%;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .4s ease}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="topbar">
+<h1>Panel Administratora — Paski Republiki</h1>
+<div class="actions">
+<a class="btn" href="./index.html">← Wróć do pasków</a>
+<a class="btn" href="./news.html">📰 Aktualności</a>
+<button class="btn" id="logoutBtn">Wyloguj</button>
+</div>
 </div>
 
-        <div class="section">
-            <div class="section-head">
-                <h2>Źródło transmisji TV Republika (Tryb AUTO / Ręczny)</h2>
-                <button type="button" class="btn btn-blue" id="scanStreamsBtn">🔍 Skanuj aktywne transmisje teraz</button>
-            </div>
-            <div class="box-row">
-                <div>
-                    <div><strong>Aktualny URL:</strong> <code id="activeUrlText">-</code></div>
-                    <div style="font-size:12px;color:var(--muted);margin-top:4px;">Tryb w bazie: <strong id="overrideText">AUTO</strong> &bull; Ostatni sygnał: <span id="hbText">-</span></div>
-                </div>
-                <button type="button" class="btn btn-ok btn-sm" id="setAutoBtn">Przywróć tryb AUTO</button>
-            </div>
-            <form class="user-form" id="manualStreamForm">
-                <input class="input" type="text" id="manualStreamInput" style="flex:1 1 300px;" placeholder="Wklej ID filmu (np. dzntyCTgJMQ) lub pełny link YouTube..." required>
-                <button type="submit" class="btn btn-primary">Ustaw tę transmisję ręcznie</button>
-            </form>
-            <div id="streamsList"></div>
-        </div>
+<div id="alertBox" class="alert"></div>
+<div class="stats-grid" id="statsGrid"></div>
 
-        <div class="section">
-            <div class="section-head">
-                <h2>Tryb moderacji i kolejka akceptacji</h2>
-                <button type="button" class="btn btn-danger btn-sm" id="clearRejectedBtn" style="display:none;">Usuń odrzucone</button>
-            </div>
-            <div class="box-row"><div id="modStatusDesc">-</div><button type="button" class="btn" id="modToggleBtn">-</button></div>
-            <div id="pendingList"></div>
-        </div>
+<div class="section" style="border-top:3px solid #3b82f6">
+<div class="section-head">
+<h2>🤖 Status Sztucznej Inteligencji & Przegląd Dnia</h2>
+<div class="inline-forms">
+<button type="button" class="btn btn-blue btn-sm" id="genSummaryBtn">✨ Wygeneruj przegląd dnia teraz</button>
+<span class="pill pill-ok" id="aiStatusPill">Działa w tle</span>
+</div>
+</div>
 
-        <div class="section">
-            <div class="section-head"><h2>Zarządzanie kontami</h2></div>
-            <form class="user-form" id="createUserForm">
-                <input class="input" type="text" id="newUsername" placeholder="Nowy login" required minlength="2">
-                <input class="input" type="password" id="newPassword" placeholder="Hasło (min. 6 znaków)" required minlength="6">
-                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" id="newIsAdmin"> Administrator</label>
-                <button type="submit" class="btn btn-primary">+ Utwórz konto</button>
-            </form>
-            <table><thead><tr><th>Login</th><th>Rola</th><th>Status</th><th>Logowania / Sesje</th><th>Ostatnie logowanie</th><th>Zarządzanie</th></tr></thead><tbody id="usersTbody"></tbody></table>
-        </div>
+<div>
+<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+<span>Postęp weryfikacji bazy przez AI:</span>
+<span id="aiProgressText">Ładowanie...</span>
+</div>
+<div class="progress-bar-bg"><div class="progress-bar-fill" id="aiProgressBar" style="width:0%"></div></div>
+</div>
 
-        <div class="section">
-            <div class="section-head">
-                <h2>Aktywne sesje</h2>
-                <button type="button" class="btn btn-danger btn-sm" id="revokeAllBtn">🚪 Wyloguj wszystkie inne sesje</button>
-            </div>
-            <table><thead><tr><th>ID</th><th>Użytkownik</th><th>Przeglądarka</th><th>Utworzono</th><th>Ostatnia aktywność</th><th>Akcja</th></tr></thead><tbody id="sessionsTbody"></tbody></table>
-        </div>
+<div class="box-row" style="margin-top:14px">
+<div>
+<div><strong>Ostatnia akcja AI:</strong> <span id="aiLastAction">-</span></div>
+<div style="font-size:12px;color:var(--muted);margin-top:4px">Status API: <span id="aiLastErrorText" style="color:#86efac">OK</span></div>
+</div>
+</div>
 
-        <div class="section">
-            <div class="section-head"><h2>Historia logowań (ostatnie 100)</h2></div>
-            <table><thead><tr><th>Data i godzina</th><th>Login</th><th>Wynik</th><th>Przeglądarka</th></tr></thead><tbody id="logsTbody"></tbody></table>
-        </div>
-    </div>
+<div class="box-row" style="margin-bottom:0;border-left:3px solid #3b82f6">
+<div style="width:100%">
+<div style="font-size:13px;font-weight:700;margin-bottom:6px">
+📺 Aktualny przegląd „O czym dzisiaj w Republice?” <span id="sumAdminTime" style="color:#93c5fd;font-weight:600"></span>
+</div>
+<div id="sumAdminText" style="font-size:13px;color:#cbd5e1">Brak wygenerowanego przeglądu na dzisiaj.</div>
+</div>
+</div>
+</div>
 
-    <script>
-        (async function () {
-            const cfg = window.PASKI_CONFIG;
-            const TOKEN = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
-            if (!TOKEN) { location.replace("./login.html"); return; }
+<div class="section">
+<div class="section-head">
+<h2>🚫 Baza słów zakazanych (bezwzględna moderacja)</h2>
+<span style="font-size:12px;color:var(--muted)">Pasek zawierający fragment z listy zawsze trafia do kolejki moderacji</span>
+</div>
+<form class="user-form" id="bannedWordForm">
+<input class="input" type="text" id="newBannedWord" placeholder="Dodaj słowo lub fragment..." required style="flex:1 1 260px">
+<button type="submit" class="btn btn-primary">+ Dodaj słowo zakazane</button>
+</form>
+<div id="bannedWordsList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+</div>
 
-            async function rpc(name, params) {
-                const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
-                    method: "POST",
-                    headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-                    body: JSON.stringify(Object.assign({ p_token: TOKEN }, params || {}))
-                });
-                return res.json();
-            }
+<div class="section">
+<div class="section-head">
+<h2>Źródło transmisji TV Republika (Tryb AUTO / Ręczny)</h2>
+<button type="button" class="btn btn-blue" id="scanStreamsBtn">🔍 Skanuj aktywne transmisje teraz</button>
+</div>
+<div class="box-row">
+<div>
+<div><strong>Aktualny URL:</strong> <code id="activeUrlText">-</code></div>
+<div style="font-size:12px;color:var(--muted);margin-top:4px">Tryb w bazie: <strong id="overrideText">AUTO</strong> • Ostatni sygnał: <span id="hbText">-</span></div>
+</div>
+<button type="button" class="btn btn-ok btn-sm" id="setAutoBtn">Przywróć tryb AUTO</button>
+</div>
+<form class="user-form" id="manualStreamForm">
+<input class="input" type="text" id="manualStreamInput" style="flex:1 1 300px" placeholder="Wklej ID filmu lub pełny link YouTube..." required>
+<button type="submit" class="btn btn-primary">Ustaw tę transmisję ręcznie</button>
+</form>
+<div id="streamsList"></div>
+</div>
 
-            const alertBox = document.getElementById("alertBox");
-            function showMsg(txt, isErr) {
-                alertBox.textContent = txt;
-                alertBox.className = "alert " + (isErr ? "alert-err" : "alert-ok");
-                alertBox.style.display = "block";
-                setTimeout(() => { alertBox.style.display = "none"; }, 5000);
-            }
-            document.getElementById("logoutBtn").onclick = async () => {
-                await rpc("rpc_logout");
-                sessionStorage.removeItem("paski_session_token");
-                localStorage.removeItem("paski_session_token");
-                location.replace("./login.html");
-            };
+<div class="section">
+<div class="section-head">
+<h2>Tryb moderacji i kolejka akceptacji</h2>
+<button type="button" class="btn btn-danger btn-sm" id="clearRejectedBtn" style="display:none">Usuń odrzucone</button>
+</div>
+<div class="box-row"><div id="modStatusDesc">-</div><button type="button" class="btn" id="modToggleBtn">-</button></div>
+<div id="pendingList"></div>
+</div>
 
-            function mkTd(txt, bold, cls) {
-                const td = document.createElement("td");
-                if (cls) td.className = cls;
-                if (bold) { const s = document.createElement("strong"); s.textContent = txt; td.appendChild(s); }
-                else td.textContent = txt;
-                return td;
-            }
+<div class="section">
+<div class="section-head"><h2>Zarządzanie kontami</h2></div>
+<form class="user-form" id="createUserForm">
+<input class="input" type="text" id="newUsername" placeholder="Nowy login" required minlength="2">
+<input class="input" type="password" id="newPassword" placeholder="Hasło (min. 6 znaków)" required minlength="6">
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="newIsAdmin"> Administrator</label>
+<button type="submit" class="btn btn-primary">+ Utwórz konto</button>
+</form>
+<table><thead><tr><th>Login</th><th>Rola</th><th>Status</th><th>Logowania / Sesje</th><th>Ostatnie logowanie</th><th>Zarządzanie</th></tr></thead><tbody id="usersTbody"></tbody></table>
+</div>
 
-            async function refreshAll() {
-                const d = await rpc("rpc_admin_dashboard");
-                if (d.error === "FORBIDDEN" || d.error === "UNAUTHORIZED") { location.replace("./login.html"); return; }
+<div class="section">
+<div class="section-head">
+<h2>Aktywne sesje</h2>
+<button type="button" class="btn btn-danger btn-sm" id="revokeAllBtn">🚪 Wyloguj wszystkie inne sesje</button>
+</div>
+<table><thead><tr><th>ID</th><th>Użytkownik</th><th>Przeglądarka</th><th>Utworzono</th><th>Ostatnia aktywność</th><th>Akcja</th></tr></thead><tbody id="sessionsTbody"></tbody></table>
+</div>
 
-                const ps = d.paski_stats, au = d.auth_stats, ai = d.ai_stats || {};
-                document.getElementById("statsGrid").innerHTML = `
-                    <div class="stat-card"><div class="stat-label">Oczekujące</div><div class="stat-val" style="color:#fcd34d">${Number(ps.pending)}</div></div>
-                    <div class="stat-card"><div class="stat-label">Opublikowane</div><div class="stat-val">${Number(ps.approved)}</div></div>
-                    <div class="stat-card"><div class="stat-label">Odrzucone</div><div class="stat-val" style="color:#94a3b8">${Number(ps.rejected)}</div></div>
-                    <div class="stat-card"><div class="stat-label">Aktywne sesje</div><div class="stat-val" style="color:#4ade80">${Number(au.active_sessions)}</div></div>
-                    <div class="stat-card"><div class="stat-label">Logowania (dziś / łącznie)</div><div class="stat-val">${Number(au.today_logins)} / ${Number(au.success_logins)}</div></div>
-                    <div class="stat-card"><div class="stat-label">Nieudane próby</div><div class="stat-val" style="color:#f87171">${Number(au.failed_logins)}</div></div>`;
-                `<div class="stat-card"><div class="stat-label">OCR edytowane (ogółem)</div><div class="stat-val" style="color:#60a5fa">${oes.all_percent || 0}%</div><div style="font-size:11px;color:#94a3b8">${oes.all_edited || 0} / ${oes.all_total || 0}</div></div>
- <div class="stat-card"><div class="stat-label">OCR edytowane (unikalne)</div><div class="stat-val" style="color:#34d399">${oes.uniq_percent || 0}%</div><div style="font-size:11px;color:#94a3b8">${oes.uniq_edited || 0} / ${oes.uniq_total || 0}</div></div>`
+<div class="section">
+<div class="section-head"><h2>Historia logowań (ostatnie 100)</h2></div>
+<table><thead><tr><th>Data i godzina</th><th>Login</th><th>Wynik</th><th>Przeglądarka</th></tr></thead><tbody id="logsTbody"></tbody></table>
+</div>
 
-                const percent = Number(ai.percent || 0);
-                document.getElementById("aiProgressBar").style.width = percent + "%";
-                document.getElementById("aiProgressText").textContent = `${ai.verified || 0} z ${ai.total || 0} (${percent}%)`;
+</div>
 
-                const aiDet = ai.status_details || {};
-                if (aiDet.last_classified_id) {
-                    const icon = aiDet.last_type === "person" ? "👤 Podpis" : (aiDet.last_type === "author" ? "🎬 Autor" : (aiDet.last_type === "review" ? "⚠️ Do moderacji" : "📰 News"));
-                    document.getElementById("aiLastAction").textContent = `ID #${aiDet.last_classified_id} ➔ ${icon} ("${aiDet.last_text || ''}") o ${aiDet.last_ts || ''}`;
-                } else {
-                    document.getElementById("aiLastAction").textContent = "Oczekiwanie na nowe paski...";
-                }
+<script>
+(async function() {
 
-                if (aiDet.last_error) {
-                    document.getElementById("aiLastErrorText").textContent = aiDet.last_error;
-                    document.getElementById("aiLastErrorText").style.color = "#fca5a5";
-                    document.getElementById("aiStatusPill").textContent = "Przerwa API";
-                    document.getElementById("aiStatusPill").className = "pill pill-err";
-                } else {
-                    document.getElementById("aiLastErrorText").textContent = "Brak błędów (OK)";
-                    document.getElementById("aiLastErrorText").style.color = "#86efac";
-                    document.getElementById("aiStatusPill").textContent = "Działa w tle";
-                    document.getElementById("aiStatusPill").className = "pill pill-ok";
-                }
+const cfg = window.PASKI_CONFIG;
 
-                const ds = d.daily_summary || {};
-                if (ds.text) {
-                    document.getElementById("sumAdminTime").textContent = `(${ds.updated_at || ""})`;
-                    document.getElementById("sumAdminText").textContent = ds.text;
-                }
-
-                const hb = d.worker_heartbeat || {};
-                document.getElementById("activeUrlText").textContent = hb.active_url || "-";
-                document.getElementById("hbText").textContent = hb.iso ? `${hb.iso} (${hb.status || ""})` : "-";
-                if (hb.last_error) {
-    document.getElementById("hbText").textContent += " — Błąd: " + hb.last_error;
+if (!cfg || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
+    alert("Brak konfiguracji Supabase. Sprawdź config.js");
+    return;
 }
-                document.getElementById("overrideText").textContent = d.stream_override_url ? `RĘCZNY (${d.stream_override_url})` : "AUTO";
 
-                const sList = document.getElementById("streamsList"); sList.innerHTML = "";
-                (d.available_streams || []).forEach(st => {
-                    const row = document.createElement("div"); row.className = "stream-row";
-                    const left = document.createElement("div");
-                    const stTitle = document.createElement("strong"); stTitle.textContent = st.title || st.id;
-                    const stSub = document.createElement("div"); stSub.style.cssText = "font-size:12px;color:#94a3b8;";
-                    stSub.textContent = `${st.url} • Widzów: ${st.viewers || 0}`;
-                    left.append(stTitle, stSub);
-                    const btn = document.createElement("button"); btn.className = "btn btn-ok btn-sm"; btn.textContent = "✓ Wybierz";
-                    btn.onclick = async () => { await rpc("rpc_admin_set_stream_override", { p_url: st.url }); showMsg("Przełączono źródło."); refreshAll(); };
-                    row.append(left, btn); sList.appendChild(row);
-                });
+const TOKEN = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
 
-                const modBtn = document.getElementById("modToggleBtn");
-                const modDesc = document.getElementById("modStatusDesc");
-                modDesc.innerHTML = "";
-                const modLbl = document.createElement("strong"); modLbl.textContent = "Tryb moderacji: ";
-                const modPill = document.createElement("span");
-                if (d.moderation_mode) {
-                    modPill.className = "pill"; modPill.style.cssText = "background:rgba(245,158,11,0.2);color:#fcd34d;"; modPill.textContent = "WŁĄCZONY";
-                    modBtn.className = "btn btn-ok"; modBtn.textContent = "Wyłącz tryb moderacji";
-                } else {
-                    modPill.className = "pill pill-ok"; modPill.textContent = "WYŁĄCZONY";
-                    modBtn.className = "btn btn-warn"; modBtn.textContent = "Włącz tryb moderacji";
-                }
-                modDesc.append(modLbl, modPill);
-                modBtn.onclick = async () => { await rpc("rpc_admin_set_moderation", { p_enabled: !d.moderation_mode }); refreshAll(); };
+if (!TOKEN) {
+    location.replace("./login.html");
+    return;
+}
 
-                const clrRej = document.getElementById("clearRejectedBtn");
-                clrRej.style.display = ps.rejected > 0 ? "inline-block" : "none";
-                clrRej.textContent = `Usuń odrzucone (${ps.rejected})`;
-                clrRej.onclick = async () => { if (!confirm("Usunąć odrzucone?")) return; await rpc("rpc_admin_clear_paski", { p_scope: "rejected" }); refreshAll(); };
+async function rpc(name, params) {
+    const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+        method:"POST",
+        headers:{
+            "apikey":cfg.SUPABASE_ANON_KEY,
+            "Authorization":`Bearer ${cfg.SUPABASE_ANON_KEY}`,
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify(Object.assign({p_token:TOKEN},params || {}))
+    });
 
-                const pList = document.getElementById("pendingList"); pList.innerHTML = "";
-                if (!d.pending_paski.length) {
-                    const emp = document.createElement("p"); emp.style.cssText = "color:#94a3b8;font-size:13px"; emp.textContent = "Kolejka moderacji jest pusta."; pList.appendChild(emp);
-                }
-                d.pending_paski.forEach(p => {
-                    const el = document.createElement("div"); el.className = "mod-item";
-                    const top = document.createElement("div"); top.className = "mod-item-top";
-                    const dt = document.createElement("strong"); dt.textContent = `${p.created_at} (#${p.id})`;
-                    const forms = document.createElement("div"); forms.className = "inline-forms";
-                    const ba = document.createElement("button"); ba.className = "btn btn-ok btn-sm"; ba.textContent = "✓ Akceptuj";
-                    const br = document.createElement("button"); br.className = "btn btn-warn btn-sm"; br.textContent = "✕ Odrzuć";
-                    const bd = document.createElement("button"); bd.className = "btn btn-danger btn-sm"; bd.textContent = "Usuń";
-                    ba.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "approved" }); el.remove(); };
-                    br.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "rejected" }); el.remove(); };
-                    bd.onclick = async () => { await rpc("rpc_admin_delete_pasek", { p_pasek_id: p.id }); el.remove(); };
-                    forms.append(ba, br, bd); top.append(dt, forms); el.appendChild(top);
-                    if (p.ai_note) {
-                        const nd = document.createElement("div"); nd.style.cssText = "background:rgba(245,158,11,0.16);color:#fde68a;padding:7px 14px;font-size:12px;font-weight:700;";
-                        nd.textContent = p.ai_note; el.appendChild(nd);
-                    }
-                    const im = document.createElement("img"); im.src = p.image_url; el.appendChild(im);
-                    const tx = document.createElement("div"); tx.style.cssText = "padding:10px 14px;font-weight:700;"; tx.textContent = p.ocr_text; el.appendChild(tx);
-                    pList.appendChild(el);
-                });
+    const data = await res.json();
 
-                const utb = document.getElementById("usersTbody"); utb.innerHTML = "";
-                d.users.forEach(u => {
-                    const tr = document.createElement("tr");
-                    tr.appendChild(mkTd(u.username, true));
-                    const tdRole = document.createElement("td");
-                    const rp = document.createElement("span");
-                    rp.className = "pill " + (u.is_admin ? "pill-admin" : "");
-                    if (!u.is_admin) rp.style.background = "#1e293b";
-                    rp.textContent = u.is_admin ? "ADMIN" : "USER";
-                    tdRole.appendChild(rp); tr.appendChild(tdRole);
+    if (!res.ok) {
+        console.error("RPC error:", name, data);
+    }
 
-                    const tdSt = document.createElement("td");
-                    const sp = document.createElement("span");
-                    sp.className = "pill " + (u.is_active ? "pill-ok" : "pill-err");
-                    sp.textContent = u.is_active ? "Aktywny" : "Blokada";
-                    tdSt.appendChild(sp); tr.appendChild(tdSt);
+    return data;
+}
 
-                    tr.appendChild(mkTd(`${u.successful_logins} / ${u.active_sessions} akt.`));
-                    tr.appendChild(mkTd(u.last_login_at || "-"));
+const alertBox = document.getElementById("alertBox");
 
-                    const tdAct = document.createElement("td");
-                    const box = document.createElement("div"); box.className = "inline-forms";
-                    const pwIn = document.createElement("input"); pwIn.type = "password"; pwIn.className = "input"; pwIn.placeholder = "Nowe hasło"; pwIn.style.cssText = "width:120px;padding:5px 8px;";
-                    const bPw = document.createElement("button"); bPw.className = "btn btn-sm"; bPw.textContent = "Zmień hasło";
-                    bPw.onclick = async () => { const r = await rpc("rpc_admin_change_password", { p_user_id: u.id, p_new_password: pwIn.value }); if (r.ok) { showMsg("Zmieniono hasło."); pwIn.value = ""; } else showMsg(r.error || "Błąd", true); };
-                    const bTg = document.createElement("button"); bTg.className = "btn btn-sm " + (u.is_active ? "btn-warn" : "btn-ok"); bTg.textContent = u.is_active ? "Zablokuj" : "Odblokuj";
-                    bTg.onclick = async () => { const r = await rpc("rpc_admin_toggle_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
-                    const bDl = document.createElement("button"); bDl.className = "btn btn-danger btn-sm"; bDl.textContent = "Usuń";
-                    bDl.onclick = async () => { if (!confirm("Usunąć konto " + u.username + "?")) return; const r = await rpc("rpc_admin_delete_user", { p_user_id: u.id }); if (!r.ok) showMsg(r.error, true); else refreshAll(); };
-                    box.append(pwIn, bPw, bTg, bDl); tdAct.appendChild(box); tr.appendChild(tdAct);
-                    utb.appendChild(tr);
-                });
+function showMsg(txt,isErr) {
+    alertBox.textContent = txt;
+    alertBox.className = "alert " + (isErr ? "alert-err" : "alert-ok");
+    alertBox.style.display = "block";
+    setTimeout(() => alertBox.style.display="none",5000);
+}
 
-                const stb = document.getElementById("sessionsTbody"); stb.innerHTML = "";
-                d.sessions.forEach(s => {
-                    const tr = document.createElement("tr");
-                    tr.appendChild(mkTd("#" + s.id));
-                    tr.appendChild(mkTd(s.username, true));
-                    const tdUa = mkTd(s.user_agent || "", false, "ua-cell"); tdUa.title = s.user_agent || ""; tr.appendChild(tdUa);
-                    tr.appendChild(mkTd(s.created_at));
-                    tr.appendChild(mkTd(s.last_seen_at));
-                    const tdB = document.createElement("td");
-                    const b = document.createElement("button"); b.className = "btn btn-danger btn-sm"; b.textContent = "Zakończ";
-                    b.onclick = async () => { await rpc("rpc_admin_revoke_session", { p_session_id: s.id }); refreshAll(); };
-                    tdB.appendChild(b); tr.appendChild(tdB);
-                    stb.appendChild(tr);
-                });
-
-                const ltb = document.getElementById("logsTbody"); ltb.innerHTML = "";
-                d.logs.forEach(l => {
-                    const tr = document.createElement("tr");
-                    tr.appendChild(mkTd(l.created_at));
-                    tr.appendChild(mkTd(l.username, true));
-                    const tdRes = document.createElement("td");
-                    const pill = document.createElement("span");
-                    pill.className = "pill " + (l.success ? "pill-ok" : "pill-err");
-                    pill.textContent = l.success ? "Sukces" : ("Błąd: " + (l.failure_reason || ""));
-                    tdRes.appendChild(pill); tr.appendChild(tdRes);
-                    const tdUa = mkTd(l.user_agent || "", false, "ua-cell"); tdUa.title = l.user_agent || ""; tr.appendChild(tdUa);
-                    ltb.appendChild(tr);
-                });
-            }
-
-            document.getElementById("revokeAllBtn").onclick = async () => {
-                if (!confirm("Wylogować wszystkie inne aktywne sesje?")) return;
-                await rpc("rpc_admin_revoke_all_sessions");
-                showMsg("Wylogowano wszystkie pozostałe sesje.");
-                refreshAll();
-            };
-
-            document.getElementById("genSummaryBtn").onclick = async () => {
-                const btn = document.getElementById("genSummaryBtn");
-                btn.disabled = true; btn.textContent = "⏳ Generowanie przeglądu dnia (ok. 15s)...";
-                await rpc("rpc_admin_request_summary");
-                for (let i = 0; i < 10; i++) {
-                    await new Promise(r => setTimeout(r, 3000));
-                    const d = await rpc("rpc_admin_dashboard");
-                    if (!d.summary_requested) { await refreshAll(); showMsg("Wygenerowano nowy przegląd dnia AI!"); break; }
-                }
-                btn.disabled = false; btn.textContent = "✨ Wygeneruj przegląd dnia teraz";
-            };
-
-            document.getElementById("createUserForm").onsubmit = async (e) => {
-                e.preventDefault();
-                const r = await rpc("rpc_admin_create_user", {
-                    p_username: document.getElementById("newUsername").value.trim(),
-                    p_password: document.getElementById("newPassword").value,
-                    p_is_admin: document.getElementById("newIsAdmin").checked
-                });
-                if (r.ok) { showMsg("Utworzono konto!"); e.target.reset(); refreshAll(); } else showMsg(r.error || "Błąd", true);
-            };
-
-            document.getElementById("manualStreamForm").onsubmit = async (e) => {
-                e.preventDefault();
-                let val = document.getElementById("manualStreamInput").value.trim();
-                if (/^[A-Za-z0-9_-]{11}$/.test(val)) val = `https://www.youtube.com/watch?v=${val}`;
-                await rpc("rpc_admin_set_stream_override", { p_url: val });
-                showMsg("Zapisano ręczny URL transmisji!"); e.target.reset(); refreshAll();
-            };
-
-            document.getElementById("setAutoBtn").onclick = async () => {
-                await rpc("rpc_admin_set_stream_override", { p_url: "" }); showMsg("Przywrócono tryb AUTO."); refreshAll();
-            };
-
-            document.getElementById("scanStreamsBtn").onclick = async () => {
-                const btn = document.getElementById("scanStreamsBtn");
-                btn.disabled = true; btn.textContent = "⏳ Skanowanie...";
-                await rpc("rpc_admin_request_scan");
-                for (let i = 0; i < 8; i++) {
-                    await new Promise(r => setTimeout(r, 3000));
-                    const d = await rpc("rpc_admin_dashboard");
-                    if (!d.scan_requested) { await refreshAll(); showMsg("Zaktualizowano listę transmisji!"); break; }
-                }
-                btn.disabled = false; btn.textContent = "🔍 Skanuj aktywne transmisje teraz";
-            };
-            let currentBanned = Array.isArray(d.banned_words) ? d.banned_words : [];
-const bwList = document.getElementById("bannedWordsList");
-bwList.innerHTML = "";
-if (!currentBanned.length) { bwList.textContent = "Brak słów zakazanych."; }
-currentBanned.forEach((word, idx) => {
-    const tag = document.createElement("span");
-    tag.className = "pill pill-err";
-    tag.style.cssText = "display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:12px;";
-    tag.appendChild(document.createTextNode(word));
-    const xBtn = document.createElement("button");
-    xBtn.type = "button"; xBtn.textContent = "✕";
-    xBtn.style.cssText = "background:none;border:none;color:#fecaca;cursor:pointer;font-weight:900;";
-    xBtn.onclick = async () => {
-        const next = currentBanned.filter((_, i) => i !== idx);
-        await rpc("rpc_admin_set_banned_words", { p_words: next });
-        refreshAll();
-    };
-    tag.appendChild(xBtn);
-    bwList.appendChild(tag);
-});
-document.getElementById("bannedWordForm").onsubmit = async (e) => {
-    e.preventDefault();
-    const w = document.getElementById("newBannedWord").value.trim();
-    if (!w) return;
-    const next = Array.from(new Set([...currentBanned, w]));
-    await rpc("rpc_admin_set_banned_words", { p_words: next });
-    document.getElementById("newBannedWord").value = "";
-    refreshAll();
+document.getElementById("logoutBtn").onclick = async () => {
+    await rpc("rpc_logout");
+    sessionStorage.removeItem("paski_session_token");
+    localStorage.removeItem("paski_session_token");
+    location.replace("./login.html");
 };
 
-            setInterval(refreshAll, 12000);
-            refreshAll();
-        })();
-    </script>
+function mkTd(txt,bold,cls) {
+    const td = document.createElement("td");
+    if (cls) td.className = cls;
+
+    if (bold) {
+        const s = document.createElement("strong");
+        s.textContent = txt ?? "";
+        td.appendChild(s);
+    } else {
+        td.textContent = txt ?? "";
+    }
+
+    return td;
+}
+
+/* =========================================
+   ODŚWIEŻANIE PANELU
+========================================= */
+
+async function refreshAll() {
+
+    try {
+
+    const d = await rpc("rpc_admin_dashboard");
+
+    if (d.error === "FORBIDDEN" || d.error === "UNAUTHORIZED") {
+        location.replace("./login.html");
+        return;
+    }
+
+    if (d.error) {
+        showMsg("Błąd pobierania panelu: " + d.error,true);
+        return;
+    }
+
+    const ps = d.paski_stats || {};
+    const au = d.auth_stats || {};
+    const ai = d.ai_stats || {};
+
+    /* STATYSTYKI */
+
+    document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-card"><div class="stat-label">Oczekujące</div><div class="stat-val" style="color:#fcd34d">${Number(ps.pending || 0)}</div></div>
+    <div class="stat-card"><div class="stat-label">Opublikowane</div><div class="stat-val">${Number(ps.approved || 0)}</div></div>
+    <div class="stat-card"><div class="stat-label">Odrzucone</div><div class="stat-val" style="color:#94a3b8">${Number(ps.rejected || 0)}</div></div>
+    <div class="stat-card"><div class="stat-label">Aktywne sesje</div><div class="stat-val" style="color:#4ade80">${Number(au.active_sessions || 0)}</div></div>
+    <div class="stat-card"><div class="stat-label">Logowania (dziś / łącznie)</div><div class="stat-val">${Number(au.today_logins || 0)} / ${Number(au.success_logins || 0)}</div></div>
+    <div class="stat-card"><div class="stat-label">Nieudane próby</div><div class="stat-val" style="color:#f87171">${Number(au.failed_logins || 0)}</div></div>`;
+
+    /* AI */
+
+    const percent = Number(ai.percent || 0);
+
+    document.getElementById("aiProgressBar").style.width = percent + "%";
+    document.getElementById("aiProgressText").textContent =
+        `${ai.verified || 0} z ${ai.total || 0} (${percent}%)`;
+
+    const aiDet = ai.status_details || {};
+
+    if (aiDet.last_classified_id) {
+        const icon = aiDet.last_type === "person" ? "👤 Podpis" :
+            aiDet.last_type === "author" ? "🎬 Autor" :
+            aiDet.last_type === "review" ? "⚠️ Do moderacji" : "📰 News";
+
+        document.getElementById("aiLastAction").textContent =
+            `ID #${aiDet.last_classified_id} ➔ ${icon} ("${aiDet.last_text || ''}") o ${aiDet.last_ts || ''}`;
+    } else {
+        document.getElementById("aiLastAction").textContent = "Oczekiwanie na nowe paski...";
+    }
+
+    const errText = document.getElementById("aiLastErrorText");
+    const aiPill = document.getElementById("aiStatusPill");
+
+    if (aiDet.last_error) {
+        errText.textContent = aiDet.last_error;
+        errText.style.color = "#fca5a5";
+        aiPill.textContent = "Przerwa API";
+        aiPill.className = "pill pill-err";
+    } else {
+        errText.textContent = "Brak błędów (OK)";
+        errText.style.color = "#86efac";
+        aiPill.textContent = "Działa w tle";
+        aiPill.className = "pill pill-ok";
+    }
+
+    /* PODSUMOWANIE DNIA */
+
+    const ds = d.daily_summary || {};
+
+    if (ds.text) {
+        document.getElementById("sumAdminTime").textContent = `(${ds.updated_at || ""})`;
+        document.getElementById("sumAdminText").textContent = ds.text;
+    } else {
+        document.getElementById("sumAdminTime").textContent = "";
+        document.getElementById("sumAdminText").textContent = "Brak wygenerowanego przeglądu na dzisiaj.";
+    }
+
+    /* TRANSMISJE */
+
+    const hb = d.worker_heartbeat || {};
+
+    document.getElementById("activeUrlText").textContent = hb.active_url || "-";
+    document.getElementById("hbText").textContent =
+        hb.iso ? `${hb.iso} (${hb.status || ""})` : "-";
+
+    if (hb.last_error) {
+        document.getElementById("hbText").textContent += " — Błąd: " + hb.last_error;
+    }
+
+    document.getElementById("overrideText").textContent =
+        d.stream_override_url ? `RĘCZNY (${d.stream_override_url})` : "AUTO";
+
+    const sList = document.getElementById("streamsList");
+    sList.innerHTML = "";
+
+    (d.available_streams || []).forEach(st => {
+        const row = document.createElement("div");
+        row.className = "stream-row";
+
+        const left = document.createElement("div");
+        const stTitle = document.createElement("strong");
+        stTitle.textContent = st.title || st.id;
+
+        const stSub = document.createElement("div");
+        stSub.style.cssText = "font-size:12px;color:#94a3b8;";
+        stSub.textContent = `${st.url} • Widzów: ${st.viewers || 0}`;
+
+        left.append(stTitle,stSub);
+
+        const btn = document.createElement("button");
+        btn.className = "btn btn-ok btn-sm";
+        btn.textContent = "✓ Wybierz";
+
+        btn.onclick = async () => {
+            await rpc("rpc_admin_set_stream_override",{p_url:st.url});
+            showMsg("Przełączono źródło.");
+            await refreshAll();
+        };
+
+        row.append(left,btn);
+        sList.appendChild(row);
+    });
+
+    /* SŁOWA ZAKAZANE */
+
+    const currentBanned = Array.isArray(d.banned_words) ? d.banned_words : [];
+
+    const bwList = document.getElementById("bannedWordsList");
+    bwList.innerHTML = "";
+
+    if (!currentBanned.length) {
+        bwList.textContent = "Brak słów zakazanych.";
+    }
+
+    currentBanned.forEach((word,idx) => {
+
+        const tag = document.createElement("span");
+        tag.className = "pill pill-err";
+        tag.style.cssText = "display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:12px;";
+
+        tag.appendChild(document.createTextNode(word));
+
+        const xBtn = document.createElement("button");
+        xBtn.type = "button";
+        xBtn.textContent = "✕";
+        xBtn.style.cssText = "background:none;border:none;color:#fecaca;cursor:pointer;font-weight:900;";
+
+        xBtn.onclick = async () => {
+            const next = currentBanned.filter((_,i) => i !== idx);
+
+            const result = await rpc("rpc_admin_set_banned_words",{
+                p_words:next
+            });
+
+            if (result.error) {
+                showMsg("Nie udało się usunąć słowa.",true);
+                return;
+            }
+
+            showMsg("Usunięto słowo zakazane.");
+            await refreshAll();
+        };
+
+        tag.appendChild(xBtn);
+        bwList.appendChild(tag);
+    });
+
+    /* MODERACJA */
+
+    const modBtn = document.getElementById("modToggleBtn");
+    const modDesc = document.getElementById("modStatusDesc");
+
+    modDesc.innerHTML = "";
+
+    const modLbl = document.createElement("strong");
+    modLbl.textContent = "Tryb moderacji: ";
+
+    const modPill = document.createElement("span");
+
+    if (d.moderation_mode) {
+        modPill.className = "pill";
+        modPill.style.cssText = "background:rgba(245,158,11,.2);color:#fcd34d;";
+        modPill.textContent = "WŁĄCZONY";
+        modBtn.className = "btn btn-ok";
+        modBtn.textContent = "Wyłącz tryb moderacji";
+    } else {
+        modPill.className = "pill pill-ok";
+        modPill.textContent = "WYŁĄCZONY";
+        modBtn.className = "btn btn-warn";
+        modBtn.textContent = "Włącz tryb moderacji";
+    }
+
+    modDesc.append(modLbl,modPill);
+
+    modBtn.onclick = async () => {
+        await rpc("rpc_admin_set_moderation",{
+            p_enabled:!d.moderation_mode
+        });
+        await refreshAll();
+    };
+
+    /* ODRZUCONE */
+
+    const clrRej = document.getElementById("clearRejectedBtn");
+
+    clrRej.style.display = Number(ps.rejected || 0) > 0 ? "inline-block" : "none";
+    clrRej.textContent = `Usuń odrzucone (${ps.rejected || 0})`;
+
+    clrRej.onclick = async () => {
+        if (!confirm("Usunąć odrzucone?")) return;
+        await rpc("rpc_admin_clear_paski",{p_scope:"rejected"});
+        await refreshAll();
+    };
+
+    /* KOLEJKA MODERACJI */
+
+    const pList = document.getElementById("pendingList");
+    pList.innerHTML = "";
+
+    const pending = Array.isArray(d.pending_paski) ? d.pending_paski : [];
+
+    if (!pending.length) {
+        const emp = document.createElement("p");
+        emp.style.cssText = "color:#94a3b8;font-size:13px";
+        emp.textContent = "Kolejka moderacji jest pusta.";
+        pList.appendChild(emp);
+    }
+
+    pending.forEach(p => {
+        const el = document.createElement("div");
+        el.className = "mod-item";
+
+        const top = document.createElement("div");
+        top.className = "mod-item-top";
+
+        const dt = document.createElement("strong");
+        dt.textContent = `${p.created_at} (#${p.id})`;
+
+        const forms = document.createElement("div");
+        forms.className = "inline-forms";
+
+        const ba = document.createElement("button");
+        ba.className = "btn btn-ok btn-sm";
+        ba.textContent = "✓ Akceptuj";
+
+        const br = document.createElement("button");
+        br.className = "btn btn-warn btn-sm";
+        br.textContent = "✕ Odrzuć";
+
+        const bd = document.createElement("button");
+        bd.className = "btn btn-danger btn-sm";
+        bd.textContent = "Usuń";
+
+        ba.onclick = async () => {
+            await rpc("rpc_admin_set_pasek_status",{
+                p_pasek_id:p.id,
+                p_status:"approved"
+            });
+            await refreshAll();
+        };
+
+        br.onclick = async () => {
+            await rpc("rpc_admin_set_pasek_status",{
+                p_pasek_id:p.id,
+                p_status:"rejected"
+            });
+            await refreshAll();
+        };
+
+        bd.onclick = async () => {
+            if (!confirm("Usunąć pasek?")) return;
+            await rpc("rpc_admin_delete_pasek",{p_pasek_id:p.id});
+            await refreshAll();
+        };
+
+        forms.append(ba,br,bd);
+        top.append(dt,forms);
+        el.appendChild(top);
+
+        if (p.ai_note) {
+            const nd = document.createElement("div");
+            nd.style.cssText = "background:rgba(245,158,11,.16);color:#fde68a;padding:7px 14px;font-size:12px;font-weight:700;";
+            nd.textContent = p.ai_note;
+            el.appendChild(nd);
+        }
+
+        if (p.image_url) {
+            const im = document.createElement("img");
+            im.src = p.image_url;
+            im.alt = "Pasek";
+            el.appendChild(im);
+        }
+
+        const tx = document.createElement("div");
+        tx.style.cssText = "padding:10px 14px;font-weight:700;";
+        tx.textContent = p.ocr_text || "";
+        el.appendChild(tx);
+
+        pList.appendChild(el);
+    });
+
+    /* UŻYTKOWNICY */
+
+    const users = Array.isArray(d.users) ? d.users : [];
+    const utb = document.getElementById("usersTbody");
+    utb.innerHTML = "";
+
+    users.forEach(u => {
+        const tr = document.createElement("tr");
+
+        tr.appendChild(mkTd(u.username,true));
+
+        const tdRole = document.createElement("td");
+        const rp = document.createElement("span");
+        rp.className = "pill " + (u.is_admin ? "pill-admin" : "");
+
+        if (!u.is_admin) rp.style.background = "#1e293b";
+
+        rp.textContent = u.is_admin ? "ADMIN" : "USER";
+        tdRole.appendChild(rp);
+        tr.appendChild(tdRole);
+
+        const tdSt = document.createElement("td");
+        const sp = document.createElement("span");
+        sp.className = "pill " + (u.is_active ? "pill-ok" : "pill-err");
+        sp.textContent = u.is_active ? "Aktywny" : "Blokada";
+        tdSt.appendChild(sp);
+        tr.appendChild(tdSt);
+
+        tr.appendChild(mkTd(`${u.successful_logins || 0} / ${u.active_sessions || 0} akt.`));
+        tr.appendChild(mkTd(u.last_login_at || "-"));
+
+        const tdAct = document.createElement("td");
+        const box = document.createElement("div");
+        box.className = "inline-forms";
+
+        const pwIn = document.createElement("input");
+        pwIn.type = "password";
+        pwIn.className = "input";
+        pwIn.placeholder = "Nowe hasło";
+        pwIn.style.cssText = "width:120px;padding:5px 8px;";
+
+        const bPw = document.createElement("button");
+        bPw.className = "btn btn-sm";
+        bPw.textContent = "Zmień hasło";
+
+        bPw.onclick = async () => {
+            if (pwIn.value.length < 6) {
+                showMsg("Hasło musi mieć minimum 6 znaków.",true);
+                return;
+            }
+
+            const r = await rpc("rpc_admin_change_password",{
+                p_user_id:u.id,
+                p_new_password:pwIn.value
+            });
+
+            if (r.ok) {
+                showMsg("Zmieniono hasło.");
+                pwIn.value = "";
+            } else {
+                showMsg(r.error || "Błąd",true);
+            }
+        };
+
+        const bTg = document.createElement("button");
+        bTg.className = "btn btn-sm " + (u.is_active ? "btn-warn" : "btn-ok");
+        bTg.textContent = u.is_active ? "Zablokuj" : "Odblokuj";
+
+        bTg.onclick = async () => {
+            const r = await rpc("rpc_admin_toggle_user",{p_user_id:u.id});
+            if (!r.ok) showMsg(r.error,true);
+            else await refreshAll();
+        };
+
+        const bDl = document.createElement("button");
+        bDl.className = "btn btn-danger btn-sm";
+        bDl.textContent = "Usuń";
+
+        bDl.onclick = async () => {
+            if (!confirm("Usunąć konto " + u.username + "?")) return;
+
+            const r = await rpc("rpc_admin_delete_user",{p_user_id:u.id});
+
+            if (!r.ok) showMsg(r.error,true);
+            else await refreshAll();
+        };
+
+        box.append(pwIn,bPw,bTg,bDl);
+        tdAct.appendChild(box);
+        tr.appendChild(tdAct);
+        utb.appendChild(tr);
+    });
+
+    /* SESJE */
+
+    const sessions = Array.isArray(d.sessions) ? d.sessions : [];
+    const stb = document.getElementById("sessionsTbody");
+    stb.innerHTML = "";
+
+    sessions.forEach(s => {
+        const tr = document.createElement("tr");
+
+        tr.appendChild(mkTd("#" + s.id));
+        tr.appendChild(mkTd(s.username,true));
+
+        const tdUa = mkTd(s.user_agent || "",false,"ua-cell");
+        tdUa.title = s.user_agent || "";
+        tr.appendChild(tdUa);
+
+        tr.appendChild(mkTd(s.created_at));
+        tr.appendChild(mkTd(s.last_seen_at));
+
+        const tdB = document.createElement("td");
+        const b = document.createElement("button");
+        b.className = "btn btn-danger btn-sm";
+        b.textContent = "Zakończ";
+
+        b.onclick = async () => {
+            await rpc("rpc_admin_revoke_session",{p_session_id:s.id});
+            await refreshAll();
+        };
+
+        tdB.appendChild(b);
+        tr.appendChild(tdB);
+        stb.appendChild(tr);
+    });
+
+    /* LOGOWANIA */
+
+    const logs = Array.isArray(d.logs) ? d.logs : [];
+    const ltb = document.getElementById("logsTbody");
+    ltb.innerHTML = "";
+
+    logs.forEach(l => {
+        const tr = document.createElement("tr");
+
+        tr.appendChild(mkTd(l.created_at));
+        tr.appendChild(mkTd(l.username,true));
+
+        const tdRes = document.createElement("td");
+        const pill = document.createElement("span");
+
+        pill.className = "pill " + (l.success ? "pill-ok" : "pill-err");
+        pill.textContent = l.success ? "Sukces" : ("Błąd: " + (l.failure_reason || ""));
+
+        tdRes.appendChild(pill);
+        tr.appendChild(tdRes);
+
+        const tdUa = mkTd(l.user_agent || "",false,"ua-cell");
+        tdUa.title = l.user_agent || "";
+        tr.appendChild(tdUa);
+
+        ltb.appendChild(tr);
+    });
+
+    } catch (err) {
+        console.error("refreshAll error:",err);
+        showMsg("Błąd odświeżania panelu: " + err.message,true);
+    }
+}
+
+/* =========================================
+   FORMULARZ SŁÓW ZAKAZANYCH
+========================================= */
+
+document.getElementById("bannedWordForm").onsubmit = async (e) => {
+    e.preventDefault();
+
+    const w = document.getElementById("newBannedWord").value.trim();
+    if (!w) return;
+
+    try {
+        const d = await rpc("rpc_admin_dashboard");
+
+        if (d.error) {
+            showMsg("Nie udało się pobrać listy słów.",true);
+            return;
+        }
+
+        const current = Array.isArray(d.banned_words) ? d.banned_words : [];
+
+        const next = Array.from(new Set([
+            ...current,
+            w
+        ]));
+
+        const result = await rpc("rpc_admin_set_banned_words",{
+            p_words:next
+        });
+
+        if (result.error) {
+            showMsg("Nie udało się dodać słowa: " + result.error,true);
+            return;
+        }
+
+        document.getElementById("newBannedWord").value = "";
+        showMsg("Dodano słowo do bazy zakazanych.");
+
+        await refreshAll();
+
+    } catch(err) {
+        console.error(err);
+        showMsg("Błąd: " + err.message,true);
+    }
+};
+
+/* =========================================
+   POZOSTAŁE PRZYCISKI
+========================================= */
+
+document.getElementById("revokeAllBtn").onclick = async () => {
+    if (!confirm("Wylogować wszystkie inne aktywne sesje?")) return;
+
+    await rpc("rpc_admin_revoke_all_sessions");
+    showMsg("Wylogowano wszystkie pozostałe sesje.");
+    await refreshAll();
+};
+
+document.getElementById("genSummaryBtn").onclick = async () => {
+    const btn = document.getElementById("genSummaryBtn");
+
+    btn.disabled = true;
+    btn.textContent = "⏳ Generowanie przeglądu dnia (ok. 15s)...";
+
+    try {
+        await rpc("rpc_admin_request_summary");
+
+        for (let i=0;i<10;i++) {
+            await new Promise(r=>setTimeout(r,3000));
+
+            const d = await rpc("rpc_admin_dashboard");
+
+            if (!d.summary_requested) {
+                await refreshAll();
+                showMsg("Wygenerowano nowy przegląd dnia AI!");
+                break;
+            }
+        }
+    } catch(err) {
+        showMsg("Błąd generowania: " + err.message,true);
+    }
+
+    btn.disabled = false;
+    btn.textContent = "✨ Wygeneruj przegląd dnia teraz";
+};
+
+document.getElementById("createUserForm").onsubmit = async (e) => {
+    e.preventDefault();
+
+    const r = await rpc("rpc_admin_create_user",{
+        p_username:document.getElementById("newUsername").value.trim(),
+        p_password:document.getElementById("newPassword").value,
+        p_is_admin:document.getElementById("newIsAdmin").checked
+    });
+
+    if (r.ok) {
+        showMsg("Utworzono konto!");
+        e.target.reset();
+        await refreshAll();
+    } else {
+        showMsg(r.error || "Błąd",true);
+    }
+};
+
+document.getElementById("manualStreamForm").onsubmit = async (e) => {
+    e.preventDefault();
+
+    let val = document.getElementById("manualStreamInput").value.trim();
+
+    if (/^[A-Za-z0-9_-]{11}$/.test(val)) {
+        val = `https://www.youtube.com/watch?v=${val}`;
+    }
+
+    await rpc("rpc_admin_set_stream_override",{p_url:val});
+
+    showMsg("Zapisano ręczny URL transmisji!");
+    e.target.reset();
+    await refreshAll();
+};
+
+document.getElementById("setAutoBtn").onclick = async () => {
+    await rpc("rpc_admin_set_stream_override",{p_url:""});
+    showMsg("Przywrócono tryb AUTO.");
+    await refreshAll();
+};
+
+document.getElementById("scanStreamsBtn").onclick = async () => {
+    const btn = document.getElementById("scanStreamsBtn");
+
+    btn.disabled = true;
+    btn.textContent = "⏳ Skanowanie...";
+
+    try {
+        await rpc("rpc_admin_request_scan");
+
+        for (let i=0;i<8;i++) {
+            await new Promise(r=>setTimeout(r,3000));
+
+            const d = await rpc("rpc_admin_dashboard");
+
+            if (!d.scan_requested) {
+                await refreshAll();
+                showMsg("Zaktualizowano listę transmisji!");
+                break;
+            }
+        }
+    } catch(err) {
+        showMsg("Błąd skanowania: " + err.message,true);
+    }
+
+    btn.disabled = false;
+    btn.textContent = "🔍 Skanuj aktywne transmisje teraz";
+};
+
+/* =========================================
+   START
+========================================= */
+
+await refreshAll();
+setInterval(refreshAll,12000);
+
+})();
+</script>
+
 </body>
 </html>
