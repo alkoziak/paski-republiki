@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Szybka Edycja OCR — Paski Republiki</title>
+    <script src="./config.js"></script>
+    <style>
+        :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        .topbar { background: #0f131c; border-bottom: 2px solid var(--red); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .btn { background: #1b2232; border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .main { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 18px 16px 110px; display: flex; flex-direction: column; gap: 14px; }
+        .meta-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+        .meta-bar strong { color: var(--text); }
+        .img-stage { width: 100%; background: #04060a; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .img-stage img { width: 100%; height: auto; display: block; }
+        .editor-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .ocr-ta { width: 100%; min-height: 92px; background: #0a0d15; border: 2px solid #3b4760; border-radius: 10px; color: #fff; padding: 12px 14px; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.45; resize: vertical; outline: none; }
+        .ocr-ta:focus { border-color: #3b82f6; }
+        .helper-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+        .type-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .pill-btn { background: #1b2232; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .pill-btn.active-news { background: rgba(37,99,235,0.28); border-color: #3b82f6; color: #bfdbfe; }
+        .pill-btn.active-person { background: rgba(245,158,11,0.28); border-color: var(--amber); color: #fde68a; }
+        .pill-btn.active-author { background: rgba(168,85,247,0.28); border-color: #a855f7; color: #e9d5ff; }
+        .action-dock { position: fixed; bottom: 0; left: 0; right: 0; background: #0f131c; border-top: 2px solid var(--border); padding: 12px 16px; z-index: 40; }
+        .dock-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+        .act-lg { flex: 1 1 160px; max-width: 280px; padding: 13px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; }
+        .act-approve { background: #16a34a; color: #fff; }
+        .act-mod { background: #1d4ed8; color: #fff; }
+        .act-reject { background: #b91c1c; color: #fff; }
+        .act-skip { background: #1e293b; color: #cbd5e1; border: 1px solid var(--border); }
+        .done-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 48px 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div style="font-size:17px;font-weight:800;">⚡ Szybka edycja nieedytowanych pasków</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <span id="remBadge" style="font-size:13px;color:#fcd34d;font-weight:700;">Ładowanie...</span>
+            <a href="./index.html" class="btn">← Wróć do pasków</a>
+        </div>
+    </header>
+
+    <main class="main" id="mainArea">
+        <div class="meta-bar" id="metaBar"></div>
+        <div class="img-stage"><img id="bannerImg" src="" alt=""></div>
+        <div class="editor-box">
+            <textarea id="ocrInput" class="ocr-ta" rows="2" placeholder="Wpisz lub popraw tekst OCR..."></textarea>
+            <div class="helper-row">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <button type="button" class="btn" id="clearOcrBtn">🧹 Wyczyść OCR</button>
+                    <button type="button" class="btn" id="pipeBtn">➕ Wstaw |</button>
+                    <button type="button" class="btn" id="upperBtn">🔠 WIELKIE</button>
+                </div>
+                <div class="type-pills" id="typePills">
+                    <button type="button" class="pill-btn" data-t="news">Wiadomość</button>
+                    <button type="button" class="pill-btn" data-t="person">👤 Podpis</button>
+                    <button type="button" class="pill-btn" data-t="author">🎬 Autor</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="action-dock" id="actionDock">
+        <div class="dock-inner">
+            <button type="button" class="act-lg act-approve" id="approveBtn">✅ Zatwierdź i zapisz (Ctrl+Enter)</button>
+            <button type="button" class="act-lg act-mod" id="modBtn">↩ Do moderacji</button>
+            <button type="button" class="act-lg act-reject" id="rejectBtn">❌ Odrzuć</button>
+            <button type="button" class="act-lg act-skip" id="skipBtn">⏭️ Pomiń</button>
+        </div>
+    </div>
+
+    <script>
+        (async function () {
+            const cfg = window.PASKI_CONFIG;
+            const tok = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
+            if (!tok) { location.replace("./login.html"); return; }
+
+            async function rpc(name, params) {
+                const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+                    method: "POST",
+                    headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+                    body: JSON.stringify(Object.assign({ p_token: tok }, params || {}))
+                });
+                const d = await res.json();
+                if (d && d.error === "UNAUTHORIZED") { location.replace("./login.html"); throw new Error("401"); }
+                return d;
+            }
+
+            const me = await rpc("rpc_me");
+            if (!me || !me.ok || !me.user.is_admin) { location.replace("./index.html"); return; }
+
+            let queue = [];
+            let totalRem = 0;
+            let currentType = "news";
+            let busy = false;
+
+            const ocrInput = document.getElementById("ocrInput");
+            const bannerImg = document.getElementById("bannerImg");
+            const metaBar = document.getElementById("metaBar");
+            const remBadge = document.getElementById("remBadge");
+
+            function autoResize() {
+                ocrInput.style.height = "auto";
+                ocrInput.style.height = Math.max(92, ocrInput.scrollHeight + 6) + "px";
+            }
+            ocrInput.oninput = autoResize;
+
+            function updateTypePills() {
+                document.querySelectorAll("#typePills button").forEach(b => {
+                    b.className = "pill-btn" + (b.dataset.t === currentType ? (" active-" + currentType) : "");
+                });
+            }
+            document.querySelectorAll("#typePills button").forEach(b => {
+                b.onclick = () => { currentType = b.dataset.t; updateTypePills(); };
+            });
+
+            async function fetchMore() {
+                const r = await rpc("rpc_admin_get_unedited_groups", { p_limit: 40 });
+                totalRem = r.remaining || 0;
+                queue = r.items || [];
+            }
+
+            function renderCurrent() {
+                remBadge.textContent = `Pozostało grup do edycji: ${totalRem}`;
+                if (!queue.length) {
+                    document.getElementById("actionDock").style.display = "none";
+                    document.getElementById("mainArea").innerHTML = `<div class="done-box"><h2 style="margin-bottom:10px;">🎉 Wszystkie paski przejrzane!</h2><p style="color:#94a3b8;margin-bottom:18px;">Nie ma już żadnych nieedytowanych grup pasków.</p><a class="btn" href="./index.html">← Wróć do pasków</a></div>`;
+                    return;
+                }
+                const it = queue[0];
+                currentType = it.banner_type || "news";
+                updateTypePills();
+                bannerImg.src = it.image_url;
+                ocrInput.value = it.ocr_text || "";
+                autoResize();
+                metaBar.innerHTML = "";
+                const l = document.createElement("span");
+                l.innerHTML = `ID <strong>#${it.id}</strong> &bull; <strong>${it.created_at}</strong> &bull; Wystąpień w grupie: <strong>${it.occurrence_count}x</strong>`;
+                const r = document.createElement("span");
+                r.textContent = `Obecny status: ${it.status === "pending" ? "Oczekuje w moderacji" : "Opublikowany"}`;
+                metaBar.append(l, r);
+
+                if (queue[1]) { const pre = new Image(); pre.src = queue[1].image_url; }
+            }
+
+            async function submitAction(status) {
+                if (busy || !queue.length) return;
+                busy = true;
+                const it = queue[0];
+                try {
+                    const res = await rpc("rpc_admin_review_action", {
+                        p_pasek_id: it.id,
+                        p_ocr_text: ocrInput.value,
+                        p_status: status,
+                        p_banner_type: currentType
+                    });
+                    if (!res || !res.ok) { alert((res && res.error) || "Błąd zapisu"); return; }
+                    queue.shift();
+                    totalRem = Math.max(0, totalRem - 1);
+                    if (queue.length === 0 && totalRem > 0) await fetchMore();
+                    renderCurrent();
+                } finally { busy = false; }
+            }
+
+            document.getElementById("clearOcrBtn").onclick = () => { ocrInput.value = ""; autoResize(); ocrInput.focus(); };
+            document.getElementById("upperBtn").onclick = () => { ocrInput.value = ocrInput.value.toUpperCase(); ocrInput.focus(); };
+            document.getElementById("pipeBtn").onclick = () => {
+                const start = ocrInput.selectionStart || 0, end = ocrInput.selectionEnd || 0;
+                ocrInput.value = ocrInput.value.slice(0, start) + " | " + ocrInput.value.slice(end);
+                ocrInput.focus();
+                ocrInput.selectionStart = ocrInput.selectionEnd = start + 3;
+                autoResize();
+            };
+
+            document.getElementById("approveBtn").onclick = () => submitAction("approved");
+            document.getElementById("modBtn").onclick = () => submitAction("pending");
+            document.getElementById("rejectBtn").onclick = () => submitAction("rejected");
+            document.getElementById("skipBtn").onclick = () => { queue.shift(); renderCurrent(); };
+
+            ocrInput.addEventListener("keydown", (e) => {
+                if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); submitAction("approved"); }
+            });
+
+            await fetchMore();
+            renderCurrent();
+        })();
+    </script>
+</body>
+</html>
