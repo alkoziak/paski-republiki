@@ -569,14 +569,37 @@
 
                     const head = document.createElement("div"); head.className = "post-head";
                     const left = document.createElement("div"); left.className = "post-author";
-                    const av = document.createElement("div"); av.className = "avatar"; av.textContent = "PR";
-                    const isAiAuthor = (post.author_name || "").toUpperCase() === "AI";
+                    
+const av = document.createElement("div");
+av.className = "avatar";
+
+const isAiAuthor = (post.author_name || "").toUpperCase() === "AI";
+
 av.textContent = isAiAuthor ? "🤖" : "PR";
-if (isAiAuthor) av.style.background = "linear-gradient(135deg, #2563eb, #1d4ed8)";
-an.appendChild(document.createTextNode(isAiAuthor ? "AI — Przegląd Republiki" : (post.author_name || "Redakcja")));
-                    const info = document.createElement("div");
-                    const an = document.createElement("div"); an.className = "author-name";
-                    an.appendChild(document.createTextNode(post.author_name || "Redakcja"));
+
+if (isAiAuthor) {
+    av.style.background = "linear-gradient(135deg, #2563eb, #1d4ed8)";
+}
+
+const info = document.createElement("div");
+
+const an = document.createElement("div");
+an.className = "author-name";
+
+an.appendChild(
+    document.createTextNode(
+        isAiAuthor
+            ? "AI — Przegląd Republiki"
+            : (post.author_name || "Redakcja")
+    )
+);
+
+const vd = document.createElement("span");
+vd.className = "verified-dot";
+vd.textContent = "✓";
+
+an.appendChild(vd);
+
                     const vd = document.createElement("span"); vd.className = "verified-dot"; vd.textContent = "✓";
                     an.appendChild(vd);
                     const tm = document.createElement("div"); tm.className = "post-time";
