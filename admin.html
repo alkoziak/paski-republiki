@@ -93,6 +93,17 @@
                 </div>
             </div>
         </div>
+        <div class="section">
+    <div class="section-head">
+        <h2>🚫 Baza słów zakazanych (bezwzględna moderacja)</h2>
+        <span style="font-size:12px;color:var(--muted);">Pasek zawierający fragment z listy zawsze trafia do kolejki moderacji</span>
+    </div>
+    <form class="user-form" id="bannedWordForm">
+        <input class="input" type="text" id="newBannedWord" placeholder="Dodaj słowo lub fragment (np. goryla.pl, konkurs)..." required style="flex:1 1 260px;">
+        <button type="submit" class="btn btn-primary">+ Dodaj słowo zakazane</button>
+    </form>
+    <div id="bannedWordsList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+</div>
 
         <div class="section">
             <div class="section-head">
@@ -196,6 +207,8 @@
                     <div class="stat-card"><div class="stat-label">Aktywne sesje</div><div class="stat-val" style="color:#4ade80">${Number(au.active_sessions)}</div></div>
                     <div class="stat-card"><div class="stat-label">Logowania (dziś / łącznie)</div><div class="stat-val">${Number(au.today_logins)} / ${Number(au.success_logins)}</div></div>
                     <div class="stat-card"><div class="stat-label">Nieudane próby</div><div class="stat-val" style="color:#f87171">${Number(au.failed_logins)}</div></div>`;
+                `<div class="stat-card"><div class="stat-label">OCR edytowane (ogółem)</div><div class="stat-val" style="color:#60a5fa">${oes.all_percent || 0}%</div><div style="font-size:11px;color:#94a3b8">${oes.all_edited || 0} / ${oes.all_total || 0}</div></div>
+ <div class="stat-card"><div class="stat-label">OCR edytowane (unikalne)</div><div class="stat-val" style="color:#34d399">${oes.uniq_percent || 0}%</div><div style="font-size:11px;color:#94a3b8">${oes.uniq_edited || 0} / ${oes.uniq_total || 0}</div></div>`
 
                 const percent = Number(ai.percent || 0);
                 document.getElementById("aiProgressBar").style.width = percent + "%";
@@ -408,6 +421,35 @@
                 }
                 btn.disabled = false; btn.textContent = "🔍 Skanuj aktywne transmisje teraz";
             };
+            let currentBanned = Array.isArray(d.banned_words) ? d.banned_words : [];
+const bwList = document.getElementById("bannedWordsList");
+bwList.innerHTML = "";
+if (!currentBanned.length) { bwList.textContent = "Brak słów zakazanych."; }
+currentBanned.forEach((word, idx) => {
+    const tag = document.createElement("span");
+    tag.className = "pill pill-err";
+    tag.style.cssText = "display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:12px;";
+    tag.appendChild(document.createTextNode(word));
+    const xBtn = document.createElement("button");
+    xBtn.type = "button"; xBtn.textContent = "✕";
+    xBtn.style.cssText = "background:none;border:none;color:#fecaca;cursor:pointer;font-weight:900;";
+    xBtn.onclick = async () => {
+        const next = currentBanned.filter((_, i) => i !== idx);
+        await rpc("rpc_admin_set_banned_words", { p_words: next });
+        refreshAll();
+    };
+    tag.appendChild(xBtn);
+    bwList.appendChild(tag);
+});
+document.getElementById("bannedWordForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const w = document.getElementById("newBannedWord").value.trim();
+    if (!w) return;
+    const next = Array.from(new Set([...currentBanned, w]));
+    await rpc("rpc_admin_set_banned_words", { p_words: next });
+    document.getElementById("newBannedWord").value = "";
+    refreshAll();
+};
 
             setInterval(refreshAll, 12000);
             refreshAll();
