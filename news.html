@@ -600,8 +600,7 @@ vd.textContent = "✓";
 
 an.appendChild(vd);
 
-                    const vd = document.createElement("span"); vd.className = "verified-dot"; vd.textContent = "✓";
-                    an.appendChild(vd);
+              
                     const tm = document.createElement("div"); tm.className = "post-time";
                     tm.textContent = post.created_at + (post.updated_at ? ` • edytowano ${post.updated_at}` : "");
                     info.append(an, tm);
