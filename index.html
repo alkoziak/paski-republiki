@@ -215,6 +215,7 @@
             </div>
             <div class="admin-controls">
                 <button type="button" id="mergeModeBtn" class="merge-mode-btn">🔗 Łącz paski</button>
+                <a href="./review.html" class="btn-sm" style="background:rgba(34,197,94,0.18);border:1px solid rgba(34,197,94,0.5);color:#86efac;padding:7px 12px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:800;">⚡ Edytuj nieedytowane</a>
                 <button type="button" id="modToggleBtn" class="mod-toggle-btn mod-off">Tryb moderacji: ...</button>
             </div>
         </section>
@@ -454,7 +455,8 @@
             let currentPage = 1, totalPages = 1, totalMatching = 0;
             let currentQuery = "", currentDate = "", currentSort = "newest", currentStatus = "approved";
             let highestId = 0, isLoading = false, debounceTimer = null, moderationEnabled = false, compMode = false, mergeMode = false, activeModalPasekId = null;
-
+            let lastLoadedItems = [];
+            
             let selectedIds = [];
             try { const s = JSON.parse(sessionStorage.getItem("paski_comp_ids") || "[]"); if (Array.isArray(s)) selectedIds = s.slice(0, 20); } catch (e) {}
             if (selectedIds.length > 0) compMode = true;
@@ -751,6 +753,23 @@ actions.appendChild(postBtn);
                             saveBtn.textContent = `✓ Zapisano (${r.updated || 1}x)!`;
                             setTimeout(() => { saveBtn.textContent = "💾 Zapisz OCR dla grupy"; }, 1800);
                         } else { alert((r && r.error) || "Błąd zapisu OCR"); }
+                        if (r.group_hash) {
+    document.querySelectorAll(`.pasek-card[data-group-hash="${CSS.escape(r.group_hash)}"]`).forEach(otherCard => {
+        const oTa = otherCard.querySelector(".ocr-edit-textarea");
+        if (oTa) oTa.value = r.ocr_text;
+        const oIm = otherCard.querySelector(".card-img-wrap img");
+        if (oIm) oIm.alt = r.ocr_text;
+        const oMeta = otherCard.querySelector(".card-meta");
+        if (oMeta && !oMeta.querySelector(".manual-tag")) {
+            const nb = document.createElement("span");
+            nb.className = "manual-tag";
+            nb.textContent = "✏️ OCR poprawiony ręcznie";
+            oMeta.appendChild(nb);
+        }
+        otherCard.style.boxShadow = "0 0 0 2px #22c55e";
+        setTimeout(() => { otherCard.style.boxShadow = ""; }, 1200);
+    });
+}
                     };
                     ctrl.append(leftBtns, saveBtn);
                     ocrEditorBox.append(ta, ctrl);
@@ -1115,7 +1134,7 @@ actions.appendChild(postBtn);
                 renderCommentTree(c);
             };
 
-            compModeBtn.onclick = () => { compMode = !compMode; if (compMode) mergeMode = false; saveSelection(); saveMergeSelection(); loadPage(currentPage); };
+            compModeBtn.onclick = () => { compMode = !compMode; if (compMode) mergeMode = false; saveSelection(); saveMergeSelection(); rerenderCurrentFeed(); };
             compClearBtn.onclick = () => {
                 selectedIds = []; saveSelection();
                 document.querySelectorAll(".pasek-card.selected-comp").forEach(el => el.classList.remove("selected-comp"));
@@ -1157,7 +1176,7 @@ actions.appendChild(postBtn);
             };
 
             if (IS_ADMIN) {
-                mergeModeBtn.onclick = () => { mergeMode = !mergeMode; if (mergeMode) compMode = false; saveMergeSelection(); saveSelection(); if (currentStatus !== "suggestions") loadPage(currentPage); };
+                mergeModeBtn.onclick = () => { mergeMode = !mergeMode; if (mergeMode) compMode = false; saveMergeSelection(); saveSelection(); if (currentStatus !== "suggestions") rerenderCurrentFeed(); };
                 mergeClearBtn.onclick = () => {
                     mergeIds = []; saveMergeSelection();
                     document.querySelectorAll(".pasek-card.selected-merge").forEach(el => el.classList.remove("selected-merge"));
@@ -1217,6 +1236,7 @@ actions.appendChild(postBtn);
                     totalMatching = data.total || 0; totalPages = data.total_pages || 1;
                     if (currentPage > totalPages) currentPage = totalPages;
                     const items = data.items || [];
+                    lastLoadedItems = items;
                     if (items.length === 0) {
                         const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków spełniających wybrane kryteria."; feedEl.appendChild(empty);
                     } else {
@@ -1225,7 +1245,15 @@ actions.appendChild(postBtn);
                     renderPagination();
                 } finally { isLoading = false; }
             }
-
+function rerenderCurrentFeed() {
+    if (currentStatus === "suggestions") return;
+    feedEl.innerHTML = "";
+    if (!lastLoadedItems.length) {
+        const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków."; feedEl.appendChild(empty);
+    } else {
+        lastLoadedItems.forEach(it => feedEl.appendChild(createCardElement(it)));
+    }
+}
             async function pollLiveUpdates() {
                 if (!liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || currentStatus === "suggestions" || document.hidden) return;
                 if (document.querySelector(".admin-ocr-editor.open")) return; // Nie przerywaj otwartej edycji OCR!
