@@ -25,15 +25,12 @@
         .slide-status-pill.pending { background: rgba(59,130,246,0.2); color: #93c5fd; }
         .slide-status-pill.rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
         .slide-status-pill.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
+        .tpl-count-pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(14,165,233,0.16); border: 1px solid rgba(56,189,248,0.38); color: #7dd3fc; text-decoration: none; }
 
-        /* ELEGANCKA ANIMACJA SKANOWANIA NA OBRAZKU */
         .img-stage { position: relative; width: 100%; background: #04060a; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
         .img-stage img { width: 100%; height: auto; display: block; }
         .img-stage.scanning { border-color: #38bdf8; box-shadow: 0 0 24px rgba(56,189,248,0.35); }
-        .scan-overlay {
-            position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s;
-            background: rgba(14,165,233,0.08);
-        }
+        .scan-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; background: rgba(14,165,233,0.08); }
         .img-stage.scanning .scan-overlay { opacity: 1; }
         .scan-beam {
             position: absolute; top: 0; bottom: 0; width: 16%;
@@ -41,28 +38,17 @@
             filter: blur(1px);
             transform: translateX(-120%);
         }
-        .img-stage.scanning .scan-beam {
-            animation: scanSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        @keyframes scanSweep {
-            0% { transform: translateX(-120%); }
-            100% { transform: translateX(720%); }
-        }
-        .ocr-spinner {
-            width: 14px; height: 14px; border-radius: 50%;
-            border: 2px solid rgba(255,255,255,0.28);
-            border-top-color: #38bdf8;
-            display: inline-block;
-            animation: spin 0.55s linear infinite;
-        }
+        .img-stage.scanning .scan-beam { animation: scanSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        @keyframes scanSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(720%); } }
+        .ocr-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); border-top-color: #38bdf8; display: inline-block; animation: spin 0.55s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .ocr-status-line {
-            font-size: 12px; color: #93c5fd; min-height: 18px;
-            display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-        }
+        .ocr-status-line { font-size: 12px; color: #93c5fd; min-height: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .ocr-status-line.ok { color: #86efac; }
         .ocr-status-line.err { color: #fca5a5; }
+        .ocr-debug-preview { display: none; padding: 8px; background: #06090f; border: 1px dashed #334155; border-radius: 8px; }
+        .ocr-debug-preview.open { display: block; }
+        .ocr-debug-preview img { max-width: 100%; height: auto; display: block; border-radius: 4px; background: #fff; }
 
         .editor-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
         .ocr-ta { width: 100%; min-height: 92px; background: #0a0d15; border: 2px solid #3b4760; border-radius: 10px; color: #fff; padding: 12px 14px; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.45; resize: vertical; outline: none; }
@@ -91,8 +77,8 @@
     <header class="topbar">
         <div style="font-size:17px;font-weight:800;">⚡ Szybka edycja nieedytowanych pasków</div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span id="remBadge" style="font-size:13px;color:#fcd34d;font-weight:700;margin-right:6px;">Ładowanie...</span>
-            <a href="./ocr-templates.html" class="btn">🎯 Szablony OCR</a>
+            <a href="./ocr-templates.html" class="tpl-count-pill" id="tplCountPill">🎯 Szablony: ...</a>
+            <span id="remBadge" style="font-size:13px;color:#fcd34d;font-weight:700;margin:0 4px;">Ładowanie...</span>
             <a href="./index.html" class="btn">← Wróć do pasków</a>
         </div>
     </header>
@@ -100,15 +86,20 @@
     <main class="main" id="mainArea">
         <div class="meta-bar" id="metaBar"></div>
         <div class="img-stage" id="imgStage">
-            <img id="bannerImg" src="" alt="" crossorigin="anonymous">
+            <img id="bannerImg" src="" alt="">
             <div class="scan-overlay"><div class="scan-beam"></div></div>
         </div>
         <div class="editor-box">
             <textarea id="ocrInput" class="ocr-ta" rows="2" placeholder="Wpisz lub popraw tekst OCR..."></textarea>
             <div class="ocr-status-line" id="ocrStatusLine"></div>
+            <div class="ocr-debug-preview" id="ocrDebugPreview">
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Obraz przekazany do lokalnego OCR (po wycięciu i zamaskowaniu elementów graficznych):</div>
+                <img id="ocrDebugImg" alt="Podgląd OCR">
+            </div>
             <div class="helper-row">
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
                     <button type="button" class="btn btn-ocr" id="localOcrBtn">⚡ Skanuj lokalnie (OCR)</button>
+                    <button type="button" class="btn" id="toggleDebugBtn" style="display:none;">👁️ Podgląd wyciętego</button>
                     <button type="button" class="btn" id="revertOcrBtn" style="display:none;">↩ Cofnij skan</button>
                     <button type="button" class="btn" id="clearOcrBtn">🧹 Wyczyść</button>
                     <button type="button" class="btn" id="pipeBtn">➕ Wstaw |</button>
@@ -121,7 +112,7 @@
                     <button type="button" class="pill-btn" data-t="author">🎬 Autor</button>
                 </div>
             </div>
-            <div class="hint-inline">Skróty: <strong>Enter</strong> = Zatwierdź i dalej &bull; <strong>Shift+Enter</strong> = Nowa linia &bull; <strong>Alt+← / Alt+→</strong> = Cofnij / Dalej</div>
+            <div class="hint-inline">Skróty: <strong>Enter</strong> = Zatwierdź i dalej &bull; <strong>Shift+Enter</strong> = Nowa linia &bull; <strong>← / →</strong> = Cofnij / Dalej (w polu tekstu: <strong>Esc</strong> wychodzi do strzałek)</div>
         </div>
     </main>
 
@@ -147,7 +138,10 @@
                     headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
                     body: JSON.stringify(Object.assign({ p_token: tok }, params || {}))
                 });
-                const d = await res.json();
+                const raw = await res.text();
+                let d = null;
+                try { d = raw ? JSON.parse(raw) : {}; } catch (e) { d = { error: `HTTP ${res.status}: ${raw.slice(0, 120)}` }; }
+                if (!res.ok && (!d || !d.error)) d = { error: `HTTP ${res.status}` };
                 if (d && d.error === "UNAUTHORIZED") { location.replace("./login.html"); throw new Error("401"); }
                 return d;
             }
@@ -155,7 +149,6 @@
             const me = await rpc("rpc_me");
             if (!me || !me.ok || !me.user.is_admin) { location.replace("./index.html"); return; }
 
-            // Model slajdów (jak PowerPoint): można się cofać i przechodzić dalej bez tracenia pasków
             const deck = [];
             const seenIds = new Set();
             let deckIndex = 0;
@@ -163,6 +156,7 @@
             let currentType = "news";
             let busy = false;
             let ocrTemplates = [];
+            let lastTemplatesFetch = 0;
             let lastBeforeScanText = null;
 
             const ocrInput = document.getElementById("ocrInput");
@@ -172,10 +166,17 @@
             const remBadge = document.getElementById("remBadge");
             const prevBtn = document.getElementById("prevBtn");
             const nextBtn = document.getElementById("nextBtn");
+            const approveBtn = document.getElementById("approveBtn");
+            const modBtn = document.getElementById("modBtn");
+            const rejectBtn = document.getElementById("rejectBtn");
             const localOcrBtn = document.getElementById("localOcrBtn");
+            const toggleDebugBtn = document.getElementById("toggleDebugBtn");
+            const ocrDebugPreview = document.getElementById("ocrDebugPreview");
+            const ocrDebugImg = document.getElementById("ocrDebugImg");
             const revertOcrBtn = document.getElementById("revertOcrBtn");
             const ocrStatusLine = document.getElementById("ocrStatusLine");
             const openTplBtn = document.getElementById("openTplBtn");
+            const tplCountPill = document.getElementById("tplCountPill");
 
             function autoResize() {
                 ocrInput.style.height = "auto";
@@ -210,17 +211,48 @@
                 if (text) ocrStatusLine.appendChild(document.createTextNode(text));
             }
 
-            // Załaduj szablony wycinania OCR (jeśli migracja SQL została uruchomiona)
-            try {
-                const tr = await rpc("rpc_admin_get_ocr_templates");
-                if (tr && tr.ok && Array.isArray(tr.templates)) {
-                    ocrTemplates = tr.templates.filter(t => t && t.enabled !== false);
+            async function loadOcrTemplates(force) {
+                if (!force && Date.now() - lastTemplatesFetch < 15000) return ocrTemplates;
+                try {
+                    const tr = await rpc("rpc_admin_get_ocr_templates");
+                    if (tr && tr.ok && Array.isArray(tr.templates)) {
+                        ocrTemplates = tr.templates.filter(t => t && t.enabled !== false);
+                        lastTemplatesFetch = Date.now();
+                        tplCountPill.textContent = `🎯 Szablony: ${ocrTemplates.length}`;
+                    } else {
+                        tplCountPill.textContent = "🎯 Szablony: brak SQL";
+                    }
+                } catch (e) {
+                    tplCountPill.textContent = "🎯 Szablony: błąd";
                 }
-            } catch (e) {}
+                return ocrTemplates;
+            }
+            await loadOcrTemplates(true);
+            window.addEventListener("focus", () => { loadOcrTemplates(true); });
 
-            // ==========================================
-            // LOKALNY SILNIK TESSERACT.JS (PRE-WARM + SZABLONY + REGUŁA |)
-            // ==========================================
+            // Bezpieczne ładowanie obrazka pod Canvas (eliminuje błędy cache bez CORS)
+            async function loadImageCorsSafe(url) {
+                const resp = await fetch(url, { mode: "cors", cache: "reload" });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status} przy pobieraniu obrazka`);
+                const blob = await resp.blob();
+                const objUrl = URL.createObjectURL(blob);
+                try {
+                    const img = await new Promise((resolve, reject) => {
+                        const el = new Image();
+                        el.onload = () => resolve(el);
+                        el.onerror = () => reject(new Error("Nie udało się zdekodować obrazka"));
+                        el.src = objUrl;
+                    });
+                    const c = document.createElement("canvas");
+                    c.width = img.naturalWidth;
+                    c.height = img.naturalHeight;
+                    c.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
+                    return c;
+                } finally {
+                    URL.revokeObjectURL(objUrl);
+                }
+            }
+
             let tessWorker = null;
             let tessPromise = null;
 
@@ -228,30 +260,18 @@
                 if (tessWorker) return tessWorker;
                 if (tessPromise) return tessPromise;
                 tessPromise = (async () => {
-                    // Poczekaj aż defer script załaduje window.Tesseract
-                    for (let i = 0; i < 60 && !window.Tesseract; i++) {
+                    for (let i = 0; i < 80 && !window.Tesseract; i++) {
                         await new Promise(r => setTimeout(r, 100));
                     }
                     if (!window.Tesseract) throw new Error("Nie udało się załadować silnika Tesseract.js");
-                    const w = await window.Tesseract.createWorker("pol", 1, {
-                        cacheMethod: "write"
-                    });
-                    await w.setParameters({
-                        tessedit_pageseg_mode: "6",
-                        preserve_interword_spaces: "1"
-                    });
+                    const w = await window.Tesseract.createWorker("pol", 1, { cacheMethod: "write" });
+                    await w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
                     tessWorker = w;
                     return w;
                 })();
-                try {
-                    return await tessPromise;
-                } catch (e) {
-                    tessPromise = null;
-                    throw e;
-                }
+                try { return await tessPromise; }
+                catch (e) { tessPromise = null; throw e; }
             }
-
-            // Ciche uruchomienie w tle, żeby pierwszy klik był natychmiastowy
             setTimeout(() => { ensureTessWorker().catch(() => {}); }, 600);
 
             function decodeSig(b64) {
@@ -288,8 +308,8 @@
                 const tctx = tmp.getContext("2d", { willReadFrequently: true });
 
                 let best = 0;
-                for (const dx of [0, -0.012, 0.012]) {
-                    for (const dy of [0, -0.02, 0.02]) {
+                for (const dx of [0, -0.015, 0.015]) {
+                    for (const dy of [0, -0.025, 0.025]) {
                         const x1 = Math.max(0, Math.min(fw - 2, Math.round((mx + dx) * fw)));
                         const y1 = Math.max(0, Math.min(fh - 2, Math.round((my + dy) * fh)));
                         const x2 = Math.max(x1 + 1, Math.min(fw, Math.round((mx + dx + mw) * fw)));
@@ -326,64 +346,69 @@
                 return best;
             }
 
-            function findAndApplyTemplate(srcCanvas) {
-                if (!ocrTemplates.length) return { canvas: srcCanvas, template: null };
+            function matchTemplate(srcCanvas) {
+                let bestMiss = null;
                 for (const tpl of ocrTemplates) {
                     const markers = Array.isArray(tpl.markers) ? tpl.markers : [];
                     if (!markers.length) continue;
                     const mode = tpl.match_mode === "any" ? "any" : "all";
-                    let matchedCount = 0;
-                    for (const m of markers) {
-                        const thr = Number(m.threshold || tpl.threshold || 0.72);
-                        if (markerSimilarity(srcCanvas, m) >= thr) matchedCount++;
-                    }
+                    const scores = markers.map(m => ({
+                        marker: m,
+                        score: markerSimilarity(srcCanvas, m),
+                        thr: Number(m.threshold || tpl.threshold || 0.72)
+                    }));
+                    const matchedCount = scores.filter(s => s.score >= s.thr).length;
                     const isHit = mode === "any" ? matchedCount >= 1 : matchedCount === markers.length;
-                    if (!isHit) continue;
+                    const summaryScore = mode === "any"
+                        ? Math.max(...scores.map(s => s.score))
+                        : Math.min(...scores.map(s => s.score));
+                    const avgThr = Number(tpl.threshold || scores[0].thr || 0.72);
 
-                    // Zastosuj maski oraz przycięcie wyłącznie dla OCR
-                    const work = document.createElement("canvas");
-                    work.width = srcCanvas.width; work.height = srcCanvas.height;
-                    const wctx = work.getContext("2d", { willReadFrequently: true });
-                    wctx.drawImage(srcCanvas, 0, 0);
-
-                    // Mediana koloru tła z górnej i dolnej krawędzi obszaru OCR
-                    const cb = tpl.crop_box || { x: 0, y: 0, w: 1, h: 1 };
-                    const cx = Math.max(0, Math.round(cb.x * work.width));
-                    const cy = Math.max(0, Math.round(cb.y * work.height));
-                    const cw = Math.max(4, Math.min(work.width - cx, Math.round(cb.w * work.width)));
-                    const ch = Math.max(4, Math.min(work.height - cy, Math.round(cb.h * work.height)));
-                    const rs = [], gs = [], bs = [];
-                    const sampleRows = [cy, Math.min(work.height - 1, cy + ch - 1)];
-                    sampleRows.forEach(sy => {
-                        const row = wctx.getImageData(cx, sy, cw, 1).data;
-                        for (let i = 0; i < row.length; i += 16) { rs.push(row[i]); gs.push(row[i + 1]); bs.push(row[i + 2]); }
-                    });
-                    const med = arr => { if (!arr.length) return 128; const s = [...arr].sort((a, b) => a - b); return s[s.length >> 1]; };
-                    wctx.fillStyle = `rgb(${med(rs)},${med(gs)},${med(bs)})`;
-
-                    markers.forEach(m => {
-                        if (m.mask_out === false) return;
-                        wctx.fillRect(
-                            Math.round(m.x * work.width),
-                            Math.round(m.y * work.height),
-                            Math.round(m.w * work.width),
-                            Math.round(m.h * work.height)
-                        );
-                    });
-
-                    const cropped = document.createElement("canvas");
-                    cropped.width = cw; cropped.height = ch;
-                    cropped.getContext("2d").drawImage(work, cx, cy, cw, ch, 0, 0, cw, ch);
-                    return { canvas: cropped, template: tpl };
+                    if (isHit) {
+                        return { template: tpl, score: summaryScore, masksCount: markers.filter(m => m.mask_out !== false).length, bestMiss: null };
+                    }
+                    if (!bestMiss || summaryScore > bestMiss.score) {
+                        bestMiss = { name: tpl.name, score: summaryScore, thr: avgThr };
+                    }
                 }
-                return { canvas: srcCanvas, template: null };
+                return { template: null, score: 0, masksCount: 0, bestMiss };
             }
 
-            function preprocessForOcr(srcCanvas) {
-                const scale = srcCanvas.height < 110 ? 2 : 1.5;
+            function preprocessWithTemplate(srcCanvas, tpl) {
+                const fw = srcCanvas.width, fh = srcCanvas.height;
+                const cb = (tpl && tpl.crop_box) ? tpl.crop_box : { x: 0, y: 0, w: 1, h: 1 };
+                const cx = Math.max(0, Math.min(fw - 4, Math.round(Number(cb.x || 0) * fw)));
+                const cy = Math.max(0, Math.min(fh - 4, Math.round(Number(cb.y || 0) * fh)));
+                const cw = Math.max(4, Math.min(fw - cx, Math.round(Number(cb.w || 1) * fw)));
+                const ch = Math.max(4, Math.min(fh - cy, Math.round(Number(cb.h || 1) * fh)));
+
+                // Wytnij obszar crop_box
+                const cropped = document.createElement("canvas");
+                cropped.width = cw; cropped.height = ch;
+                cropped.getContext("2d").drawImage(srcCanvas, cx, cy, cw, ch, 0, 0, cw, ch);
+
+                // Wylicz maski w układzie lokalnym wyciętego obszaru
+                const localMasks = [];
+                if (tpl && Array.isArray(tpl.markers)) {
+                    for (const m of tpl.markers) {
+                        if (m.mask_out === false) continue;
+                        const mx1 = Math.round(Number(m.x || 0) * fw) - cx;
+                        const my1 = Math.round(Number(m.y || 0) * fh) - cy;
+                        const mx2 = Math.round((Number(m.x || 0) + Number(m.w || 0)) * fw) - cx;
+                        const my2 = Math.round((Number(m.y || 0) + Number(m.h || 0)) * fh) - cy;
+                        const lx1 = Math.max(0, Math.min(cw, mx1));
+                        const ly1 = Math.max(0, Math.min(ch, my1));
+                        const lx2 = Math.max(0, Math.min(cw, mx2));
+                        const ly2 = Math.max(0, Math.min(ch, my2));
+                        if (lx2 > lx1 && ly2 > ly1) localMasks.push([lx1, ly1, lx2, ly2]);
+                    }
+                }
+
+                // Przeskaluj i przygotuj czysty obraz czarno-biały (maskowane pola = CZYSTA BIEL, nie psują progu Otsu!)
+                const scale = ch < 110 ? 2 : 1.5;
                 const pad = 14;
-                const w = Math.max(20, Math.round(srcCanvas.width * scale));
-                const h = Math.max(20, Math.round(srcCanvas.height * scale));
+                const w = Math.max(20, Math.round(cw * scale));
+                const h = Math.max(20, Math.round(ch * scale));
                 const out = document.createElement("canvas");
                 out.width = w + pad * 2;
                 out.height = h + pad * 2;
@@ -392,26 +417,38 @@
                 ctx.fillRect(0, 0, out.width, out.height);
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = "high";
-                ctx.drawImage(srcCanvas, 0, 0, srcCanvas.width, srcCanvas.height, pad, pad, w, h);
+                ctx.drawImage(cropped, 0, 0, cw, ch, pad, pad, w, h);
 
                 const imgData = ctx.getImageData(pad, pad, w, h);
                 const d = imgData.data;
-                const gray = new Uint8Array(w * h);
+                const total = w * h;
+                const gray = new Uint8Array(total);
+                const isMasked = new Uint8Array(total);
+                for (const [lx1, ly1, lx2, ly2] of localMasks) {
+                    const sx1 = Math.max(0, Math.floor(lx1 * scale));
+                    const sy1 = Math.max(0, Math.floor(ly1 * scale));
+                    const sx2 = Math.min(w, Math.ceil(lx2 * scale));
+                    const sy2 = Math.min(h, Math.ceil(ly2 * scale));
+                    for (let yy = sy1; yy < sy2; yy++) {
+                        for (let xx = sx1; xx < sx2; xx++) isMasked[yy * w + xx] = 1;
+                    }
+                }
+
                 const hist = new Int32Array(256);
-                for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+                let unmaskedCount = 0;
+                let sum = 0;
+                for (let i = 0, p = 0; p < total; i += 4, p++) {
                     const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
                     gray[p] = g;
-                    hist[g]++;
+                    if (!isMasked[p]) { hist[g]++; sum += g; unmaskedCount++; }
                 }
-                // Progowanie Otsu
-                const total = w * h;
-                let sum = 0;
-                for (let t = 0; t < 256; t++) sum += t * hist[t];
+                unmaskedCount = Math.max(1, unmaskedCount);
+
                 let sumB = 0, wB = 0, maxVar = 0, thresh = 128;
                 for (let t = 0; t < 256; t++) {
                     wB += hist[t];
                     if (wB === 0) continue;
-                    const wF = total - wB;
+                    const wF = unmaskedCount - wB;
                     if (wF === 0) break;
                     sumB += t * hist[t];
                     const mB = sumB / wB;
@@ -419,13 +456,19 @@
                     const between = wB * wF * (mB - mF) * (mB - mF);
                     if (between > maxVar) { maxVar = between; thresh = t; }
                 }
+
                 let whiteCount = 0;
-                for (let p = 0; p < total; p++) if (gray[p] > thresh) whiteCount++;
-                const invert = whiteCount < total / 2; // jeśli białe litery na ciemnym tle -> odwróć
+                for (let p = 0; p < total; p++) if (!isMasked[p] && gray[p] > thresh) whiteCount++;
+                const invert = whiteCount < unmaskedCount / 2;
+
                 for (let i = 0, p = 0; p < total; i += 4, p++) {
-                    const isInk = invert ? (gray[p] > thresh) : (gray[p] <= thresh);
-                    const v = isInk ? 0 : 255;
-                    d[i] = d[i + 1] = d[i + 2] = v;
+                    if (isMasked[p]) {
+                        d[i] = d[i + 1] = d[i + 2] = 255;
+                    } else {
+                        const isInk = invert ? (gray[p] > thresh) : (gray[p] <= thresh);
+                        const v = isInk ? 0 : 255;
+                        d[i] = d[i + 1] = d[i + 2] = v;
+                    }
                     d[i + 3] = 255;
                 }
                 ctx.putImageData(imgData, pad, pad);
@@ -441,7 +484,6 @@
                     .split(/\r?\n/)
                     .map(l => l.replace(/\s+/g, " ").replace(/^[\s|_~`•·\-/]+|[\s|_~`•·\-/]+$/g, "").trim())
                     .filter(l => (l.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length >= 2);
-
                 if (!lines.length) return "";
                 const merged = [lines[0]];
                 for (let i = 1; i < lines.length; i++) {
@@ -467,28 +509,27 @@
                 setOcrStatus(tessWorker ? "Błyskawiczne skanowanie lokalne..." : "Uruchamianie lokalnego silnika OCR (tylko pierwszy raz)...", "", true);
 
                 try {
-                    const worker = await ensureTessWorker();
-                    // Pobierz świeży obraz z CORS
-                    const im = await new Promise((resolve, reject) => {
-                        const el = new Image();
-                        el.crossOrigin = "anonymous";
-                        el.onload = () => resolve(el);
-                        el.onerror = () => reject(new Error("Nie udało się odczytać pikseli obrazka (CORS)."));
-                        el.src = it.image_url;
-                    });
-                    const rawCanvas = document.createElement("canvas");
-                    rawCanvas.width = im.naturalWidth;
-                    rawCanvas.height = im.naturalHeight;
-                    rawCanvas.getContext("2d").drawImage(im, 0, 0);
+                    await loadOcrTemplates(false);
+                    const [worker, rawCanvas] = await Promise.all([ensureTessWorker(), loadImageCorsSafe(it.image_url)]);
+                    const matchInfo = matchTemplate(rawCanvas);
+                    const prepCanvas = preprocessWithTemplate(rawCanvas, matchInfo.template);
 
-                    const { canvas: tplCanvas, template } = findAndApplyTemplate(rawCanvas);
-                    const prepCanvas = preprocessForOcr(tplCanvas);
+                    ocrDebugImg.src = prepCanvas.toDataURL("image/png");
+                    toggleDebugBtn.style.display = "inline-flex";
+
                     const { data } = await worker.recognize(prepCanvas);
                     const formatted = formatOcrWithPipeRule(data.text);
                     const elapsed = Math.round(performance.now() - t0);
 
+                    let tplInfo = "";
+                    if (matchInfo.template) {
+                        tplInfo = ` • 🎯 Szablon: „${matchInfo.template.name}” (${Math.round(matchInfo.score * 100)}%, wycięto ${matchInfo.masksCount} elem.)`;
+                    } else if (matchInfo.bestMiss) {
+                        tplInfo = ` • brak trafienia szablonu (najbliższy: „${matchInfo.bestMiss.name}” ${Math.round(matchInfo.bestMiss.score * 100)}% / próg ${Math.round(matchInfo.bestMiss.thr * 100)}%)`;
+                    }
+
                     if (!formatted) {
-                        setOcrStatus(`Nie wykryto tekstu (${elapsed} ms).`, "err", false);
+                        setOcrStatus(`Nie wykryto tekstu (${elapsed} ms)${tplInfo}`, "err", false);
                         return;
                     }
                     lastBeforeScanText = ocrInput.value;
@@ -496,8 +537,6 @@
                     ocrInput.value = formatted;
                     it._draftText = formatted;
                     autoResize();
-                    ocrInput.focus();
-                    const tplInfo = template ? ` • 🎯 Szablon: „${template.name}”` : "";
                     setOcrStatus(`✓ Zeskanowano lokalnie w ${elapsed} ms${tplInfo}`, "ok", false);
                 } catch (err) {
                     setOcrStatus("Błąd lokalnego OCR: " + (err.message || err), "err", false);
@@ -508,6 +547,7 @@
             }
 
             localOcrBtn.onclick = runLocalOcrScan;
+            toggleDebugBtn.onclick = () => { ocrDebugPreview.classList.toggle("open"); };
             revertOcrBtn.onclick = () => {
                 if (lastBeforeScanText !== null) {
                     ocrInput.value = lastBeforeScanText;
@@ -515,7 +555,6 @@
                     autoResize();
                     revertOcrBtn.style.display = "none";
                     setOcrStatus("Przywrócono tekst sprzed skanu.", "", false);
-                    ocrInput.focus();
                 }
             };
 
@@ -529,7 +568,7 @@
                         seenIds.add(item.id);
                         item._draftText = item.ocr_text || "";
                         item._draftType = item.banner_type || "news";
-                        item._slideState = "new"; // new | skipped | approved | pending | rejected
+                        item._slideState = "new";
                         deck.push(item);
                         added++;
                     }
@@ -540,7 +579,6 @@
             function renderCurrent() {
                 const unreviewedInDeck = deck.filter(x => x._slideState === "new" || x._slideState === "skipped").length;
                 remBadge.textContent = `Slajd ${deck.length ? deckIndex + 1 : 0} / ${deck.length} • Pozostało w bazie: ${Math.max(totalRem, unreviewedInDeck)}`;
-
                 prevBtn.disabled = deckIndex <= 0;
                 nextBtn.disabled = false;
 
@@ -557,6 +595,8 @@
                 ocrInput.value = it._draftText !== undefined ? it._draftText : (it.ocr_text || "");
                 lastBeforeScanText = null;
                 revertOcrBtn.style.display = "none";
+                toggleDebugBtn.style.display = "none";
+                ocrDebugPreview.classList.remove("open");
                 setOcrStatus("", "", false);
                 autoResize();
                 openTplBtn.href = `./ocr-templates.html?pasek_id=${it.id}`;
@@ -564,9 +604,7 @@
                 metaBar.innerHTML = "";
                 const l = document.createElement("span");
                 l.innerHTML = `ID <strong>#${it.id}</strong> &bull; <strong>${it.created_at}</strong> &bull; Wystąpień w grupie: <strong>${it.occurrence_count}x</strong>`;
-
                 const r = document.createElement("span");
-                r.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;";
                 const statePill = document.createElement("span");
                 const mapLabel = {
                     new: ["Nieedytowany", ""],
@@ -581,10 +619,11 @@
                 r.appendChild(statePill);
                 metaBar.append(l, r);
 
-                // Preload kolejnego slajdu
+                // Zwolnij fokus, żeby strzałki ←/→ oraz Enter działały natychmiast po zmianie slajdu
+                if (document.activeElement === ocrInput) ocrInput.blur();
+
                 if (deck[deckIndex + 1]) {
                     const pre = new Image();
-                    pre.crossOrigin = "anonymous";
                     pre.src = deck[deckIndex + 1].image_url;
                 }
             }
@@ -592,9 +631,7 @@
             async function goNextSlide(markSkipped) {
                 if (busy || !deck.length) return;
                 const cur = deck[deckIndex];
-                if (markSkipped && cur && cur._slideState === "new") {
-                    cur._slideState = "skipped";
-                }
+                if (markSkipped && cur && cur._slideState === "new") cur._slideState = "skipped";
                 if (deckIndex + 1 < deck.length) {
                     deckIndex++;
                     renderCurrent();
@@ -604,9 +641,7 @@
                         deckIndex++;
                         renderCurrent();
                     } else {
-                        // Opcjonalnie pokaż informację, ale nie niszcz decka, żeby można było się cofać!
-                        setOcrStatus("To ostatni załadowany slajd w kolejce. Możesz kliknąć Cofnij, aby wrócić do pominiętych.", "ok", false);
-                        renderCurrent();
+                        setOcrStatus("To ostatni załadowany slajd w kolejce. Możesz kliknąć Cofnij (←), aby wrócić do pominiętych.", "ok", false);
                     }
                 }
             }
@@ -617,9 +652,19 @@
                 renderCurrent();
             }
 
+            function setDockBusy(isBusy) {
+                approveBtn.disabled = isBusy;
+                modBtn.disabled = isBusy;
+                rejectBtn.disabled = isBusy;
+                prevBtn.disabled = isBusy || deckIndex <= 0;
+                nextBtn.disabled = isBusy;
+                approveBtn.textContent = isBusy ? "⏳ Zapisywanie..." : "✅ Zatwierdź i zapisz (Enter)";
+            }
+
             async function submitAction(status) {
                 if (busy || !deck.length) return;
                 busy = true;
+                setDockBusy(true);
                 const it = deck[deckIndex];
                 const wasAlreadySaved = ["approved", "pending", "rejected"].includes(it._slideState);
                 try {
@@ -629,8 +674,10 @@
                         p_status: status,
                         p_banner_type: currentType
                     });
-                    if (!res || !res.ok) { alert((res && res.error) || "Błąd zapisu"); return; }
-
+                    if (!res || !res.ok) {
+                        setOcrStatus("Błąd zapisu: " + ((res && res.error) || "nieznany błąd"), "err", false);
+                        return;
+                    }
                     it.ocr_text = ocrInput.value;
                     it._draftText = ocrInput.value;
                     it.banner_type = currentType;
@@ -639,11 +686,14 @@
                     it._slideState = status;
                     if (!wasAlreadySaved) totalRem = Math.max(0, totalRem - 1);
 
-                    // Automatycznie przejdź do kolejnego slajdu (z zachowaniem obecnego pod "Cofnij"!)
                     busy = false;
+                    setDockBusy(false);
                     await goNextSlide(false);
+                } catch (err) {
+                    setOcrStatus("Błąd połączenia: " + (err.message || err), "err", false);
                 } finally {
                     busy = false;
+                    setDockBusy(false);
                 }
             }
 
@@ -656,7 +706,6 @@
             document.getElementById("upperBtn").onclick = () => {
                 ocrInput.value = ocrInput.value.toUpperCase();
                 if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value;
-                ocrInput.focus();
             };
             document.getElementById("pipeBtn").onclick = () => {
                 const start = ocrInput.selectionStart || 0, end = ocrInput.selectionEnd || 0;
@@ -669,22 +718,42 @@
 
             prevBtn.onclick = goPrevSlide;
             nextBtn.onclick = () => goNextSlide(true);
-            document.getElementById("approveBtn").onclick = () => submitAction("approved");
-            document.getElementById("modBtn").onclick = () => submitAction("pending");
-            document.getElementById("rejectBtn").onclick = () => submitAction("rejected");
+            approveBtn.onclick = () => submitAction("approved");
+            modBtn.onclick = () => submitAction("pending");
+            rejectBtn.onclick = () => submitAction("rejected");
 
-            // Sam ENTER zatwierdza (Shift+Enter wstawia nową linię)
-            ocrInput.addEventListener("keydown", (e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+            // GLOBALNA OBSŁUGA KLAWIATURY: Enter = Zatwierdź, ← / → = Cofnij / Dalej (BEZ Alt!)
+            document.addEventListener("keydown", (e) => {
+                const target = e.target;
+                const isInTextarea = target === ocrInput;
+                const isNativeInteractive = target && (target.tagName === "BUTTON" || target.tagName === "A" || target.tagName === "SELECT");
+
+                if (e.key === "Escape" && isInTextarea) {
+                    e.preventDefault();
+                    ocrInput.blur();
+                    return;
+                }
+
+                // ENTER: zatwierdza i zapisuje zarówno w polu tekstu, jak i poza nim!
+                if ((e.key === "Enter" || e.code === "Enter") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    if (isNativeInteractive) return; // pozwól natywnie kliknąć przycisk/link Tabem
                     e.preventDefault();
                     submitAction("approved");
+                    return;
                 }
-            });
 
-            // Skróty slajdów Alt+Left / Alt+Right (nie kolidują z kursorem w polu tekstowym)
-            document.addEventListener("keydown", (e) => {
-                if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); goPrevSlide(); }
-                else if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); goNextSlide(true); }
+                // STRZAŁKI BEZ ALT: ← = Cofnij, → = Dalej
+                if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+                    if (isInTextarea) {
+                        const atStart = ocrInput.selectionStart === 0 && ocrInput.selectionEnd === 0;
+                        const atEnd = ocrInput.selectionStart === ocrInput.value.length && ocrInput.selectionEnd === ocrInput.value.length;
+                        if (e.key === "ArrowLeft" && !atStart) return; // normalne przesuwanie kursora w tekście
+                        if (e.key === "ArrowRight" && !atEnd) return;
+                    }
+                    e.preventDefault();
+                    if (e.key === "ArrowLeft") goPrevSlide();
+                    else goNextSlide(true);
+                }
             });
 
             await fetchMore();
