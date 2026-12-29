@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Szybka Edycja OCR v4 — Paski Republiki</title>
+    <title>Szybka Edycja OCR v4.1 — Paski Republiki</title>
     <script src="./config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
     <style>
@@ -25,7 +25,7 @@
         .slide-status-pill.pending { background: rgba(59,130,246,0.2); color: #93c5fd; }
         .slide-status-pill.rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
         .slide-status-pill.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
-        .ver-pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(168,85,247,0.22); border: 1px solid rgba(192,132,252,0.5); color: #e9d5ff; }
+        .ver-pill { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(168,85,247,0.25); border: 1px solid rgba(192,132,252,0.6); color: #f3e8ff; }
         .tpl-count-pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(14,165,233,0.16); border: 1px solid rgba(56,189,248,0.38); color: #7dd3fc; text-decoration: none; }
 
         .img-stage { position: relative; width: 100%; background: #04060a; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
@@ -73,7 +73,7 @@
     <header class="topbar">
         <div style="font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;">
             <span>⚡ Szybka edycja nieedytowanych pasków</span>
-            <span class="ver-pill">OCR v4</span>
+            <span class="ver-pill">OCR v4.1</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <a href="./ocr-templates.html" class="tpl-count-pill" id="tplCountPill">🎯 Szablony: ...</a>
@@ -92,12 +92,12 @@
             <textarea id="ocrInput" class="ocr-ta" rows="2" placeholder="Wpisz lub popraw tekst OCR..."></textarea>
             <div class="ocr-status-line" id="ocrStatusLine"></div>
             <div class="ocr-debug-preview" id="ocrDebugPreview">
-                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Podgląd OCR v4 — różowe ramki oznaczają symbole <strong>#</strong> i <strong>@</strong> rozpoznane pikselowo przed wysłaniem do Tesseracta:</div>
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Podgląd OCR v4.1 — lite litery bez przecięć; różowe ramki = symbole <strong>#</strong> i <strong>@</strong> rozpoznane pikselowo:</div>
                 <img id="ocrDebugImg" alt="Podgląd OCR">
             </div>
             <div class="helper-row">
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                    <button type="button" class="btn btn-ocr" id="localOcrBtn">⚡ Skanuj lokalnie (OCR v4)</button>
+                    <button type="button" class="btn btn-ocr" id="localOcrBtn">⚡ Skanuj lokalnie (OCR v4.1)</button>
                     <button type="button" class="btn" id="toggleDebugBtn" style="display:none;">👁️ Podgląd wyciętego</button>
                     <button type="button" class="btn" id="revertOcrBtn" style="display:none;">↩ Cofnij skan</button>
                     <button type="button" class="btn" id="clearOcrBtn">🧹 Wyczyść</button>
@@ -181,10 +181,7 @@
                 ocrInput.style.height = "auto";
                 ocrInput.style.height = Math.max(92, ocrInput.scrollHeight + 6) + "px";
             }
-            ocrInput.oninput = () => {
-                autoResize();
-                if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value;
-            };
+            ocrInput.oninput = () => { autoResize(); if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value; };
 
             function updateTypePills() {
                 document.querySelectorAll("#typePills button").forEach(b => {
@@ -192,21 +189,13 @@
                 });
             }
             document.querySelectorAll("#typePills button").forEach(b => {
-                b.onclick = () => {
-                    currentType = b.dataset.t;
-                    if (deck[deckIndex]) deck[deckIndex]._draftType = currentType;
-                    updateTypePills();
-                };
+                b.onclick = () => { currentType = b.dataset.t; if (deck[deckIndex]) deck[deckIndex]._draftType = currentType; updateTypePills(); };
             });
 
             function setOcrStatus(text, cls, showSpinner) {
                 ocrStatusLine.className = "ocr-status-line" + (cls ? " " + cls : "");
                 ocrStatusLine.innerHTML = "";
-                if (showSpinner) {
-                    const sp = document.createElement("span");
-                    sp.className = "ocr-spinner";
-                    ocrStatusLine.appendChild(sp);
-                }
+                if (showSpinner) { const sp = document.createElement("span"); sp.className = "ocr-spinner"; ocrStatusLine.appendChild(sp); }
                 if (text) ocrStatusLine.appendChild(document.createTextNode(text));
             }
 
@@ -218,12 +207,8 @@
                         ocrTemplates = tr.templates.filter(t => t && t.enabled !== false);
                         lastTemplatesFetch = Date.now();
                         tplCountPill.textContent = `🎯 Szablony: ${ocrTemplates.length}`;
-                    } else {
-                        tplCountPill.textContent = "🎯 Szablony: brak SQL";
-                    }
-                } catch (e) {
-                    tplCountPill.textContent = "🎯 Szablony: błąd";
-                }
+                    } else tplCountPill.textContent = "🎯 Szablony: brak SQL";
+                } catch (e) { tplCountPill.textContent = "🎯 Szablony: błąd"; }
                 return ocrTemplates;
             }
             await loadOcrTemplates(true);
@@ -242,18 +227,13 @@
                         el.src = objUrl;
                     });
                     const c = document.createElement("canvas");
-                    c.width = img.naturalWidth;
-                    c.height = img.naturalHeight;
+                    c.width = img.naturalWidth; c.height = img.naturalHeight;
                     c.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
                     return c;
-                } finally {
-                    URL.revokeObjectURL(objUrl);
-                }
+                } finally { URL.revokeObjectURL(objUrl); }
             }
 
-            let tessWorker = null;
-            let tessPromise = null;
-
+            let tessWorker = null, tessPromise = null;
             async function ensureTessWorker() {
                 if (tessWorker) return tessWorker;
                 if (tessPromise) return tessPromise;
@@ -272,8 +252,7 @@
 
             function decodeSig(b64) {
                 try {
-                    const bin = atob(b64);
-                    if (bin.length !== 12 * 12 * 3) return null;
+                    const bin = atob(b64); if (bin.length !== 12 * 12 * 3) return null;
                     const arr = new Uint8Array(bin.length);
                     for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
                     return arr;
@@ -281,24 +260,17 @@
             }
 
             function markerSimilarity(imgCanvas, marker) {
-                const ref = decodeSig(marker.signature || "");
-                if (!ref) return 0;
+                const ref = decodeSig(marker.signature || ""); if (!ref) return 0;
                 const fw = imgCanvas.width, fh = imgCanvas.height;
                 const mx = Number(marker.x || 0), my = Number(marker.y || 0);
                 const mw = Math.max(0.005, Number(marker.w || 0.05)), mh = Math.max(0.005, Number(marker.h || 0.1));
-                const refLum = new Float32Array(144);
-                let refMean = 0;
-                for (let i = 0; i < 144; i++) {
-                    const l = 0.299 * ref[i * 3] + 0.587 * ref[i * 3 + 1] + 0.114 * ref[i * 3 + 2];
-                    refLum[i] = l; refMean += l;
-                }
-                refMean /= 144;
-                let refVar = 0;
+                const refLum = new Float32Array(144); let refMean = 0;
+                for (let i = 0; i < 144; i++) { const l = 0.299 * ref[i * 3] + 0.587 * ref[i * 3 + 1] + 0.114 * ref[i * 3 + 2]; refLum[i] = l; refMean += l; }
+                refMean /= 144; let refVar = 0;
                 for (let i = 0; i < 144; i++) refVar += (refLum[i] - refMean) ** 2;
                 const refStd = Math.sqrt(refVar / 144);
 
-                const tmp = document.createElement("canvas");
-                tmp.width = 12; tmp.height = 12;
+                const tmp = document.createElement("canvas"); tmp.width = 12; tmp.height = 12;
                 const tctx = tmp.getContext("2d", { willReadFrequently: true });
                 let best = 0;
                 for (const dx of [0, -0.015, 0.015]) {
@@ -309,24 +281,17 @@
                         const y2 = Math.max(y1 + 1, Math.min(fh, Math.round((my + dy + mh) * fh)));
                         tctx.drawImage(imgCanvas, x1, y1, x2 - x1, y2 - y1, 0, 0, 12, 12);
                         const data = tctx.getImageData(0, 0, 12, 12).data;
-                        let absSum = 0, candMean = 0;
-                        const candLum = new Float32Array(144);
+                        let absSum = 0, candMean = 0; const candLum = new Float32Array(144);
                         for (let i = 0; i < 144; i++) {
                             const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
                             absSum += Math.abs(r - ref[i * 3]) + Math.abs(g - ref[i * 3 + 1]) + Math.abs(b - ref[i * 3 + 2]);
-                            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-                            candLum[i] = l; candMean += l;
+                            const l = 0.299 * r + 0.587 * g + 0.114 * b; candLum[i] = l; candMean += l;
                         }
-                        candMean /= 144;
-                        const colorSim = 1 - absSum / (144 * 3 * 255);
+                        candMean /= 144; const colorSim = 1 - absSum / (144 * 3 * 255);
                         let score = colorSim;
                         if (refStd >= 8.0) {
                             let cov = 0, cVar = 0;
-                            for (let i = 0; i < 144; i++) {
-                                const cd = candLum[i] - candMean;
-                                cov += cd * (refLum[i] - refMean);
-                                cVar += cd * cd;
-                            }
+                            for (let i = 0; i < 144; i++) { const cd = candLum[i] - candMean; cov += cd * (refLum[i] - refMean); cVar += cd * cd; }
                             const cStd = Math.sqrt(cVar / 144);
                             const ncc = cStd < 4.0 ? 0 : (cov / 144) / (cStd * refStd);
                             score = 0.55 * colorSim + 0.45 * Math.max(0, ncc);
@@ -343,10 +308,7 @@
                     const markers = Array.isArray(tpl.markers) ? tpl.markers : [];
                     if (!markers.length) continue;
                     const mode = tpl.match_mode === "any" ? "any" : "all";
-                    const scores = markers.map(m => ({
-                        marker: m, score: markerSimilarity(srcCanvas, m),
-                        thr: Number(m.threshold || tpl.threshold || 0.72)
-                    }));
+                    const scores = markers.map(m => ({ marker: m, score: markerSimilarity(srcCanvas, m), thr: Number(m.threshold || tpl.threshold || 0.72) }));
                     const matchedCount = scores.filter(s => s.score >= s.thr).length;
                     const isHit = mode === "any" ? matchedCount >= 1 : matchedCount === markers.length;
                     const summaryScore = mode === "any" ? Math.max(...scores.map(s => s.score)) : Math.min(...scores.map(s => s.score));
@@ -358,8 +320,7 @@
             }
 
             function boxBlurSep(src, w, h, rx, ry) {
-                const tmp = new Float32Array(w * h);
-                const dst = new Float32Array(w * h);
+                const tmp = new Float32Array(w * h); const dst = new Float32Array(w * h);
                 for (let y = 0; y < h; y++) {
                     const row = y * w; let sum = 0, cnt = 0;
                     for (let x = 0; x <= Math.min(rx, w - 1); x++) { sum += src[row + x]; cnt++; }
@@ -381,20 +342,13 @@
                 return dst;
             }
 
-            // =========================================================================
-            // DETEKTOR '#' I '@' NA SUROWEJ MASCE BINARNEJ (ZERO ZGADYWANIA!)
-            // =========================================================================
             function countRuns(arr) {
                 let runs = 0, inRun = false;
-                for (let i = 0; i < arr.length; i++) {
-                    if (arr[i]) { if (!inRun) { runs++; inRun = true; } }
-                    else inRun = false;
-                }
+                for (let i = 0; i < arr.length; i++) { if (arr[i]) { if (!inRun) { runs++; inRun = true; } } else inRun = false; }
                 return runs;
             }
 
-            function countInteriorHoles(ink, w, h, gx0, gy0, gw, gh) {
-                // BFS od ramki zewnętrznej (1px białej ramki) — liczy odizolowane dziury wewnątrz znaku
+            function countInteriorHoles(ink, w, gx0, gy0, gw, gh) {
                 const pw = gw + 2, ph = gh + 2;
                 const vis = new Uint8Array(pw * ph);
                 const q = new Int32Array(pw * ph);
@@ -402,48 +356,33 @@
                 const push = (px, py) => {
                     const idx = py * pw + px;
                     if (vis[idx]) return;
-                    if (px > 0 && px < pw - 1 && py > 0 && py < ph - 1) {
-                        if (ink[(gy0 + py - 1) * w + (gx0 + px - 1)]) return;
-                    }
-                    vis[idx] = 1;
-                    q[tail++] = idx;
+                    if (px > 0 && px < pw - 1 && py > 0 && py < ph - 1 && ink[(gy0 + py - 1) * w + (gx0 + px - 1)]) return;
+                    vis[idx] = 1; q[tail++] = idx;
                 };
                 for (let x = 0; x < pw; x++) { push(x, 0); push(x, ph - 1); }
                 for (let y = 0; y < ph; y++) { push(0, y); push(pw - 1, y); }
                 while (head < tail) {
-                    const cur = q[head++];
-                    const px = cur % pw, py = (cur - px) / pw;
-                    if (px > 0) push(px - 1, py);
-                    if (px < pw - 1) push(px + 1, py);
-                    if (py > 0) push(px, py - 1);
-                    if (py < ph - 1) push(px, py + 1);
+                    const cur = q[head++], px = cur % pw, py = (cur - px) / pw;
+                    if (px > 0) push(px - 1, py); if (px < pw - 1) push(px + 1, py);
+                    if (py > 0) push(px, py - 1); if (py < ph - 1) push(px, py + 1);
                 }
-                // Policz spójne białe komponenty nieodwiedzone z zewnątrz (dziury wewnętrzne)
-                const minHoleArea = Math.max(8, Math.round(gw * gh * 0.018));
+                const minHoleArea = Math.max(8, Math.round(gw * gh * 0.016));
                 let holes = 0;
                 for (let py = 1; py < ph - 1; py++) {
                     for (let px = 1; px < pw - 1; px++) {
                         const idx = py * pw + px;
                         if (vis[idx] || ink[(gy0 + py - 1) * w + (gx0 + px - 1)]) continue;
-                        let area = 0;
-                        let h2 = tail;
-                        vis[idx] = 1;
-                        q[tail++] = idx;
+                        let area = 0, h2 = tail;
+                        vis[idx] = 1; q[tail++] = idx;
                         while (h2 < tail) {
-                            const cur = q[h2++];
-                            area++;
+                            const cur = q[h2++]; area++;
                             const cx = cur % pw, cy = (cur - cx) / pw;
-                            const nbs = [
-                                cx > 1 ? cur - 1 : -1, cx < pw - 2 ? cur + 1 : -1,
-                                cy > 1 ? cur - pw : -1, cy < ph - 2 ? cur + pw : -1
-                            ];
+                            const nbs = [cx > 1 ? cur - 1 : -1, cx < pw - 2 ? cur + 1 : -1, cy > 1 ? cur - pw : -1, cy < ph - 2 ? cur + pw : -1];
                             for (let k = 0; k < 4; k++) {
-                                const ni = nbs[k];
-                                if (ni < 0 || vis[ni]) continue;
+                                const ni = nbs[k]; if (ni < 0 || vis[ni]) continue;
                                 const nx = ni % pw, ny = (ni - nx) / pw;
                                 if (ink[(gy0 + ny - 1) * w + (gx0 + nx - 1)]) continue;
-                                vis[ni] = 1;
-                                q[tail++] = ni;
+                                vis[ni] = 1; q[tail++] = ni;
                             }
                         }
                         if (area >= minHoleArea) holes++;
@@ -452,75 +391,52 @@
                 return holes;
             }
 
-            function classifyGlyphBitmap(ink, w, h, gx0, gy0, gx1, gy1, lineH) {
-                const gw = gx1 - gx0 + 1;
-                const gh = gy1 - gy0 + 1;
-                if (gw < 16 || gh < Math.round(lineH * 0.62)) return null;
+            function classifyGlyphBitmap(ink, w, gx0, gy0, gx1, gy1, lineH) {
+                const gw = gx1 - gx0 + 1, gh = gy1 - gy0 + 1;
+                if (gw < 16 || gh < Math.round(lineH * 0.60)) return null;
                 const aspect = gw / gh;
                 if (aspect < 0.42 || aspect > 1.38) return null;
 
-                const rowSliceHas = (ry, thrFrac) => {
+                const rowSliceRuns = (ry) => {
                     const yy = Math.max(gy0, Math.min(gy1, gy0 + Math.round(ry * (gh - 1))));
                     const arr = new Uint8Array(gw);
                     for (let x = 0; x < gw; x++) arr[x] = ink[yy * w + gx0 + x];
                     return countRuns(arr);
                 };
-                const colSliceHas = (rx) => {
+                const colSliceRuns = (rx) => {
                     const xx = Math.max(gx0, Math.min(gx1, gx0 + Math.round(rx * (gw - 1))));
                     const arr = new Uint8Array(gh);
                     for (let y = 0; y < gh; y++) arr[y] = ink[(gy0 + y) * w + xx];
                     return countRuns(arr);
                 };
-                const bandHRuns = (ryStart, ryEnd) => {
-                    let best = 0;
-                    for (let r = ryStart; r <= ryEnd; r += 0.04) best = Math.max(best, rowSliceHas(r));
-                    return best;
-                };
-                const bandVRuns = (rxStart, rxEnd) => {
-                    let best = 0;
-                    for (let c = rxStart; c <= rxEnd; c += 0.04) best = Math.max(best, colSliceHas(c));
-                    return best;
-                };
+                const bandHRuns = (a, b) => { let best = 0; for (let r = a; r <= b; r += 0.04) best = Math.max(best, rowSliceRuns(r)); return best; };
+                const bandVRuns = (a, b) => { let best = 0; for (let c = a; c <= b; c += 0.04) best = Math.max(best, colSliceRuns(c)); return best; };
                 const density = (rx0, ry0, rx1, ry1) => {
                     const xA = gx0 + Math.floor(rx0 * gw), xB = Math.max(xA + 1, gx0 + Math.ceil(rx1 * gw));
                     const yA = gy0 + Math.floor(ry0 * gh), yB = Math.max(yA + 1, gy0 + Math.ceil(ry1 * gh));
                     let sum = 0, tot = 0;
-                    for (let y = yA; y < yB && y <= gy1; y++) {
-                        for (let x = xA; x < xB && x <= gx1; x++) { sum += ink[y * w + x]; tot++; }
-                    }
+                    for (let y = yA; y < yB && y <= gy1; y++) for (let x = xA; x < xB && x <= gx1; x++) { sum += ink[y * w + x]; tot++; }
                     return tot ? sum / tot : 0;
                 };
 
-                const holes = countInteriorHoles(ink, w, h, gx0, gy0, gw, gh);
+                const holes = countInteriorHoles(ink, w, gx0, gy0, gw, gh);
 
-                // === TEST '#' ===
-                // Unikalna topologia: 1 zamknięta dziura w środku + po 2 nóżki/belki z KAŻDEJ z 4 stron!
-                if (aspect >= 0.48 && aspect <= 1.25 && holes === 1) {
-                    const topLegs = bandHRuns(0.05, 0.22);
-                    const botLegs = bandHRuns(0.78, 0.95);
-                    const lftBars = bandVRuns(0.06, 0.24);
-                    const rgtBars = bandVRuns(0.76, 0.94);
-                    if (topLegs >= 2 && botLegs >= 2 && lftBars >= 2 && rgtBars >= 2) {
+                // '#' — unikalna topologia: 1 zamknięta dziura + 2 nóżki/belki z każdej z 4 stron
+                if (aspect >= 0.46 && aspect <= 1.25 && holes === 1) {
+                    if (bandHRuns(0.05, 0.22) >= 2 && bandHRuns(0.78, 0.95) >= 2 && bandVRuns(0.06, 0.24) >= 2 && bandVRuns(0.76, 0.94) >= 2) {
                         return "#";
                     }
                 }
 
-                // === TEST '@' ===
-                // Zaokrąglony kwadrat, zewnętrzny pierścień ze wszystkich 4 stron + wewnętrzna spirala 'a'
-                // (≥ 4 przejścia w poziomie LUB ≥ 3 w poziomie i ≥ 4 w pionie + dużo atramentu w środku)
-                if (aspect >= 0.62 && aspect <= 1.38 && gh >= Math.round(lineH * 0.72)) {
-                    const hMid = [rowSliceHas(0.42), rowSliceHas(0.50), rowSliceHas(0.58)];
-                    const vMid = [colSliceHas(0.42), colSliceHas(0.50), colSliceHas(0.58)];
-                    const hMax = Math.max(...hMid);
-                    const vMax = Math.max(...vMid);
-                    const hSum = hMid.reduce((a, b) => a + b, 0);
-                    const vSum = vMid.reduce((a, b) => a + b, 0);
+                // '@' — zaokrąglony pierścień + wypełniony środek 'a'
+                if (aspect >= 0.62 && aspect <= 1.38 && gh >= Math.round(lineH * 0.70)) {
+                    const hMid = [rowSliceRuns(0.42), rowSliceRuns(0.50), rowSliceRuns(0.58)];
+                    const vMid = [colSliceRuns(0.42), colSliceRuns(0.50), colSliceRuns(0.58)];
+                    const hMax = Math.max(...hMid), vMax = Math.max(...vMid);
+                    const hSum = hMid.reduce((a, b) => a + b, 0), vSum = vMid.reduce((a, b) => a + b, 0);
                     const ctrD = density(0.32, 0.28, 0.68, 0.72);
-                    const topD = density(0.25, 0.0, 0.75, 0.14);
-                    const botD = density(0.25, 0.86, 0.75, 1.0);
-                    const lftD = density(0.0, 0.25, 0.16, 0.75);
-                    const rgtD = density(0.84, 0.25, 1.0, 0.75);
-                    const hasRing = topD >= 0.22 && botD >= 0.20 && lftD >= 0.22 && rgtD >= 0.15;
+                    const hasRing = density(0.25, 0.0, 0.75, 0.14) >= 0.22 && density(0.25, 0.86, 0.75, 1.0) >= 0.20
+                        && density(0.0, 0.25, 0.16, 0.75) >= 0.22 && density(0.84, 0.25, 1.0, 0.75) >= 0.15;
                     if (hasRing && ctrD >= 0.28 && ((hMax >= 4 && vMax >= 3) || (hSum >= 10 && vSum >= 9))) {
                         return "@";
                     }
@@ -528,84 +444,67 @@
                 return null;
             }
 
-            // Skanuje początek każdego słowa w wierszu i dzieli obraz na segmenty [tekst | '#' | '@' | tekst]
             function detectSymbolsAndSegmentLine(lp) {
                 const { ink, w, ox, oy, rw, rh } = lp;
                 const colInk = new Int32Array(rw);
                 for (let x = 0; x < rw; x++) {
-                    let c = 0;
-                    for (let y = 0; y < rh; y++) c += ink[(oy + y) * w + (ox + x)];
+                    let c = 0; for (let y = 0; y < rh; y++) c += ink[(oy + y) * w + (ox + x)];
                     colInk[x] = c;
                 }
-                // Znajdź oddzielne glify wg kolumn
-                const glyphs = [];
-                let x = 0;
+                const glyphs = []; let x = 0;
                 while (x < rw) {
                     if (colInk[x] === 0) { x++; continue; }
-                    let x2 = x;
-                    while (x2 < rw && colInk[x2] > 0) x2++;
-                    glyphs.push({ lx0: x, lx1: x2 - 1 });
-                    x = x2;
+                    let x2 = x; while (x2 < rw && colInk[x2] > 0) x2++;
+                    glyphs.push({ lx0: x, lx1: x2 - 1 }); x = x2;
                 }
                 if (!glyphs.length) return [{ kind: "img", lx0: 0, lx1: rw - 1 }];
 
-                const spaceGap = Math.max(8, Math.round(rh * 0.20));
+                const spaceGap = Math.max(8, Math.round(rh * 0.18));
                 const detectedSymbols = [];
                 for (let i = 0; i < glyphs.length; i++) {
                     const g = glyphs[i];
                     const isWordStart = (i === 0) || ((g.lx0 - glyphs[i - 1].lx1) >= spaceGap);
-                    if (!isWordStart) continue;
-                    // Znak musi mieć po sobie coś jeszcze w tej samej linii (np. #KLUB, #13PIETRO, @JUREK, #REWOLWER)
-                    if (i === glyphs.length - 1) continue;
+                    if (!isWordStart || i === glyphs.length - 1) continue;
                     const gapAfter = glyphs[i + 1].lx0 - g.lx1;
-                    if (gapAfter >= spaceGap * 1.4) continue; // samotny znak oddzielony dużą spacją — zostaw Tesseractowi
+                    if (gapAfter >= spaceGap * 1.45) continue;
 
-                    // Wytnij górę i dół tego konkretnego glifu
                     const gx0 = ox + g.lx0, gx1 = ox + g.lx1;
                     let gy0 = oy, gy1 = oy + rh - 1;
-                    while (gy0 < gy1) {
-                        let c = 0; for (let xx = gx0; xx <= gx1; xx++) c += ink[gy0 * w + xx];
-                        if (c > 0) break; gy0++;
-                    }
-                    while (gy1 > gy0) {
-                        let c = 0; for (let xx = gx0; xx <= gx1; xx++) c += ink[gy1 * w + xx];
-                        if (c > 0) break; gy1--;
-                    }
-                    const sym = classifyGlyphBitmap(ink, w, lp.h, gx0, gy0, gx1, gy1, rh);
+                    while (gy0 < gy1) { let c = 0; for (let xx = gx0; xx <= gx1; xx++) c += ink[gy0 * w + xx]; if (c > 0) break; gy0++; }
+                    while (gy1 > gy0) { let c = 0; for (let xx = gx0; xx <= gx1; xx++) c += ink[gy1 * w + xx]; if (c > 0) break; gy1--; }
+                    const sym = classifyGlyphBitmap(ink, w, gx0, gy0, gx1, gy1, rh);
                     if (sym) {
-                        detectedSymbols.push({
-                            sym, lx0: g.lx0, lx1: g.lx1, gy0, gy1,
-                            hasSpaceBefore: i > 0 && (g.lx0 - glyphs[i - 1].lx1) >= spaceGap
-                        });
+                        detectedSymbols.push({ sym, lx0: g.lx0, lx1: g.lx1, gy0, gy1, spaceBefore: i > 0 && (g.lx0 - glyphs[i - 1].lx1) >= spaceGap });
                     }
                 }
-
                 if (!detectedSymbols.length) return [{ kind: "img", lx0: 0, lx1: rw - 1 }];
 
-                // Zbuduj naprzemienne segmenty: [obraz] [sym '#'/'@'] [obraz]...
-                const segs = [];
-                let cursor = 0;
+                const segs = []; let cursor = 0;
                 for (const ds of detectedSymbols) {
                     if (ds.lx0 > cursor + 4) {
-                        // Sprawdź czy w segmencie przed symbolem jest realny atrament
-                        let hasInk = false;
-                        for (let xx = cursor; xx < ds.lx0; xx++) if (colInk[xx] > 0) { hasInk = true; break; }
+                        let hasInk = false; for (let xx = cursor; xx < ds.lx0; xx++) if (colInk[xx] > 0) { hasInk = true; break; }
                         if (hasInk) segs.push({ kind: "img", lx0: cursor, lx1: ds.lx0 - 1 });
                     }
-                    segs.push({ kind: "sym", sym: ds.sym, lx0: ds.lx0, lx1: ds.lx1, gy0: ds.gy0, gy1: ds.gy1, spaceBefore: ds.hasSpaceBefore });
+                    segs.push({ kind: "sym", sym: ds.sym, lx0: ds.lx0, lx1: ds.lx1, gy0: ds.gy0, gy1: ds.gy1, spaceBefore: ds.spaceBefore });
                     cursor = ds.lx1 + 1;
                 }
                 if (cursor < rw - 4) {
-                    let hasInk = false;
-                    for (let xx = cursor; xx < rw; xx++) if (colInk[xx] > 0) { hasInk = true; break; }
+                    let hasInk = false; for (let xx = cursor; xx < rw; xx++) if (colInk[xx] > 0) { hasInk = true; break; }
                     if (hasInk) segs.push({ kind: "img", lx0: cursor, lx1: rw - 1 });
                 }
                 return segs;
             }
 
-            // =========================================================================
-            // PANCERNY PREPROCESSING: whiteScore + usuwanie ramek/śmieci + linie
-            // =========================================================================
+            // Zwraca długość najdłuższego ciągłego odcinka czerni w wierszu y
+            function longestHorizontalRun(ink, rowOff, w) {
+                let best = 0, cur = 0;
+                for (let x = 0; x < w; x++) {
+                    if (ink[rowOff + x]) { cur++; if (cur > best) best = cur; }
+                    else cur = 0;
+                }
+                return best;
+            }
+
             function buildCleanBinaryAndLines(srcCanvas, tpl) {
                 const fw = srcCanvas.width, fh = srcCanvas.height;
                 const cb = (tpl && tpl.crop_box) ? tpl.crop_box : { x: 0, y: 0, w: 1, h: 1 };
@@ -638,8 +537,7 @@
                         const mx2 = Math.min(w, Math.round(((Number(m.x || 0) + Number(m.w || 0)) * fw - cx) * scale));
                         const my2 = Math.min(h, Math.round(((Number(m.y || 0) + Number(m.h || 0)) * fh - cy) * scale));
                         for (let yy = my1; yy < my2; yy++) {
-                            const row = yy * w;
-                            for (let xx = mx1; xx < mx2; xx++) isMasked[row + xx] = 1;
+                            const row = yy * w; for (let xx = mx1; xx < mx2; xx++) isMasked[row + xx] = 1;
                         }
                     }
                 }
@@ -662,20 +560,18 @@
                 unmasked = Math.max(1, unmasked);
                 const pctDesc = (hist, q) => {
                     const target = Math.max(1, Math.floor(unmasked * q)); let acc = 0;
-                    for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= target) return v; }
-                    return 0;
+                    for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= target) return v; } return 0;
                 };
                 const pctAsc = (hist, q) => {
                     const target = Math.max(1, Math.floor(unmasked * q)); let acc = 0;
-                    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= target) return v; }
-                    return 0;
+                    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= target) return v; } return 0;
                 };
 
                 const whiteRatio = veryWhiteCnt / unmasked;
                 const wPeak = pctDesc(wHist, 0.01);
                 const ink = new Uint8Array(total);
 
-                if (whiteRatio >= 0.025 && whiteRatio <= 0.55 && wPeak >= 175) {
+                if (whiteRatio >= 0.025 && whiteRatio <= 0.58 && wPeak >= 175) {
                     const bgMed = pctAsc(wHist, 0.45);
                     const thr = Math.max(92, Math.min(148, bgMed + (wPeak - bgMed) * 0.44));
                     for (let p = 0; p < total; p++) if (!isMasked[p] && whiteScore[p] >= thr) ink[p] = 1;
@@ -693,24 +589,26 @@
                     for (let p = 0; p < total; p++) if (!isMasked[p] && darkDiff[p] >= thr) ink[p] = 1;
                 }
 
-                // Usuń cienkie poziome linie ramek przy krawędziach
+                // NAPRAWA PRZECINANIA LITER: usuwamy wiersz TYLKO jeśli ma JEDEN CIĄGŁY pas ramki!
                 for (let y = 0; y < h; y++) {
-                    const row = y * w; let cnt = 0, unm = 0;
-                    for (let x = 0; x < w; x++) { if (!isMasked[row + x]) { unm++; if (ink[row + x]) cnt++; } }
+                    const row = y * w;
+                    const maxSeg = longestHorizontalRun(ink, row, w);
                     const isEdge = (y < Math.round(h * 0.06) || y > Math.round(h * 0.94));
-                    if (unm > 0 && (cnt / unm > 0.56 || (isEdge && cnt / unm > 0.25))) {
+                    if (maxSeg > w * 0.42 || (isEdge && maxSeg > w * 0.22)) {
                         for (let x = 0; x < w; x++) ink[row + x] = 0;
                     }
                 }
-                // Usuń pionowe linie ramek na skrajnych 2.8%
+
+                // Usuń pionowe paski ramek na skrajnych 2.8%
                 const edgeX = Math.max(4, Math.round(w * 0.028));
                 for (let x = 0; x < w; x++) {
                     if (x >= edgeX && x < w - edgeX) continue;
                     let cnt = 0; for (let y = 0; y < h; y++) cnt += ink[y * w + x];
                     if (cnt > h * 0.18) for (let y = 0; y < h; y++) ink[y * w + x] = 0;
                 }
-                // Usuń bardzo szerokie poziome bloki (kapsuły/tło)
-                const maxRun = Math.max(45, Math.round(h * 1.05));
+
+                // Usuń tylko bardzo szerokie ciągłe poziome plamy (dekoracje/kapsuły, nigdy nie litery)
+                const maxRun = Math.max(70, Math.round(h * 1.65));
                 for (let y = 0; y < h; y++) {
                     const row = y * w; let x = 0;
                     while (x < w) {
@@ -721,7 +619,7 @@
                     }
                 }
 
-                // Usuń odizolowane wąskie śmieci z prawej i lewej krawędzi (np. '.' '?' 's')
+                // Usuń odizolowane wąskie śmieci z prawej krawędzi
                 const colInkAll = new Int32Array(w);
                 for (let x = 0; x < w; x++) { let c = 0; for (let y = 0; y < h; y++) c += ink[y * w + x]; colInkAll[x] = c; }
                 const rightZone = Math.max(12, Math.round(w * 0.045));
@@ -736,7 +634,7 @@
                     }
                 }
 
-                // Projekcja pozioma → rozdzielenie linii tekstu (z przyklejeniem polskich znaków diakrytycznych)
+                // Projekcja pozioma → rozdzielenie linii tekstu
                 const rowInk = new Int32Array(h); let maxRowInk = 0;
                 for (let y = 0; y < h; y++) {
                     const row = y * w; let c = 0;
@@ -802,7 +700,8 @@
                     const ox = Math.max(0, minX - ex), oy = Math.max(0, b.y1 - ey);
                     const ox2 = Math.min(w - 1, maxX + ex), oy2 = Math.min(h - 1, b.y2 + ey);
                     const rw = ox2 - ox + 1, rh = oy2 - oy + 1;
-                    // Usuń także samotne wąskie śmieci przy samej prawej krawędzi TEJ konkretnej linii (naprawa '?' i 's' w #5841!)
+
+                    // Usuń samotne wąskie śmieci przy prawej krawędzi tej linii
                     const lCol = new Int32Array(rw);
                     for (let xx = 0; xx < rw; xx++) {
                         let s = 0; for (let yy = 0; yy < rh; yy++) s += ink[(oy + yy) * w + (ox + xx)];
@@ -815,12 +714,9 @@
                             for (let k = xx - 1; k >= Math.max(0, xx - Math.round(rh * 0.55)); k--) {
                                 if (lCol[k] === 0) gapL++; else break;
                             }
-                            if (gapL >= Math.max(6, Math.round(rh * 0.16))) {
-                                const blobW = rw - xx;
-                                if (blobW < Math.round(rh * 0.65)) {
-                                    for (let dx = xx; dx < rw; dx++) for (let yy = 0; yy < rh; yy++) ink[(oy + yy) * w + (ox + dx)] = 0;
-                                    break;
-                                }
+                            if (gapL >= Math.max(6, Math.round(rh * 0.16)) && (rw - xx) < Math.round(rh * 0.65)) {
+                                for (let dx = xx; dx < rw; dx++) for (let yy = 0; yy < rh; yy++) ink[(oy + yy) * w + (ox + dx)] = 0;
+                                break;
                             }
                         }
                     }
@@ -844,7 +740,6 @@
                 let py = 0;
                 lineEntries.forEach((e, idx) => {
                     ctx.drawImage(e.lp.canvas, 0, py);
-                    // Narysuj różowe ramki wokół wykrytych '#' i '@'
                     for (const sg of e.segs) {
                         if (sg.kind !== "sym") continue;
                         const bx = e.lp.pad + sg.lx0 - 2;
@@ -873,7 +768,7 @@
                 let s = String(lineText || "");
                 s = s.replace(/[©®]([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9_]{2,})/g, "@$1");
                 s = s.replace(/\$(?!USD\b|EUR\b|PLN\b|GBP\b|CHF\b|MLN\b|MLD\b|TYS\b|TYŚ\b)([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9_]{2,})/gi, "#$1");
-                s = s.replace(/(^|\s)[HĦ\$+4#](KLUBREPUBLIKI|REPUBLIKALIVE|TVREPUBLIKA|WSTAJEMY|JEDZIEMY|POJECHALI|NOWYKURS|DZISIAJ|13PIETRO|REWOLWER)\b/gi, "$1#$2");
+                s = s.replace(/(^|\s)[HĦ\$+*4#](KLUBREPUBLIKI|REPUBLIKALIVE|TVREPUBLIKA|WSTAJEMY|JEDZIEMY|POJECHALI|NOWYKURS|DZISIAJ|13PIETRO|BITWAPOLITYCZNA|REWOLWER)\b/gi, "$1#$2");
                 s = s.replace(/\s+[.,?;:|]$/, "");
                 return s;
             }
@@ -893,25 +788,16 @@
                     "W", "Z", "NA", "O", "DO", "OD", "ZE", "PRZEZ", "PO", "DLA",
                     "I", "ORAZ", "A", "ALE", "ŻE", "BY", "JAK"
                 ]);
-                const lines = rawLines
-                    .map(cleanOcrLine)
-                    .filter(l => (l.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length >= 2);
+                const lines = rawLines.map(cleanOcrLine).filter(l => (l.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length >= 2);
                 if (!lines.length) return "";
                 const merged = [lines[0]];
                 for (let i = 1; i < lines.length; i++) {
-                    const nxt = lines[i];
-                    const prev = merged[merged.length - 1];
-                    const prevTrim = prev.trimEnd();
+                    const nxt = lines[i], prev = merged[merged.length - 1], prevTrim = prev.trimEnd();
                     const prevU = prevTrim.toUpperCase();
-                    const prevWords = prevU.split(/\s+/);
-                    const lw = (prevWords[prevWords.length - 1] || "").replace(/[.,:;!?\"']/g, "");
-                    const prevEndsDash = /[-–—]$/.test(prevTrim);
-                    const nxtStartsDash = /^[-–—]/.test(nxt.trimStart());
-                    if (prevEndsDash || nxtStartsDash || prevU.endsWith(",") || contEndings.has(lw)) {
+                    const lw = (prevU.split(/\s+/).pop() || "").replace(/[.,:;!?\"']/g, "");
+                    if (/[-–—]$/.test(prevTrim) || /^[-–—]/.test(nxt.trimStart()) || prevU.endsWith(",") || contEndings.has(lw)) {
                         merged[merged.length - 1] = prevTrim + " " + nxt.trimStart();
-                    } else {
-                        merged.push(nxt);
-                    }
+                    } else merged.push(nxt);
                 }
                 return merged.join(" | ").replace(/\s*\|\s*/g, " | ").replace(/\s+/g, " ").trim();
             }
@@ -922,7 +808,7 @@
                 const t0 = performance.now();
                 localOcrBtn.disabled = true;
                 imgStage.classList.add("scanning");
-                setOcrStatus(tessWorker ? "[OCR v4] Skanowanie z detekcją # i @..." : "[OCR v4] Uruchamianie silnika (tylko pierwszy raz)...", "", true);
+                setOcrStatus(tessWorker ? "[OCR v4.1] Skanowanie z detekcją # i @..." : "[OCR v4.1] Uruchamianie silnika (tylko pierwszy raz)...", "", true);
 
                 try {
                     await loadOcrTemplates(false);
@@ -950,14 +836,10 @@
                                 if (seg.spaceBefore && parts.length) parts.push(" ");
                                 parts.push(seg.sym);
                             } else {
-                                const segCvs = entry.lp.makeSubCanvas(
-                                    entry.lp.ox + seg.lx0, entry.lp.oy,
-                                    entry.lp.ox + seg.lx1, entry.lp.oy + entry.lp.rh - 1
-                                );
+                                const segCvs = entry.lp.makeSubCanvas(entry.lp.ox + seg.lx0, entry.lp.oy, entry.lp.ox + seg.lx1, entry.lp.oy + entry.lp.rh - 1);
                                 const { data } = await worker.recognize(segCvs);
                                 const chunkTxt = String(data.text || "").replace(/\s+/g, " ").trim();
                                 if (chunkTxt) {
-                                    // Jeśli poprzedni element to '#' lub '@' -> sklej BEZ spacji!
                                     const prevPart = parts.length ? parts[parts.length - 1] : "";
                                     if (prevPart && prevPart !== "#" && prevPart !== "@" && prevPart !== " ") parts.push(" ");
                                     parts.push(chunkTxt);
@@ -969,7 +851,6 @@
                     }
 
                     let formatted = joinLinesWithStrictRules(finalLines);
-                    // Bezpiecznik: jeśli było 0 albo 1 linia bez wykrytych symboli, spróbuj PSM 6
                     if (finalLines.length < 2 && foundSyms.length === 0) {
                         await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
                         const { data: fullData } = await worker.recognize(fullPack.canvas);
@@ -986,18 +867,15 @@
                     const symInfo = foundSyms.length ? ` • wykryto symbole: ${foundSyms.join(" ")}` : "";
                     const linesInfo = ` • ${Math.max(1, lineEntries.length)} lin.`;
 
-                    if (!formatted) {
-                        setOcrStatus(`[OCR v4] Nie wykryto tekstu (${elapsed} ms)${tplInfo}`, "err", false);
-                        return;
-                    }
+                    if (!formatted) { setOcrStatus(`[OCR v4.1] Nie wykryto tekstu (${elapsed} ms)${tplInfo}`, "err", false); return; }
                     lastBeforeScanText = ocrInput.value;
                     revertOcrBtn.style.display = "inline-flex";
                     ocrInput.value = formatted;
                     it._draftText = formatted;
                     autoResize();
-                    setOcrStatus(`✓ [OCR v4] Zeskanowano w ${elapsed} ms${linesInfo}${symInfo}${tplInfo}`, "ok", false);
+                    setOcrStatus(`✓ [OCR v4.1] Zeskanowano w ${elapsed} ms${linesInfo}${symInfo}${tplInfo}`, "ok", false);
                 } catch (err) {
-                    setOcrStatus("[OCR v4] Błąd: " + (err.message || err), "err", false);
+                    setOcrStatus("[OCR v4.1] Błąd: " + (err.message || err), "err", false);
                 } finally {
                     imgStage.classList.remove("scanning");
                     localOcrBtn.disabled = false;
@@ -1010,8 +888,7 @@
                 if (lastBeforeScanText !== null) {
                     ocrInput.value = lastBeforeScanText;
                     if (deck[deckIndex]) deck[deckIndex]._draftText = lastBeforeScanText;
-                    autoResize();
-                    revertOcrBtn.style.display = "none";
+                    autoResize(); revertOcrBtn.style.display = "none";
                     setOcrStatus("Przywrócono tekst sprzed skanu.", "", false);
                 }
             };
@@ -1019,16 +896,11 @@
             async function fetchMore() {
                 const r = await rpc("rpc_admin_get_unedited_groups", { p_limit: 40 });
                 totalRem = r.remaining || 0;
-                const incoming = r.items || [];
-                let added = 0;
+                const incoming = r.items || []; let added = 0;
                 for (const item of incoming) {
                     if (!seenIds.has(item.id)) {
-                        seenIds.add(item.id);
-                        item._draftText = item.ocr_text || "";
-                        item._draftType = item.banner_type || "news";
-                        item._slideState = "new";
-                        deck.push(item);
-                        added++;
+                        seenIds.add(item.id); item._draftText = item.ocr_text || ""; item._draftType = item.banner_type || "news"; item._slideState = "new";
+                        deck.push(item); added++;
                     }
                 }
                 return added;
@@ -1037,42 +909,29 @@
             function renderCurrent() {
                 const unreviewedInDeck = deck.filter(x => x._slideState === "new" || x._slideState === "skipped").length;
                 remBadge.textContent = `Slajd ${deck.length ? deckIndex + 1 : 0} / ${deck.length} • Pozostało w bazie: ${Math.max(totalRem, unreviewedInDeck)}`;
-                prevBtn.disabled = deckIndex <= 0;
-                nextBtn.disabled = false;
-
+                prevBtn.disabled = deckIndex <= 0; nextBtn.disabled = false;
                 if (!deck.length) {
                     document.getElementById("actionDock").style.display = "none";
                     document.getElementById("mainArea").innerHTML = `<div class="done-box"><h2 style="margin-bottom:10px;">🎉 Wszystkie paski przejrzane!</h2><p style="color:#94a3b8;margin-bottom:18px;">Nie ma już żadnych nieedytowanych grup pasków.</p><a class="btn" href="./index.html">← Wróć do pasków</a></div>`;
                     return;
                 }
-
                 const it = deck[deckIndex];
                 currentType = it._draftType || it.banner_type || "news";
-                updateTypePills();
-                bannerImg.src = it.image_url;
+                updateTypePills(); bannerImg.src = it.image_url;
                 ocrInput.value = it._draftText !== undefined ? it._draftText : (it.ocr_text || "");
-                lastBeforeScanText = null;
-                revertOcrBtn.style.display = "none";
-                toggleDebugBtn.style.display = "none";
-                ocrDebugPreview.classList.remove("open");
-                setOcrStatus("", "", false);
-                autoResize();
-                openTplBtn.href = `./ocr-templates.html?pasek_id=${it.id}`;
+                lastBeforeScanText = null; revertOcrBtn.style.display = "none";
+                toggleDebugBtn.style.display = "none"; ocrDebugPreview.classList.remove("open");
+                setOcrStatus("", "", false); autoResize(); openTplBtn.href = `./ocr-templates.html?pasek_id=${it.id}`;
 
                 metaBar.innerHTML = "";
                 const l = document.createElement("span");
                 l.innerHTML = `ID <strong>#${it.id}</strong> &bull; <strong>${it.created_at}</strong> &bull; Wystąpień w grupie: <strong>${it.occurrence_count}x</strong>`;
                 const r = document.createElement("span");
                 const statePill = document.createElement("span");
-                const mapLabel = {
-                    new: ["Nieedytowany", ""], skipped: ["Pominięty (do powrotu)", "skipped"],
-                    approved: ["Zapisano: Zatwierdzony", "approved"], pending: ["Zapisano: Moderacja", "pending"], rejected: ["Zapisano: Odrzucony", "rejected"]
-                };
+                const mapLabel = { new: ["Nieedytowany", ""], skipped: ["Pominięty (do powrotu)", "skipped"], approved: ["Zapisano: Zatwierdzony", "approved"], pending: ["Zapisano: Moderacja", "pending"], rejected: ["Zapisano: Odrzucony", "rejected"] };
                 const [lbl, cls] = mapLabel[it._slideState] || mapLabel.new;
-                statePill.className = "slide-status-pill" + (cls ? " " + cls : "");
-                statePill.textContent = lbl;
-                r.appendChild(statePill);
-                metaBar.append(l, r);
+                statePill.className = "slide-status-pill" + (cls ? " " + cls : ""); statePill.textContent = lbl;
+                r.appendChild(statePill); metaBar.append(l, r);
 
                 if (document.activeElement === ocrInput) ocrInput.blur();
                 if (deck[deckIndex + 1]) { const pre = new Image(); pre.src = deck[deckIndex + 1].image_url; }
@@ -1090,10 +949,7 @@
                 }
             }
 
-            function goPrevSlide() {
-                if (busy || deckIndex <= 0) return;
-                deckIndex--; renderCurrent();
-            }
+            function goPrevSlide() { if (busy || deckIndex <= 0) return; deckIndex--; renderCurrent(); }
 
             function setDockBusy(isBusy) {
                 approveBtn.disabled = isBusy; modBtn.disabled = isBusy; rejectBtn.disabled = isBusy;
@@ -1107,21 +963,15 @@
                 const it = deck[deckIndex];
                 const wasAlreadySaved = ["approved", "pending", "rejected"].includes(it._slideState);
                 try {
-                    const res = await rpc("rpc_admin_review_action", {
-                        p_pasek_id: it.id, p_ocr_text: ocrInput.value, p_status: status, p_banner_type: currentType
-                    });
+                    const res = await rpc("rpc_admin_review_action", { p_pasek_id: it.id, p_ocr_text: ocrInput.value, p_status: status, p_banner_type: currentType });
                     if (!res || !res.ok) { setOcrStatus("Błąd zapisu: " + ((res && res.error) || "nieznany błąd"), "err", false); return; }
                     it.ocr_text = ocrInput.value; it._draftText = ocrInput.value;
                     it.banner_type = currentType; it._draftType = currentType;
                     it.status = status; it._slideState = status;
                     if (!wasAlreadySaved) totalRem = Math.max(0, totalRem - 1);
-                    busy = false; setDockBusy(false);
-                    await goNextSlide(false);
-                } catch (err) {
-                    setOcrStatus("Błąd połączenia: " + (err.message || err), "err", false);
-                } finally {
-                    busy = false; setDockBusy(false);
-                }
+                    busy = false; setDockBusy(false); await goNextSlide(false);
+                } catch (err) { setOcrStatus("Błąd połączenia: " + (err.message || err), "err", false); }
+                finally { busy = false; setDockBusy(false); }
             }
 
             document.getElementById("clearOcrBtn").onclick = () => { ocrInput.value = ""; if (deck[deckIndex]) deck[deckIndex]._draftText = ""; autoResize(); ocrInput.focus(); };
@@ -1133,15 +983,11 @@
                 ocrInput.focus(); ocrInput.selectionStart = ocrInput.selectionEnd = start + 3; autoResize();
             };
 
-            prevBtn.onclick = goPrevSlide;
-            nextBtn.onclick = () => goNextSlide(true);
-            approveBtn.onclick = () => submitAction("approved");
-            modBtn.onclick = () => submitAction("pending");
-            rejectBtn.onclick = () => submitAction("rejected");
+            prevBtn.onclick = goPrevSlide; nextBtn.onclick = () => goNextSlide(true);
+            approveBtn.onclick = () => submitAction("approved"); modBtn.onclick = () => submitAction("pending"); rejectBtn.onclick = () => submitAction("rejected");
 
             document.addEventListener("keydown", (e) => {
-                const target = e.target;
-                const isInTextarea = target === ocrInput;
+                const target = e.target, isInTextarea = target === ocrInput;
                 const isNativeInteractive = target && (target.tagName === "BUTTON" || target.tagName === "A" || target.tagName === "SELECT");
                 if (e.key === "Escape" && isInTextarea) { e.preventDefault(); ocrInput.blur(); return; }
                 if ((e.key === "Enter" || e.code === "Enter") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
