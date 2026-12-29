@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Szybka Edycja OCR — Paski Republiki</title>
+    <title>Szybka Edycja OCR v4 — Paski Republiki</title>
     <script src="./config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
     <style>
@@ -25,6 +25,7 @@
         .slide-status-pill.pending { background: rgba(59,130,246,0.2); color: #93c5fd; }
         .slide-status-pill.rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
         .slide-status-pill.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
+        .ver-pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(168,85,247,0.22); border: 1px solid rgba(192,132,252,0.5); color: #e9d5ff; }
         .tpl-count-pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(14,165,233,0.16); border: 1px solid rgba(56,189,248,0.38); color: #7dd3fc; text-decoration: none; }
 
         .img-stage { position: relative; width: 100%; background: #04060a; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
@@ -32,12 +33,7 @@
         .img-stage.scanning { border-color: #38bdf8; box-shadow: 0 0 24px rgba(56,189,248,0.35); }
         .scan-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; background: rgba(14,165,233,0.08); }
         .img-stage.scanning .scan-overlay { opacity: 1; }
-        .scan-beam {
-            position: absolute; top: 0; bottom: 0; width: 16%;
-            background: linear-gradient(90deg, transparent, rgba(56,189,248,0.55), rgba(255,255,255,0.6), rgba(56,189,248,0.55), transparent);
-            filter: blur(1px);
-            transform: translateX(-120%);
-        }
+        .scan-beam { position: absolute; top: 0; bottom: 0; width: 16%; background: linear-gradient(90deg, transparent, rgba(56,189,248,0.55), rgba(255,255,255,0.6), rgba(56,189,248,0.55), transparent); filter: blur(1px); transform: translateX(-120%); }
         .img-stage.scanning .scan-beam { animation: scanSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
         @keyframes scanSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(720%); } }
         .ocr-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); border-top-color: #38bdf8; display: inline-block; animation: spin 0.55s linear infinite; }
@@ -75,7 +71,10 @@
 </head>
 <body>
     <header class="topbar">
-        <div style="font-size:17px;font-weight:800;">⚡ Szybka edycja nieedytowanych pasków</div>
+        <div style="font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;">
+            <span>⚡ Szybka edycja nieedytowanych pasków</span>
+            <span class="ver-pill">OCR v4</span>
+        </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <a href="./ocr-templates.html" class="tpl-count-pill" id="tplCountPill">🎯 Szablony: ...</a>
             <span id="remBadge" style="font-size:13px;color:#fcd34d;font-weight:700;margin:0 4px;">Ładowanie...</span>
@@ -93,12 +92,12 @@
             <textarea id="ocrInput" class="ocr-ta" rows="2" placeholder="Wpisz lub popraw tekst OCR..."></textarea>
             <div class="ocr-status-line" id="ocrStatusLine"></div>
             <div class="ocr-debug-preview" id="ocrDebugPreview">
-                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Obraz przekazany do lokalnego OCR (ekstrakcja barwna, bez przeciętych liter, podział na linie):</div>
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Podgląd OCR v4 — różowe ramki oznaczają symbole <strong>#</strong> i <strong>@</strong> rozpoznane pikselowo przed wysłaniem do Tesseracta:</div>
                 <img id="ocrDebugImg" alt="Podgląd OCR">
             </div>
             <div class="helper-row">
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                    <button type="button" class="btn btn-ocr" id="localOcrBtn">⚡ Skanuj lokalnie (OCR)</button>
+                    <button type="button" class="btn btn-ocr" id="localOcrBtn">⚡ Skanuj lokalnie (OCR v4)</button>
                     <button type="button" class="btn" id="toggleDebugBtn" style="display:none;">👁️ Podgląd wyciętego</button>
                     <button type="button" class="btn" id="revertOcrBtn" style="display:none;">↩ Cofnij skan</button>
                     <button type="button" class="btn" id="clearOcrBtn">🧹 Wyczyść</button>
@@ -259,9 +258,7 @@
                 if (tessWorker) return tessWorker;
                 if (tessPromise) return tessPromise;
                 tessPromise = (async () => {
-                    for (let i = 0; i < 80 && !window.Tesseract; i++) {
-                        await new Promise(r => setTimeout(r, 100));
-                    }
+                    for (let i = 0; i < 80 && !window.Tesseract; i++) await new Promise(r => setTimeout(r, 100));
                     if (!window.Tesseract) throw new Error("Nie udało się załadować silnika Tesseract.js");
                     const w = await window.Tesseract.createWorker("pol", 1, { cacheMethod: "write" });
                     await w.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
@@ -289,13 +286,11 @@
                 const fw = imgCanvas.width, fh = imgCanvas.height;
                 const mx = Number(marker.x || 0), my = Number(marker.y || 0);
                 const mw = Math.max(0.005, Number(marker.w || 0.05)), mh = Math.max(0.005, Number(marker.h || 0.1));
-
                 const refLum = new Float32Array(144);
                 let refMean = 0;
                 for (let i = 0; i < 144; i++) {
                     const l = 0.299 * ref[i * 3] + 0.587 * ref[i * 3 + 1] + 0.114 * ref[i * 3 + 2];
-                    refLum[i] = l;
-                    refMean += l;
+                    refLum[i] = l; refMean += l;
                 }
                 refMean /= 144;
                 let refVar = 0;
@@ -305,7 +300,6 @@
                 const tmp = document.createElement("canvas");
                 tmp.width = 12; tmp.height = 12;
                 const tctx = tmp.getContext("2d", { willReadFrequently: true });
-
                 let best = 0;
                 for (const dx of [0, -0.015, 0.015]) {
                     for (const dy of [0, -0.025, 0.025]) {
@@ -315,15 +309,13 @@
                         const y2 = Math.max(y1 + 1, Math.min(fh, Math.round((my + dy + mh) * fh)));
                         tctx.drawImage(imgCanvas, x1, y1, x2 - x1, y2 - y1, 0, 0, 12, 12);
                         const data = tctx.getImageData(0, 0, 12, 12).data;
-
                         let absSum = 0, candMean = 0;
                         const candLum = new Float32Array(144);
                         for (let i = 0; i < 144; i++) {
                             const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
                             absSum += Math.abs(r - ref[i * 3]) + Math.abs(g - ref[i * 3 + 1]) + Math.abs(b - ref[i * 3 + 2]);
                             const l = 0.299 * r + 0.587 * g + 0.114 * b;
-                            candLum[i] = l;
-                            candMean += l;
+                            candLum[i] = l; candMean += l;
                         }
                         candMean /= 144;
                         const colorSim = 1 - absSum / (144 * 3 * 255);
@@ -352,22 +344,15 @@
                     if (!markers.length) continue;
                     const mode = tpl.match_mode === "any" ? "any" : "all";
                     const scores = markers.map(m => ({
-                        marker: m,
-                        score: markerSimilarity(srcCanvas, m),
+                        marker: m, score: markerSimilarity(srcCanvas, m),
                         thr: Number(m.threshold || tpl.threshold || 0.72)
                     }));
                     const matchedCount = scores.filter(s => s.score >= s.thr).length;
                     const isHit = mode === "any" ? matchedCount >= 1 : matchedCount === markers.length;
-                    const summaryScore = mode === "any"
-                        ? Math.max(...scores.map(s => s.score))
-                        : Math.min(...scores.map(s => s.score));
+                    const summaryScore = mode === "any" ? Math.max(...scores.map(s => s.score)) : Math.min(...scores.map(s => s.score));
                     const avgThr = Number(tpl.threshold || scores[0].thr || 0.72);
-                    if (isHit) {
-                        return { template: tpl, score: summaryScore, masksCount: markers.filter(m => m.mask_out !== false).length, bestMiss: null };
-                    }
-                    if (!bestMiss || summaryScore > bestMiss.score) {
-                        bestMiss = { name: tpl.name, score: summaryScore, thr: avgThr };
-                    }
+                    if (isHit) return { template: tpl, score: summaryScore, masksCount: markers.filter(m => m.mask_out !== false).length, bestMiss: null };
+                    if (!bestMiss || summaryScore > bestMiss.score) bestMiss = { name: tpl.name, score: summaryScore, thr: avgThr };
                 }
                 return { template: null, score: 0, masksCount: 0, bestMiss };
             }
@@ -376,8 +361,7 @@
                 const tmp = new Float32Array(w * h);
                 const dst = new Float32Array(w * h);
                 for (let y = 0; y < h; y++) {
-                    const row = y * w;
-                    let sum = 0, cnt = 0;
+                    const row = y * w; let sum = 0, cnt = 0;
                     for (let x = 0; x <= Math.min(rx, w - 1); x++) { sum += src[row + x]; cnt++; }
                     for (let x = 0; x < w; x++) {
                         tmp[row + x] = sum / cnt;
@@ -398,8 +382,229 @@
             }
 
             // =========================================================================
-            // PANCERNY, NIEPRZECIĘTY OCR Z EKSTRAKCJĄ BARWNĄ (whiteScore)
-            // Białe litery na czerwonym / granatowym / niebieskim tle są w 100% LITE!
+            // DETEKTOR '#' I '@' NA SUROWEJ MASCE BINARNEJ (ZERO ZGADYWANIA!)
+            // =========================================================================
+            function countRuns(arr) {
+                let runs = 0, inRun = false;
+                for (let i = 0; i < arr.length; i++) {
+                    if (arr[i]) { if (!inRun) { runs++; inRun = true; } }
+                    else inRun = false;
+                }
+                return runs;
+            }
+
+            function countInteriorHoles(ink, w, h, gx0, gy0, gw, gh) {
+                // BFS od ramki zewnętrznej (1px białej ramki) — liczy odizolowane dziury wewnątrz znaku
+                const pw = gw + 2, ph = gh + 2;
+                const vis = new Uint8Array(pw * ph);
+                const q = new Int32Array(pw * ph);
+                let head = 0, tail = 0;
+                const push = (px, py) => {
+                    const idx = py * pw + px;
+                    if (vis[idx]) return;
+                    if (px > 0 && px < pw - 1 && py > 0 && py < ph - 1) {
+                        if (ink[(gy0 + py - 1) * w + (gx0 + px - 1)]) return;
+                    }
+                    vis[idx] = 1;
+                    q[tail++] = idx;
+                };
+                for (let x = 0; x < pw; x++) { push(x, 0); push(x, ph - 1); }
+                for (let y = 0; y < ph; y++) { push(0, y); push(pw - 1, y); }
+                while (head < tail) {
+                    const cur = q[head++];
+                    const px = cur % pw, py = (cur - px) / pw;
+                    if (px > 0) push(px - 1, py);
+                    if (px < pw - 1) push(px + 1, py);
+                    if (py > 0) push(px, py - 1);
+                    if (py < ph - 1) push(px, py + 1);
+                }
+                // Policz spójne białe komponenty nieodwiedzone z zewnątrz (dziury wewnętrzne)
+                const minHoleArea = Math.max(8, Math.round(gw * gh * 0.018));
+                let holes = 0;
+                for (let py = 1; py < ph - 1; py++) {
+                    for (let px = 1; px < pw - 1; px++) {
+                        const idx = py * pw + px;
+                        if (vis[idx] || ink[(gy0 + py - 1) * w + (gx0 + px - 1)]) continue;
+                        let area = 0;
+                        let h2 = tail;
+                        vis[idx] = 1;
+                        q[tail++] = idx;
+                        while (h2 < tail) {
+                            const cur = q[h2++];
+                            area++;
+                            const cx = cur % pw, cy = (cur - cx) / pw;
+                            const nbs = [
+                                cx > 1 ? cur - 1 : -1, cx < pw - 2 ? cur + 1 : -1,
+                                cy > 1 ? cur - pw : -1, cy < ph - 2 ? cur + pw : -1
+                            ];
+                            for (let k = 0; k < 4; k++) {
+                                const ni = nbs[k];
+                                if (ni < 0 || vis[ni]) continue;
+                                const nx = ni % pw, ny = (ni - nx) / pw;
+                                if (ink[(gy0 + ny - 1) * w + (gx0 + nx - 1)]) continue;
+                                vis[ni] = 1;
+                                q[tail++] = ni;
+                            }
+                        }
+                        if (area >= minHoleArea) holes++;
+                    }
+                }
+                return holes;
+            }
+
+            function classifyGlyphBitmap(ink, w, h, gx0, gy0, gx1, gy1, lineH) {
+                const gw = gx1 - gx0 + 1;
+                const gh = gy1 - gy0 + 1;
+                if (gw < 16 || gh < Math.round(lineH * 0.62)) return null;
+                const aspect = gw / gh;
+                if (aspect < 0.42 || aspect > 1.38) return null;
+
+                const rowSliceHas = (ry, thrFrac) => {
+                    const yy = Math.max(gy0, Math.min(gy1, gy0 + Math.round(ry * (gh - 1))));
+                    const arr = new Uint8Array(gw);
+                    for (let x = 0; x < gw; x++) arr[x] = ink[yy * w + gx0 + x];
+                    return countRuns(arr);
+                };
+                const colSliceHas = (rx) => {
+                    const xx = Math.max(gx0, Math.min(gx1, gx0 + Math.round(rx * (gw - 1))));
+                    const arr = new Uint8Array(gh);
+                    for (let y = 0; y < gh; y++) arr[y] = ink[(gy0 + y) * w + xx];
+                    return countRuns(arr);
+                };
+                const bandHRuns = (ryStart, ryEnd) => {
+                    let best = 0;
+                    for (let r = ryStart; r <= ryEnd; r += 0.04) best = Math.max(best, rowSliceHas(r));
+                    return best;
+                };
+                const bandVRuns = (rxStart, rxEnd) => {
+                    let best = 0;
+                    for (let c = rxStart; c <= rxEnd; c += 0.04) best = Math.max(best, colSliceHas(c));
+                    return best;
+                };
+                const density = (rx0, ry0, rx1, ry1) => {
+                    const xA = gx0 + Math.floor(rx0 * gw), xB = Math.max(xA + 1, gx0 + Math.ceil(rx1 * gw));
+                    const yA = gy0 + Math.floor(ry0 * gh), yB = Math.max(yA + 1, gy0 + Math.ceil(ry1 * gh));
+                    let sum = 0, tot = 0;
+                    for (let y = yA; y < yB && y <= gy1; y++) {
+                        for (let x = xA; x < xB && x <= gx1; x++) { sum += ink[y * w + x]; tot++; }
+                    }
+                    return tot ? sum / tot : 0;
+                };
+
+                const holes = countInteriorHoles(ink, w, h, gx0, gy0, gw, gh);
+
+                // === TEST '#' ===
+                // Unikalna topologia: 1 zamknięta dziura w środku + po 2 nóżki/belki z KAŻDEJ z 4 stron!
+                if (aspect >= 0.48 && aspect <= 1.25 && holes === 1) {
+                    const topLegs = bandHRuns(0.05, 0.22);
+                    const botLegs = bandHRuns(0.78, 0.95);
+                    const lftBars = bandVRuns(0.06, 0.24);
+                    const rgtBars = bandVRuns(0.76, 0.94);
+                    if (topLegs >= 2 && botLegs >= 2 && lftBars >= 2 && rgtBars >= 2) {
+                        return "#";
+                    }
+                }
+
+                // === TEST '@' ===
+                // Zaokrąglony kwadrat, zewnętrzny pierścień ze wszystkich 4 stron + wewnętrzna spirala 'a'
+                // (≥ 4 przejścia w poziomie LUB ≥ 3 w poziomie i ≥ 4 w pionie + dużo atramentu w środku)
+                if (aspect >= 0.62 && aspect <= 1.38 && gh >= Math.round(lineH * 0.72)) {
+                    const hMid = [rowSliceHas(0.42), rowSliceHas(0.50), rowSliceHas(0.58)];
+                    const vMid = [colSliceHas(0.42), colSliceHas(0.50), colSliceHas(0.58)];
+                    const hMax = Math.max(...hMid);
+                    const vMax = Math.max(...vMid);
+                    const hSum = hMid.reduce((a, b) => a + b, 0);
+                    const vSum = vMid.reduce((a, b) => a + b, 0);
+                    const ctrD = density(0.32, 0.28, 0.68, 0.72);
+                    const topD = density(0.25, 0.0, 0.75, 0.14);
+                    const botD = density(0.25, 0.86, 0.75, 1.0);
+                    const lftD = density(0.0, 0.25, 0.16, 0.75);
+                    const rgtD = density(0.84, 0.25, 1.0, 0.75);
+                    const hasRing = topD >= 0.22 && botD >= 0.20 && lftD >= 0.22 && rgtD >= 0.15;
+                    if (hasRing && ctrD >= 0.28 && ((hMax >= 4 && vMax >= 3) || (hSum >= 10 && vSum >= 9))) {
+                        return "@";
+                    }
+                }
+                return null;
+            }
+
+            // Skanuje początek każdego słowa w wierszu i dzieli obraz na segmenty [tekst | '#' | '@' | tekst]
+            function detectSymbolsAndSegmentLine(lp) {
+                const { ink, w, ox, oy, rw, rh } = lp;
+                const colInk = new Int32Array(rw);
+                for (let x = 0; x < rw; x++) {
+                    let c = 0;
+                    for (let y = 0; y < rh; y++) c += ink[(oy + y) * w + (ox + x)];
+                    colInk[x] = c;
+                }
+                // Znajdź oddzielne glify wg kolumn
+                const glyphs = [];
+                let x = 0;
+                while (x < rw) {
+                    if (colInk[x] === 0) { x++; continue; }
+                    let x2 = x;
+                    while (x2 < rw && colInk[x2] > 0) x2++;
+                    glyphs.push({ lx0: x, lx1: x2 - 1 });
+                    x = x2;
+                }
+                if (!glyphs.length) return [{ kind: "img", lx0: 0, lx1: rw - 1 }];
+
+                const spaceGap = Math.max(8, Math.round(rh * 0.20));
+                const detectedSymbols = [];
+                for (let i = 0; i < glyphs.length; i++) {
+                    const g = glyphs[i];
+                    const isWordStart = (i === 0) || ((g.lx0 - glyphs[i - 1].lx1) >= spaceGap);
+                    if (!isWordStart) continue;
+                    // Znak musi mieć po sobie coś jeszcze w tej samej linii (np. #KLUB, #13PIETRO, @JUREK, #REWOLWER)
+                    if (i === glyphs.length - 1) continue;
+                    const gapAfter = glyphs[i + 1].lx0 - g.lx1;
+                    if (gapAfter >= spaceGap * 1.4) continue; // samotny znak oddzielony dużą spacją — zostaw Tesseractowi
+
+                    // Wytnij górę i dół tego konkretnego glifu
+                    const gx0 = ox + g.lx0, gx1 = ox + g.lx1;
+                    let gy0 = oy, gy1 = oy + rh - 1;
+                    while (gy0 < gy1) {
+                        let c = 0; for (let xx = gx0; xx <= gx1; xx++) c += ink[gy0 * w + xx];
+                        if (c > 0) break; gy0++;
+                    }
+                    while (gy1 > gy0) {
+                        let c = 0; for (let xx = gx0; xx <= gx1; xx++) c += ink[gy1 * w + xx];
+                        if (c > 0) break; gy1--;
+                    }
+                    const sym = classifyGlyphBitmap(ink, w, lp.h, gx0, gy0, gx1, gy1, rh);
+                    if (sym) {
+                        detectedSymbols.push({
+                            sym, lx0: g.lx0, lx1: g.lx1, gy0, gy1,
+                            hasSpaceBefore: i > 0 && (g.lx0 - glyphs[i - 1].lx1) >= spaceGap
+                        });
+                    }
+                }
+
+                if (!detectedSymbols.length) return [{ kind: "img", lx0: 0, lx1: rw - 1 }];
+
+                // Zbuduj naprzemienne segmenty: [obraz] [sym '#'/'@'] [obraz]...
+                const segs = [];
+                let cursor = 0;
+                for (const ds of detectedSymbols) {
+                    if (ds.lx0 > cursor + 4) {
+                        // Sprawdź czy w segmencie przed symbolem jest realny atrament
+                        let hasInk = false;
+                        for (let xx = cursor; xx < ds.lx0; xx++) if (colInk[xx] > 0) { hasInk = true; break; }
+                        if (hasInk) segs.push({ kind: "img", lx0: cursor, lx1: ds.lx0 - 1 });
+                    }
+                    segs.push({ kind: "sym", sym: ds.sym, lx0: ds.lx0, lx1: ds.lx1, gy0: ds.gy0, gy1: ds.gy1, spaceBefore: ds.hasSpaceBefore });
+                    cursor = ds.lx1 + 1;
+                }
+                if (cursor < rw - 4) {
+                    let hasInk = false;
+                    for (let xx = cursor; xx < rw; xx++) if (colInk[xx] > 0) { hasInk = true; break; }
+                    if (hasInk) segs.push({ kind: "img", lx0: cursor, lx1: rw - 1 });
+                }
+                return segs;
+            }
+
+            // =========================================================================
+            // PANCERNY PREPROCESSING: whiteScore + usuwanie ramek/śmieci + linie
             // =========================================================================
             function buildCleanBinaryAndLines(srcCanvas, tpl) {
                 const fw = srcCanvas.width, fh = srcCanvas.height;
@@ -413,21 +618,17 @@
                 cropped.width = cw; cropped.height = ch;
                 cropped.getContext("2d", { willReadFrequently: true }).drawImage(srcCanvas, cx, cy, cw, ch, 0, 0, cw, ch);
 
-                // Większa skala dla małych pasków → ostre detale znaków '#' i '@'
                 const scale = ch < 95 ? 2.5 : (ch < 130 ? 2 : 1.5);
                 const w = Math.max(24, Math.round(cw * scale));
                 const h = Math.max(24, Math.round(ch * scale));
                 const scaled = document.createElement("canvas");
                 scaled.width = w; scaled.height = h;
                 const sctx = scaled.getContext("2d", { willReadFrequently: true });
-                sctx.imageSmoothingEnabled = true;
-                sctx.imageSmoothingQuality = "high";
+                sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high";
                 sctx.drawImage(cropped, 0, 0, cw, ch, 0, 0, w, h);
 
-                const imgData = sctx.getImageData(0, 0, w, h);
-                const d = imgData.data;
+                const d = sctx.getImageData(0, 0, w, h).data;
                 const total = w * h;
-
                 const isMasked = new Uint8Array(total);
                 if (tpl && Array.isArray(tpl.markers)) {
                     for (const m of tpl.markers) {
@@ -443,13 +644,10 @@
                     }
                 }
 
-                // 1) Oblicz whiteScore = min(R,G,B) - 0.55 * (max - min)
-                //    Białe litery: ~245, czerwone/granatowe/żółte tło i niebieskie błyski: ~0!
                 const whiteScore = new Float32Array(total);
                 const wHist = new Int32Array(256);
                 const lum = new Float32Array(total);
                 let unmasked = 0, veryWhiteCnt = 0;
-
                 for (let i = 0, p = 0; p < total; i += 4, p++) {
                     const r = d[i], g = d[i + 1], b = d[i + 2];
                     lum[p] = 0.299 * r + 0.587 * g + 0.114 * b;
@@ -458,20 +656,17 @@
                     const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
                     const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
                     const ws = Math.max(0, Math.min(255, Math.round(mn - 0.55 * (mx - mn))));
-                    whiteScore[p] = ws;
-                    wHist[ws]++;
+                    whiteScore[p] = ws; wHist[ws]++;
                     if (ws >= 140) veryWhiteCnt++;
                 }
                 unmasked = Math.max(1, unmasked);
                 const pctDesc = (hist, q) => {
-                    const target = Math.max(1, Math.floor(unmasked * q));
-                    let acc = 0;
+                    const target = Math.max(1, Math.floor(unmasked * q)); let acc = 0;
                     for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= target) return v; }
                     return 0;
                 };
                 const pctAsc = (hist, q) => {
-                    const target = Math.max(1, Math.floor(unmasked * q));
-                    let acc = 0;
+                    const target = Math.max(1, Math.floor(unmasked * q)); let acc = 0;
                     for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= target) return v; }
                     return 0;
                 };
@@ -481,113 +676,79 @@
                 const ink = new Uint8Array(total);
 
                 if (whiteRatio >= 0.025 && whiteRatio <= 0.55 && wPeak >= 175) {
-                    // ZŁOTA ŚCIEŻKA TV: białe litery na kolorowym/ciemnym tle (ZERO przecięć liter!)
                     const bgMed = pctAsc(wHist, 0.45);
                     const thr = Math.max(92, Math.min(148, bgMed + (wPeak - bgMed) * 0.44));
-                    for (let p = 0; p < total; p++) {
-                        if (!isMasked[p] && whiteScore[p] >= thr) ink[p] = 1;
-                    }
+                    for (let p = 0; p < total; p++) if (!isMasked[p] && whiteScore[p] >= thr) ink[p] = 1;
                 } else {
-                    // ŚCIEŻKA ZAPASOWA: ciemne litery na jasnym/żółtym/białym tle
-                    const rx = Math.max(20, Math.round(h * 0.42));
-                    const ry = Math.max(18, Math.round(h * 0.35));
+                    const rx = Math.max(20, Math.round(h * 0.42)), ry = Math.max(18, Math.round(h * 0.35));
                     const bg = boxBlurSep(lum, w, h, rx, ry);
-                    const darkDiff = new Float32Array(total);
-                    const dHist = new Int32Array(256);
+                    const darkDiff = new Float32Array(total); const dHist = new Int32Array(256);
                     for (let p = 0; p < total; p++) {
                         if (isMasked[p]) continue;
                         const df = Math.max(0, Math.min(255, Math.round(bg[p] - lum[p])));
-                        darkDiff[p] = df;
-                        dHist[df]++;
+                        darkDiff[p] = df; dHist[df]++;
                     }
                     const dPeak = pctDesc(dHist, 0.01);
                     const thr = Math.max(36, Math.min(110, dPeak * 0.44));
-                    for (let p = 0; p < total; p++) {
-                        if (!isMasked[p] && darkDiff[p] >= thr) ink[p] = 1;
-                    }
+                    for (let p = 0; p < total; p++) if (!isMasked[p] && darkDiff[p] >= thr) ink[p] = 1;
                 }
 
-                // 2) Usuń cienkie poziome linie ramek przy krawędziach
+                // Usuń cienkie poziome linie ramek przy krawędziach
                 for (let y = 0; y < h; y++) {
-                    const row = y * w;
-                    let cnt = 0, unm = 0;
-                    for (let x = 0; x < w; x++) {
-                        if (isMasked[row + x]) continue;
-                        unm++; if (ink[row + x]) cnt++;
-                    }
+                    const row = y * w; let cnt = 0, unm = 0;
+                    for (let x = 0; x < w; x++) { if (!isMasked[row + x]) { unm++; if (ink[row + x]) cnt++; } }
                     const isEdge = (y < Math.round(h * 0.06) || y > Math.round(h * 0.94));
                     if (unm > 0 && (cnt / unm > 0.56 || (isEdge && cnt / unm > 0.25))) {
                         for (let x = 0; x < w; x++) ink[row + x] = 0;
                     }
                 }
-
-                // 3) Usuń pionowe paski ramek na skrajnych 2.5% lewej/prawej krawędzi (np. biała ramka z prawej → brak '.')
-                const edgeX = Math.max(3, Math.round(w * 0.025));
+                // Usuń pionowe linie ramek na skrajnych 2.8%
+                const edgeX = Math.max(4, Math.round(w * 0.028));
                 for (let x = 0; x < w; x++) {
                     if (x >= edgeX && x < w - edgeX) continue;
-                    let cnt = 0;
-                    for (let y = 0; y < h; y++) cnt += ink[y * w + x];
-                    if (cnt > h * 0.22) {
-                        for (let y = 0; y < h; y++) ink[y * w + x] = 0;
-                    }
+                    let cnt = 0; for (let y = 0; y < h; y++) cnt += ink[y * w + x];
+                    if (cnt > h * 0.18) for (let y = 0; y < h; y++) ink[y * w + x] = 0;
                 }
-
-                // 4) Usuń bardzo szerokie ciągłe poziome bloki (nie są literami)
+                // Usuń bardzo szerokie poziome bloki (kapsuły/tło)
                 const maxRun = Math.max(45, Math.round(h * 1.05));
                 for (let y = 0; y < h; y++) {
-                    const row = y * w;
-                    let x = 0;
+                    const row = y * w; let x = 0;
                     while (x < w) {
                         if (!ink[row + x]) { x++; continue; }
-                        let x2 = x;
-                        while (x2 < w && ink[row + x2]) x2++;
+                        let x2 = x; while (x2 < w && ink[row + x2]) x2++;
                         if (x2 - x > maxRun) for (let k = x; k < x2; k++) ink[row + k] = 0;
                         x = x2;
                     }
                 }
 
-                // 5) Usuń odizolowane mikro-śmieci na skrajnych 3.5% z prawej/lewej oddzielone przerwą
-                const edgeZone = Math.max(8, Math.round(w * 0.035));
-                const colInk = new Int32Array(w);
-                for (let x = 0; x < w; x++) {
-                    let c = 0;
-                    for (let y = 0; y < h; y++) c += ink[y * w + x];
-                    colInk[x] = c;
-                }
-                // Prawa krawędź
-                for (let x = w - edgeZone; x < w; x++) {
-                    if (colInk[x] > 0) {
-                        let gapLeft = 0;
-                        for (let k = x - 1; k >= Math.max(0, x - 20); k--) {
-                            if (colInk[k] === 0) gapLeft++;
-                            else break;
-                        }
-                        if (gapLeft >= 6) {
+                // Usuń odizolowane wąskie śmieci z prawej i lewej krawędzi (np. '.' '?' 's')
+                const colInkAll = new Int32Array(w);
+                for (let x = 0; x < w; x++) { let c = 0; for (let y = 0; y < h; y++) c += ink[y * w + x]; colInkAll[x] = c; }
+                const rightZone = Math.max(12, Math.round(w * 0.045));
+                for (let x = w - rightZone; x < w; x++) {
+                    if (colInkAll[x] > 0) {
+                        let gapL = 0;
+                        for (let k = x - 1; k >= Math.max(0, x - 28); k--) { if (colInkAll[k] === 0) gapL++; else break; }
+                        if (gapL >= 8) {
                             for (let xx = x; xx < w; xx++) for (let yy = 0; yy < h; yy++) ink[yy * w + xx] = 0;
                             break;
                         }
                     }
                 }
 
-                // 6) Projekcja pozioma → rozdzielenie linii tekstu (z przyklejeniem Ü, Ó, Ć, Ś, Ń, Ż, Ź, Ą, Ę)
-                const rowInk = new Int32Array(h);
-                let maxRowInk = 0;
+                // Projekcja pozioma → rozdzielenie linii tekstu (z przyklejeniem polskich znaków diakrytycznych)
+                const rowInk = new Int32Array(h); let maxRowInk = 0;
                 for (let y = 0; y < h; y++) {
-                    const row = y * w;
-                    let c = 0;
+                    const row = y * w; let c = 0;
                     for (let x = 0; x < w; x++) c += ink[row + x];
-                    rowInk[y] = c;
-                    if (c > maxRowInk) maxRowInk = c;
+                    rowInk[y] = c; if (c > maxRowInk) maxRowInk = c;
                 }
                 const rowThr = Math.max(8, Math.round(maxRowInk * 0.05));
-                let rawBands = [];
-                let y = 0;
+                const rawBands = []; let y = 0;
                 while (y < h) {
                     if (rowInk[y] < rowThr) { y++; continue; }
-                    let y2 = y;
-                    while (y2 < h && rowInk[y2] >= rowThr) y2++;
-                    rawBands.push({ y1: y, y2: y2 - 1, h: y2 - y });
-                    y = y2;
+                    let y2 = y; while (y2 < h && rowInk[y2] >= rowThr) y2++;
+                    rawBands.push({ y1: y, y2: y2 - 1, h: y2 - y }); y = y2;
                 }
                 const maxBandH = rawBands.reduce((a, b) => Math.max(a, b.h), 0);
                 const maxDiacGap = Math.max(10, Math.round(h * 0.09));
@@ -599,227 +760,132 @@
                         const prevTiny = prev.h <= Math.max(10, Math.round(maxBandH * 0.42));
                         const currTiny = b.h <= Math.max(10, Math.round(maxBandH * 0.42));
                         if (gap <= 2 || ((prevTiny || currTiny) && gap <= maxDiacGap)) {
-                            prev.y2 = b.y2; prev.h = prev.y2 - prev.y1 + 1;
-                            continue;
+                            prev.y2 = b.y2; prev.h = prev.y2 - prev.y1 + 1; continue;
                         }
                     }
                     bands.push(Object.assign({}, b));
                 }
                 bands = bands.filter(b => {
-                    let sumI = 0;
-                    for (let yy = b.y1; yy <= b.y2; yy++) sumI += rowInk[yy];
+                    let sumI = 0; for (let yy = b.y1; yy <= b.y2; yy++) sumI += rowInk[yy];
                     return b.h >= Math.max(10, Math.round(h * 0.09)) && sumI >= Math.max(140, Math.round(maxRowInk * 1.4));
                 });
 
                 const pad = 18;
-                const makePack = (rx1, ry1, rx2, ry2) => {
-                    const rw = Math.max(8, rx2 - rx1 + 1);
-                    const rh = Math.max(8, ry2 - ry1 + 1);
+                const makeSubCanvas = (rx1, ry1, rx2, ry2) => {
+                    const rw = Math.max(6, rx2 - rx1 + 1), rh = Math.max(6, ry2 - ry1 + 1);
                     const c = document.createElement("canvas");
                     c.width = rw + pad * 2; c.height = rh + pad * 2;
                     const cctx = c.getContext("2d");
-                    cctx.fillStyle = "#ffffff";
-                    cctx.fillRect(0, 0, c.width, c.height);
-                    const id = cctx.createImageData(rw, rh);
-                    const out = id.data;
+                    cctx.fillStyle = "#ffffff"; cctx.fillRect(0, 0, c.width, c.height);
+                    const id = cctx.createImageData(rw, rh); const out = id.data;
                     for (let yy = 0; yy < rh; yy++) {
                         const sRow = (ry1 + yy) * w;
                         for (let xx = 0; xx < rw; xx++) {
                             const v = ink[sRow + rx1 + xx] ? 0 : 255;
                             const o = (yy * rw + xx) * 4;
-                            out[o] = out[o + 1] = out[o + 2] = v;
-                            out[o + 3] = 255;
+                            out[o] = out[o + 1] = out[o + 2] = v; out[o + 3] = 255;
                         }
                     }
                     cctx.putImageData(id, pad, pad);
-                    return { canvas: c, ink, w, h, ox: rx1, oy: ry1, rw, rh, pad };
+                    return c;
                 };
 
-                const fullPack = makePack(0, 0, w - 1, h - 1);
                 const linePacks = [];
                 for (const b of bands) {
                     let minX = w, maxX = 0;
                     for (let yy = b.y1; yy <= b.y2; yy++) {
                         const row = yy * w;
-                        for (let xx = 0; xx < w; xx++) {
-                            if (ink[row + xx]) {
-                                if (xx < minX) minX = xx;
-                                if (xx > maxX) maxX = xx;
+                        for (let xx = 0; xx < w; xx++) if (ink[row + xx]) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; }
+                    }
+                    if (maxX <= minX + 4) continue;
+                    const ex = Math.max(6, Math.round(b.h * 0.22)), ey = Math.max(4, Math.round(b.h * 0.14));
+                    const ox = Math.max(0, minX - ex), oy = Math.max(0, b.y1 - ey);
+                    const ox2 = Math.min(w - 1, maxX + ex), oy2 = Math.min(h - 1, b.y2 + ey);
+                    const rw = ox2 - ox + 1, rh = oy2 - oy + 1;
+                    // Usuń także samotne wąskie śmieci przy samej prawej krawędzi TEJ konkretnej linii (naprawa '?' i 's' w #5841!)
+                    const lCol = new Int32Array(rw);
+                    for (let xx = 0; xx < rw; xx++) {
+                        let s = 0; for (let yy = 0; yy < rh; yy++) s += ink[(oy + yy) * w + (ox + xx)];
+                        lCol[xx] = s;
+                    }
+                    const rTail = Math.max(8, Math.round(rh * 0.75));
+                    for (let xx = Math.max(0, rw - rTail); xx < rw; xx++) {
+                        if (lCol[xx] > 0) {
+                            let gapL = 0;
+                            for (let k = xx - 1; k >= Math.max(0, xx - Math.round(rh * 0.55)); k--) {
+                                if (lCol[k] === 0) gapL++; else break;
+                            }
+                            if (gapL >= Math.max(6, Math.round(rh * 0.16))) {
+                                const blobW = rw - xx;
+                                if (blobW < Math.round(rh * 0.65)) {
+                                    for (let dx = xx; dx < rw; dx++) for (let yy = 0; yy < rh; yy++) ink[(oy + yy) * w + (ox + dx)] = 0;
+                                    break;
+                                }
                             }
                         }
                     }
-                    if (maxX <= minX + 4) continue;
-                    const ex = Math.max(6, Math.round(b.h * 0.22));
-                    const ey = Math.max(4, Math.round(b.h * 0.14));
-                    linePacks.push(makePack(
-                        Math.max(0, minX - ex), Math.max(0, b.y1 - ey),
-                        Math.min(w - 1, maxX + ex), Math.min(h - 1, b.y2 + ey)
-                    ));
+
+                    linePacks.push({ ink, w, h, ox, oy, rw, rh, pad, canvas: makeSubCanvas(ox, oy, ox2, oy2), makeSubCanvas });
                 }
 
-                let previewCanvas = fullPack.canvas;
-                if (linePacks.length >= 1) {
-                    const maxW = Math.max(...linePacks.map(p => p.canvas.width));
-                    const sep = 6;
-                    const totalH = linePacks.reduce((a, p) => a + p.canvas.height, 0) + sep * (linePacks.length - 1);
-                    previewCanvas = document.createElement("canvas");
-                    previewCanvas.width = maxW; previewCanvas.height = totalH;
-                    const pctx = previewCanvas.getContext("2d");
-                    pctx.fillStyle = "#ffffff"; pctx.fillRect(0, 0, maxW, totalH);
-                    let py = 0;
-                    linePacks.forEach((lp, idx) => {
-                        pctx.drawImage(lp.canvas, 0, py);
-                        py += lp.canvas.height;
-                        if (idx < linePacks.length - 1) {
-                            pctx.strokeStyle = "#38bdf8"; pctx.setLineDash([6, 4]); pctx.lineWidth = 2;
-                            pctx.beginPath(); pctx.moveTo(0, py + sep / 2); pctx.lineTo(maxW, py + sep / 2); pctx.stroke();
-                            py += sep;
-                        }
-                    });
-                }
-
-                return { fullPack, linePacks, previewCanvas };
+                const fullPack = { ink, w, h, ox: 0, oy: 0, rw: w, rh: h, pad, canvas: makeSubCanvas(0, 0, w - 1, h - 1), makeSubCanvas };
+                return { fullPack, linePacks };
             }
 
-            // =========================================================================
-            // TOPOLOGICZNE + REGUŁOWE ROZPOZNAWANIE '#' I '@'
-            // =========================================================================
-            function classifyFirstGlyphFromInk(pack, wordBbox) {
-                if (!pack || !wordBbox) return null;
-                const { ink, w, h, ox, oy, pad } = pack;
-                // Pobierz współrzędne słowa w układzie pełnej maski binarnej
-                const wx0 = Math.max(0, Math.min(w - 2, Math.floor(wordBbox.x0 - pad + ox)));
-                const wy0 = Math.max(0, Math.min(h - 2, Math.floor(wordBbox.y0 - pad + oy)));
-                const wx1 = Math.max(wx0 + 2, Math.min(w, Math.ceil(wordBbox.x1 - pad + ox)));
-                const wy1 = Math.max(wy0 + 2, Math.min(h, Math.ceil(wordBbox.y1 - pad + oy)));
-                const ww = wx1 - wx0, wh = wy1 - wy0;
-                if (ww < 18 || wh < 18) return null;
-
-                // Wytnij PIERWSZY osobny znak (do pierwszej pustej kolumny albo ~1.05 * wysokości)
-                const maxGlyphW = Math.min(ww, Math.max(20, Math.round(wh * 1.15)));
-                let gx0 = wx0;
-                while (gx0 < wx0 + maxGlyphW) {
-                    let c = 0;
-                    for (let y = wy0; y < wy1; y++) c += ink[y * w + gx0];
-                    if (c > 0) break;
-                    gx0++;
-                }
-                let gx1 = gx0;
-                let sawGap = false;
-                while (gx1 < wx0 + maxGlyphW) {
-                    let c = 0;
-                    for (let y = wy0; y < wy1; y++) c += ink[y * w + gx1];
-                    if (c === 0 && gx1 - gx0 >= Math.round(wh * 0.25)) { sawGap = true; break; }
-                    gx1++;
-                }
-                const gw = gx1 - gx0;
-                if (gw < Math.round(wh * 0.30)) return null;
-
-                // Przytnij góra/dół do atramentu znaku
-                let gy0 = wy0, gy1 = wy1 - 1;
-                while (gy0 < gy1) {
-                    let c = 0; for (let x = gx0; x < gx1; x++) c += ink[gy0 * w + x];
-                    if (c > 0) break; gy0++;
-                }
-                while (gy1 > gy0) {
-                    let c = 0; for (let x = gx0; x < gx1; x++) c += ink[gy1 * w + x];
-                    if (c > 0) break; gy1--;
-                }
-                const gh = gy1 - gy0 + 1;
-                if (gh < 16) return null;
-                const aspect = gw / gh;
-
-                const density = (rx0, ry0, rx1, ry1) => {
-                    const xA = gx0 + Math.floor(rx0 * gw), xB = Math.max(xA + 1, gx0 + Math.ceil(rx1 * gw));
-                    const yA = gy0 + Math.floor(ry0 * gh), yB = Math.max(yA + 1, gy0 + Math.ceil(ry1 * gh));
-                    let sum = 0, tot = 0;
-                    for (let y = yA; y < yB && y <= gy1; y++) {
-                        for (let x = xA; x < xB && x < gx1; x++) { sum += ink[y * w + x]; tot++; }
+            function buildPreviewWithSymbols(lineEntries) {
+                if (!lineEntries.length) return null;
+                const maxW = Math.max(...lineEntries.map(e => e.lp.canvas.width));
+                const sep = 8;
+                const totalH = lineEntries.reduce((a, e) => a + e.lp.canvas.height, 0) + sep * (lineEntries.length - 1);
+                const c = document.createElement("canvas");
+                c.width = maxW; c.height = totalH;
+                const ctx = c.getContext("2d");
+                ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, maxW, totalH);
+                let py = 0;
+                lineEntries.forEach((e, idx) => {
+                    ctx.drawImage(e.lp.canvas, 0, py);
+                    // Narysuj różowe ramki wokół wykrytych '#' i '@'
+                    for (const sg of e.segs) {
+                        if (sg.kind !== "sym") continue;
+                        const bx = e.lp.pad + sg.lx0 - 2;
+                        const by = py + e.lp.pad + (sg.gy0 - e.lp.oy) - 2;
+                        const bw = (sg.lx1 - sg.lx0 + 1) + 4;
+                        const bh = (sg.gy1 - sg.gy0 + 1) + 4;
+                        ctx.strokeStyle = "#d946ef"; ctx.lineWidth = 3;
+                        ctx.strokeRect(bx, by, bw, bh);
+                        ctx.fillStyle = "#d946ef";
+                        ctx.fillRect(bx, Math.max(py, by - 16), 20, 16);
+                        ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif";
+                        ctx.fillText(sg.sym, bx + 5, Math.max(py + 12, by - 3));
                     }
-                    return tot ? sum / tot : 0;
-                };
-
-                // Test '#': dokładnie 2 poziome belki + 2 pionowe słupki + puste/jaśniejsze wnętrze
-                const countPeaks = (arr, thr) => {
-                    let peaks = 0, inP = false;
-                    for (let i = 0; i < arr.length; i++) {
-                        if (arr[i] >= thr) { if (!inP) { peaks++; inP = true; } }
-                        else inP = false;
+                    py += e.lp.canvas.height;
+                    if (idx < lineEntries.length - 1) {
+                        ctx.strokeStyle = "#38bdf8"; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.moveTo(0, py + sep / 2); ctx.lineTo(maxW, py + sep / 2); ctx.stroke();
+                        ctx.setLineDash([]);
+                        py += sep;
                     }
-                    return peaks;
-                };
-                if (aspect >= 0.45 && aspect <= 1.20) {
-                    const rProf = [];
-                    for (let y = gy0; y <= gy1; y++) {
-                        let s = 0; for (let x = gx0; x < gx1; x++) s += ink[y * w + x];
-                        rProf.push(s / gw);
-                    }
-                    const cProf = [];
-                    for (let x = gx0; x < gx1; x++) {
-                        let s = 0; for (let y = gy0; y <= gy1; y++) s += ink[y * w + x];
-                        cProf.push(s / gh);
-                    }
-                    const hBars = countPeaks(rProf, 0.52);
-                    const vBars = countPeaks(cProf, 0.42);
-                    const centerInk = density(0.38, 0.38, 0.62, 0.62);
-                    if (hBars === 2 && vBars === 2 && centerInk <= 0.62) return "#";
-                }
-
-                // Test '@': prawie kwadratowy, pełny pierścień wokół + wypełniony środek (mała litera 'a' w środku!)
-                if (aspect >= 0.55 && aspect <= 1.30 && sawGap) {
-                    const topD = density(0.25, 0.0, 0.75, 0.16);
-                    const botD = density(0.25, 0.84, 0.75, 1.0);
-                    const lftD = density(0.0, 0.25, 0.18, 0.75);
-                    const rgtD = density(0.82, 0.25, 1.0, 0.75);
-                    const ctrD = density(0.30, 0.28, 0.70, 0.72);
-                    if (topD >= 0.28 && botD >= 0.25 && lftD >= 0.28 && rgtD >= 0.22 && ctrD >= 0.30) {
-                        return "@";
-                    }
-                }
-                return null;
+                });
+                return c;
             }
 
             function fixSpecialPrefixesTextOnly(lineText) {
                 let s = String(lineText || "");
-                // Ewidentne błędy © / ® przed nickiem → @
                 s = s.replace(/[©®]([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9_]{2,})/g, "@$1");
-                // $ przed 3+ literami (nie waluty) → #
-                s = s.replace(/\$(?!USD\b|EUR\b|PLN\b|GBP\b|CHF\b|MLN\b|MLD\b|TYS\b|TYŚ\b)([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{3,})/gi, "#$1");
-                // Znane hasztagi TV Republika gdy model pomylił '#' z H / $ / Ħ / +
-                s = s.replace(/(^|\s)[HĦ\$+4#](KLUBREPUBLIKI|REPUBLIKALIVE|TVREPUBLIKA|WSTAJEMY|JEDZIEMY|POJECHALI|NOWYKURS|DZISIAJ)\b/gi, "$1#$2");
-                // Usuń śmieciową samotną kropkę na samym końcu linii (np. "HOŁOWNIA .")
-                s = s.replace(/\s+\.$/, "");
+                s = s.replace(/\$(?!USD\b|EUR\b|PLN\b|GBP\b|CHF\b|MLN\b|MLD\b|TYS\b|TYŚ\b)([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9_]{2,})/gi, "#$1");
+                s = s.replace(/(^|\s)[HĦ\$+4#](KLUBREPUBLIKI|REPUBLIKALIVE|TVREPUBLIKA|WSTAJEMY|JEDZIEMY|POJECHALI|NOWYKURS|DZISIAJ|13PIETRO|REWOLWER)\b/gi, "$1#$2");
+                s = s.replace(/\s+[.,?;:|]$/, "");
                 return s;
             }
 
-            function fixWordsWithGlyphTopology(data, pack) {
-                const words = Array.isArray(data && data.words) ? data.words : [];
-                if (!words.length) return fixSpecialPrefixesTextOnly(data && data.text);
-                const fixedWords = words.map(wd => {
-                    let t = String(wd.text || "").trim();
-                    if (!t) return "";
-                    // Jeśli słowo zaczyna się podejrzanym znakiem sklejonym z 2+ literami/cyframi
-                    const m = t.match(/^([\$HĦ4‡+©®QOa0])([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2,}.*)$/);
-                    if (m) {
-                        const first = m[1];
-                        const detected = classifyFirstGlyphFromInk(pack, wd.bbox);
-                        if (detected === "#" && /[\$HĦ4‡+#]/.test(first)) {
-                            t = "#" + m[2];
-                        } else if (detected === "@" && /[©®QOa0]/.test(first)) {
-                            t = "@" + m[2];
-                        }
-                    }
-                    return t;
-                }).filter(Boolean);
-                return fixSpecialPrefixesTextOnly(fixedWords.join(" "));
-            }
-
             function cleanOcrLine(raw) {
-                return String(raw || "")
-                    .replace(/\s+/g, " ")
-                    .replace(/^[\s|_~`•·]+|[\s|_~`•·]+$/g, "")
-                    .replace(/\s+\.$/, "")
-                    .trim();
+                return fixSpecialPrefixesTextOnly(
+                    String(raw || "")
+                        .replace(/\s+/g, " ")
+                        .replace(/^[\s|_~`•·]+|[\s|_~`•·]+$/g, "")
+                        .replace(/\s+[.,?;:|]$/, "")
+                        .trim()
+                );
             }
 
             function joinLinesWithStrictRules(rawLines) {
@@ -856,53 +922,72 @@
                 const t0 = performance.now();
                 localOcrBtn.disabled = true;
                 imgStage.classList.add("scanning");
-                setOcrStatus(tessWorker ? "Błyskawiczne skanowanie lokalne..." : "Uruchamianie lokalnego silnika OCR (tylko pierwszy raz)...", "", true);
+                setOcrStatus(tessWorker ? "[OCR v4] Skanowanie z detekcją # i @..." : "[OCR v4] Uruchamianie silnika (tylko pierwszy raz)...", "", true);
 
                 try {
                     await loadOcrTemplates(false);
                     const [worker, rawCanvas] = await Promise.all([ensureTessWorker(), loadImageCorsSafe(it.image_url)]);
                     const matchInfo = matchTemplate(rawCanvas);
-                    const { fullPack, linePacks, previewCanvas } = buildCleanBinaryAndLines(rawCanvas, matchInfo.template);
+                    const { fullPack, linePacks } = buildCleanBinaryAndLines(rawCanvas, matchInfo.template);
 
-                    ocrDebugImg.src = previewCanvas.toDataURL("image/png");
-                    toggleDebugBtn.style.display = "inline-flex";
+                    const packsToRun = linePacks.length >= 1 ? linePacks : [fullPack];
+                    const lineEntries = packsToRun.map(lp => ({ lp, segs: detectSymbolsAndSegmentLine(lp) }));
+                    const foundSyms = [];
+                    lineEntries.forEach(e => e.segs.forEach(s => { if (s.kind === "sym") foundSyms.push(s.sym); }));
 
-                    let finalLines = [];
-                    if (linePacks.length >= 1) {
-                        await worker.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
-                        for (const lp of linePacks) {
-                            const { data } = await worker.recognize(lp.canvas);
-                            const txt = cleanOcrLine(fixWordsWithGlyphTopology(data, lp));
-                            if (txt) finalLines.push(txt);
+                    const prevCvs = buildPreviewWithSymbols(lineEntries);
+                    if (prevCvs) {
+                        ocrDebugImg.src = prevCvs.toDataURL("image/png");
+                        toggleDebugBtn.style.display = "inline-flex";
+                    }
+
+                    await worker.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
+                    const finalLines = [];
+                    for (const entry of lineEntries) {
+                        const parts = [];
+                        for (const seg of entry.segs) {
+                            if (seg.kind === "sym") {
+                                if (seg.spaceBefore && parts.length) parts.push(" ");
+                                parts.push(seg.sym);
+                            } else {
+                                const segCvs = entry.lp.makeSubCanvas(
+                                    entry.lp.ox + seg.lx0, entry.lp.oy,
+                                    entry.lp.ox + seg.lx1, entry.lp.oy + entry.lp.rh - 1
+                                );
+                                const { data } = await worker.recognize(segCvs);
+                                const chunkTxt = String(data.text || "").replace(/\s+/g, " ").trim();
+                                if (chunkTxt) {
+                                    // Jeśli poprzedni element to '#' lub '@' -> sklej BEZ spacji!
+                                    const prevPart = parts.length ? parts[parts.length - 1] : "";
+                                    if (prevPart && prevPart !== "#" && prevPart !== "@" && prevPart !== " ") parts.push(" ");
+                                    parts.push(chunkTxt);
+                                }
+                            }
                         }
+                        const lineStr = cleanOcrLine(parts.join(""));
+                        if (lineStr) finalLines.push(lineStr);
                     }
 
                     let formatted = joinLinesWithStrictRules(finalLines);
-                    if (finalLines.length < 2) {
+                    // Bezpiecznik: jeśli było 0 albo 1 linia bez wykrytych symboli, spróbuj PSM 6
+                    if (finalLines.length < 2 && foundSyms.length === 0) {
                         await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
                         const { data: fullData } = await worker.recognize(fullPack.canvas);
-                        const psm6Lines = Array.isArray(fullData.lines) && fullData.lines.length
-                            ? fullData.lines.map(ln => cleanOcrLine(fixWordsWithGlyphTopology(ln, fullPack))).filter(Boolean)
-                            : String(fullData.text || "").split(/\r?\n/).map(s => cleanOcrLine(fixSpecialPrefixesTextOnly(s))).filter(Boolean);
+                        const psm6Lines = String(fullData.text || "").split(/\r?\n/).map(cleanOcrLine).filter(Boolean);
                         const psm6Joined = joinLinesWithStrictRules(psm6Lines);
                         const alphaLen = s => (s.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length;
-                        if (alphaLen(psm6Joined) > alphaLen(formatted) + 3) {
-                            formatted = psm6Joined;
-                            finalLines = psm6Lines;
-                        }
+                        if (alphaLen(psm6Joined) > alphaLen(formatted) + 3) formatted = psm6Joined;
                     }
 
                     const elapsed = Math.round(performance.now() - t0);
                     let tplInfo = "";
-                    if (matchInfo.template) {
-                        tplInfo = ` • 🎯 Szablon: „${matchInfo.template.name}” (${Math.round(matchInfo.score * 100)}%, wycięto ${matchInfo.masksCount} elem.)`;
-                    } else if (matchInfo.bestMiss) {
-                        tplInfo = ` • brak trafienia szablonu (najbliższy: „${matchInfo.bestMiss.name}” ${Math.round(matchInfo.bestMiss.score * 100)}% / próg ${Math.round(matchInfo.bestMiss.thr * 100)}%)`;
-                    }
-                    const linesInfo = ` • wykryto ${Math.max(1, linePacks.length)} lin.`;
+                    if (matchInfo.template) tplInfo = ` • 🎯 Szablon: „${matchInfo.template.name}” (${Math.round(matchInfo.score * 100)}%, wycięto ${matchInfo.masksCount} elem.)`;
+                    else if (matchInfo.bestMiss) tplInfo = ` • brak trafienia szablonu (najbliższy: „${matchInfo.bestMiss.name}” ${Math.round(matchInfo.bestMiss.score * 100)}% / próg ${Math.round(matchInfo.bestMiss.thr * 100)}%)`;
+                    const symInfo = foundSyms.length ? ` • wykryto symbole: ${foundSyms.join(" ")}` : "";
+                    const linesInfo = ` • ${Math.max(1, lineEntries.length)} lin.`;
 
                     if (!formatted) {
-                        setOcrStatus(`Nie wykryto tekstu (${elapsed} ms)${tplInfo}`, "err", false);
+                        setOcrStatus(`[OCR v4] Nie wykryto tekstu (${elapsed} ms)${tplInfo}`, "err", false);
                         return;
                     }
                     lastBeforeScanText = ocrInput.value;
@@ -910,9 +995,9 @@
                     ocrInput.value = formatted;
                     it._draftText = formatted;
                     autoResize();
-                    setOcrStatus(`✓ Zeskanowano lokalnie w ${elapsed} ms${linesInfo}${tplInfo}`, "ok", false);
+                    setOcrStatus(`✓ [OCR v4] Zeskanowano w ${elapsed} ms${linesInfo}${symInfo}${tplInfo}`, "ok", false);
                 } catch (err) {
-                    setOcrStatus("Błąd lokalnego OCR: " + (err.message || err), "err", false);
+                    setOcrStatus("[OCR v4] Błąd: " + (err.message || err), "err", false);
                 } finally {
                     imgStage.classList.remove("scanning");
                     localOcrBtn.disabled = false;
@@ -980,11 +1065,8 @@
                 const r = document.createElement("span");
                 const statePill = document.createElement("span");
                 const mapLabel = {
-                    new: ["Nieedytowany", ""],
-                    skipped: ["Pominięty (do powrotu)", "skipped"],
-                    approved: ["Zapisano: Zatwierdzony", "approved"],
-                    pending: ["Zapisano: Moderacja", "pending"],
-                    rejected: ["Zapisano: Odrzucony", "rejected"]
+                    new: ["Nieedytowany", ""], skipped: ["Pominięty (do powrotu)", "skipped"],
+                    approved: ["Zapisano: Zatwierdzony", "approved"], pending: ["Zapisano: Moderacja", "pending"], rejected: ["Zapisano: Odrzucony", "rejected"]
                 };
                 const [lbl, cls] = mapLabel[it._slideState] || mapLabel.new;
                 statePill.className = "slide-status-pill" + (cls ? " " + cls : "");
@@ -993,98 +1075,62 @@
                 metaBar.append(l, r);
 
                 if (document.activeElement === ocrInput) ocrInput.blur();
-                if (deck[deckIndex + 1]) {
-                    const pre = new Image();
-                    pre.src = deck[deckIndex + 1].image_url;
-                }
+                if (deck[deckIndex + 1]) { const pre = new Image(); pre.src = deck[deckIndex + 1].image_url; }
             }
 
             async function goNextSlide(markSkipped) {
                 if (busy || !deck.length) return;
                 const cur = deck[deckIndex];
                 if (markSkipped && cur && cur._slideState === "new") cur._slideState = "skipped";
-                if (deckIndex + 1 < deck.length) {
-                    deckIndex++;
-                    renderCurrent();
-                } else {
+                if (deckIndex + 1 < deck.length) { deckIndex++; renderCurrent(); }
+                else {
                     const added = await fetchMore();
-                    if (added > 0 && deckIndex + 1 < deck.length) {
-                        deckIndex++;
-                        renderCurrent();
-                    } else {
-                        setOcrStatus("To ostatni załadowany slajd w kolejce. Możesz kliknąć Cofnij (←), aby wrócić do pominiętych.", "ok", false);
-                    }
+                    if (added > 0 && deckIndex + 1 < deck.length) { deckIndex++; renderCurrent(); }
+                    else setOcrStatus("To ostatni załadowany slajd w kolejce. Możesz kliknąć Cofnij (←), aby wrócić do pominiętych.", "ok", false);
                 }
             }
 
             function goPrevSlide() {
                 if (busy || deckIndex <= 0) return;
-                deckIndex--;
-                renderCurrent();
+                deckIndex--; renderCurrent();
             }
 
             function setDockBusy(isBusy) {
-                approveBtn.disabled = isBusy;
-                modBtn.disabled = isBusy;
-                rejectBtn.disabled = isBusy;
-                prevBtn.disabled = isBusy || deckIndex <= 0;
-                nextBtn.disabled = isBusy;
+                approveBtn.disabled = isBusy; modBtn.disabled = isBusy; rejectBtn.disabled = isBusy;
+                prevBtn.disabled = isBusy || deckIndex <= 0; nextBtn.disabled = isBusy;
                 approveBtn.textContent = isBusy ? "⏳ Zapisywanie..." : "✅ Zatwierdź i zapisz (Enter)";
             }
 
             async function submitAction(status) {
                 if (busy || !deck.length) return;
-                busy = true;
-                setDockBusy(true);
+                busy = true; setDockBusy(true);
                 const it = deck[deckIndex];
                 const wasAlreadySaved = ["approved", "pending", "rejected"].includes(it._slideState);
                 try {
                     const res = await rpc("rpc_admin_review_action", {
-                        p_pasek_id: it.id,
-                        p_ocr_text: ocrInput.value,
-                        p_status: status,
-                        p_banner_type: currentType
+                        p_pasek_id: it.id, p_ocr_text: ocrInput.value, p_status: status, p_banner_type: currentType
                     });
-                    if (!res || !res.ok) {
-                        setOcrStatus("Błąd zapisu: " + ((res && res.error) || "nieznany błąd"), "err", false);
-                        return;
-                    }
-                    it.ocr_text = ocrInput.value;
-                    it._draftText = ocrInput.value;
-                    it.banner_type = currentType;
-                    it._draftType = currentType;
-                    it.status = status;
-                    it._slideState = status;
+                    if (!res || !res.ok) { setOcrStatus("Błąd zapisu: " + ((res && res.error) || "nieznany błąd"), "err", false); return; }
+                    it.ocr_text = ocrInput.value; it._draftText = ocrInput.value;
+                    it.banner_type = currentType; it._draftType = currentType;
+                    it.status = status; it._slideState = status;
                     if (!wasAlreadySaved) totalRem = Math.max(0, totalRem - 1);
-
-                    busy = false;
-                    setDockBusy(false);
+                    busy = false; setDockBusy(false);
                     await goNextSlide(false);
                 } catch (err) {
                     setOcrStatus("Błąd połączenia: " + (err.message || err), "err", false);
                 } finally {
-                    busy = false;
-                    setDockBusy(false);
+                    busy = false; setDockBusy(false);
                 }
             }
 
-            document.getElementById("clearOcrBtn").onclick = () => {
-                ocrInput.value = "";
-                if (deck[deckIndex]) deck[deckIndex]._draftText = "";
-                autoResize();
-                ocrInput.focus();
-            };
-            document.getElementById("upperBtn").onclick = () => {
-                ocrInput.value = ocrInput.value.toUpperCase();
-                if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value;
-            };
+            document.getElementById("clearOcrBtn").onclick = () => { ocrInput.value = ""; if (deck[deckIndex]) deck[deckIndex]._draftText = ""; autoResize(); ocrInput.focus(); };
+            document.getElementById("upperBtn").onclick = () => { ocrInput.value = ocrInput.value.toUpperCase(); if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value; };
             document.getElementById("pipeBtn").onclick = () => {
                 const start = ocrInput.selectionStart || 0, end = ocrInput.selectionEnd || 0;
                 ocrInput.value = ocrInput.value.slice(0, start) + " | " + ocrInput.value.slice(end);
                 if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value;
-                ocrInput.focus();
-                ocrInput.selectionStart = ocrInput.selectionEnd = start + 3;
-                autoResize();
+                ocrInput.focus(); ocrInput.selectionStart = ocrInput.selectionEnd = start + 3; autoResize();
             };
 
             prevBtn.onclick = goPrevSlide;
@@ -1097,17 +1143,10 @@
                 const target = e.target;
                 const isInTextarea = target === ocrInput;
                 const isNativeInteractive = target && (target.tagName === "BUTTON" || target.tagName === "A" || target.tagName === "SELECT");
-
-                if (e.key === "Escape" && isInTextarea) {
-                    e.preventDefault();
-                    ocrInput.blur();
-                    return;
-                }
+                if (e.key === "Escape" && isInTextarea) { e.preventDefault(); ocrInput.blur(); return; }
                 if ((e.key === "Enter" || e.code === "Enter") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
                     if (isNativeInteractive) return;
-                    e.preventDefault();
-                    submitAction("approved");
-                    return;
+                    e.preventDefault(); submitAction("approved"); return;
                 }
                 if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
                     if (isInTextarea) {
@@ -1117,8 +1156,7 @@
                         if (e.key === "ArrowRight" && !atEnd) return;
                     }
                     e.preventDefault();
-                    if (e.key === "ArrowLeft") goPrevSlide();
-                    else goNextSlide(true);
+                    if (e.key === "ArrowLeft") goPrevSlide(); else goNextSlide(true);
                 }
             });
 
