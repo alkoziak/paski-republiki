@@ -4,19 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Szybka Edycja OCR v4.1 — Paski Republiki</title>
+    <title>Szybka Edycja OCR Premium — Paski Republiki</title>
     <script src="./config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
     <style>
-        :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; }
+        :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; --purple: #9333ea; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
         .topbar { background: #0f131c; border-bottom: 2px solid var(--red); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
         .btn { background: #1b2232; border: 1px solid var(--border); color: var(--text); padding: 8px 13px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
         .btn:hover:not(:disabled) { border-color: #475569; background: #242e42; }
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-        .btn-ocr { background: linear-gradient(135deg, rgba(37,99,235,0.28), rgba(14,165,233,0.24)); border-color: #38bdf8; color: #e0f2fe; }
-        .btn-ocr:hover:not(:disabled) { background: linear-gradient(135deg, rgba(37,99,235,0.45), rgba(14,165,233,0.4)); }
+        .btn-ai { background: linear-gradient(135deg, #2563eb, #9333ea); border-color: #a855f7; color: #fff; }
+        .btn-ai:hover:not(:disabled) { filter: brightness(1.1); }
+        .btn-ocr { background: rgba(14,165,233,0.16); border-color: rgba(56,189,248,0.55); color: #bae6fd; }
+        .btn-key-ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
+        .btn-key-miss { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.55); color: #fde68a; }
         .main { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 18px 16px 130px; display: flex; flex-direction: column; gap: 14px; }
         .meta-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
         .meta-bar strong { color: var(--text); }
@@ -25,18 +28,20 @@
         .slide-status-pill.pending { background: rgba(59,130,246,0.2); color: #93c5fd; }
         .slide-status-pill.rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
         .slide-status-pill.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
-        .ver-pill { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(168,85,247,0.25); border: 1px solid rgba(192,132,252,0.6); color: #f3e8ff; }
+        .ver-pill { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: linear-gradient(135deg, rgba(37,99,235,0.35), rgba(147,51,234,0.35)); border: 1px solid rgba(168,85,247,0.6); color: #f3e8ff; }
         .tpl-count-pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(14,165,233,0.16); border: 1px solid rgba(56,189,248,0.38); color: #7dd3fc; text-decoration: none; }
+        .auto-ai-chk { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: #151c2c; border: 1px solid var(--border); font-size: 12px; font-weight: 700; color: #d8b4fe; cursor: pointer; user-select: none; }
+        .auto-ai-chk input { accent-color: #a855f7; width: 14px; height: 14px; cursor: pointer; }
 
         .img-stage { position: relative; width: 100%; background: #04060a; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
         .img-stage img { width: 100%; height: auto; display: block; }
-        .img-stage.scanning { border-color: #38bdf8; box-shadow: 0 0 24px rgba(56,189,248,0.35); }
-        .scan-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; background: rgba(14,165,233,0.08); }
+        .img-stage.scanning { border-color: #a855f7; box-shadow: 0 0 26px rgba(168,85,247,0.38); }
+        .scan-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; background: rgba(147,51,234,0.08); }
         .img-stage.scanning .scan-overlay { opacity: 1; }
-        .scan-beam { position: absolute; top: 0; bottom: 0; width: 16%; background: linear-gradient(90deg, transparent, rgba(56,189,248,0.55), rgba(255,255,255,0.6), rgba(56,189,248,0.55), transparent); filter: blur(1px); transform: translateX(-120%); }
-        .img-stage.scanning .scan-beam { animation: scanSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-        @keyframes scanSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(720%); } }
-        .ocr-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); border-top-color: #38bdf8; display: inline-block; animation: spin 0.55s linear infinite; }
+        .scan-beam { position: absolute; top: 0; bottom: 0; width: 18%; background: linear-gradient(90deg, transparent, rgba(168,85,247,0.6), rgba(255,255,255,0.7), rgba(56,189,248,0.55), transparent); filter: blur(1px); transform: translateX(-120%); }
+        .img-stage.scanning .scan-beam { animation: scanSweep 0.7s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        @keyframes scanSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(700%); } }
+        .ocr-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); border-top-color: #c084fc; display: inline-block; animation: spin 0.55s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         .ocr-status-line { font-size: 12px; color: #93c5fd; min-height: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -67,18 +72,26 @@
         .act-mod { background: #1d4ed8; color: #fff; }
         .act-reject { background: #b91c1c; color: #fff; }
         .done-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 48px 20px; text-align: center; }
+
+        /* Modal klucza Gemini */
+        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-bg.open { display: flex; }
+        .modal-card { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--purple); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .modal-input { width: 100%; background: #0a0d15; border: 1px solid #3b4760; border-radius: 8px; color: #fff; padding: 10px 12px; font-size: 13.5px; outline: none; }
+        .modal-input:focus { border-color: #a855f7; }
     </style>
 </head>
 <body>
     <header class="topbar">
         <div style="font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;">
-            <span>⚡ Szybka edycja nieedytowanych pasków</span>
-            <span class="ver-pill">OCR v4.1</span>
+            <span>⚡ Szybka edycja pasków</span>
+            <span class="ver-pill">OCR Premium v5</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="aiKeyBtn" class="btn btn-key-miss">🔑 Klucz Gemini AI</button>
             <a href="./ocr-templates.html" class="tpl-count-pill" id="tplCountPill">🎯 Szablony: ...</a>
             <span id="remBadge" style="font-size:13px;color:#fcd34d;font-weight:700;margin:0 4px;">Ładowanie...</span>
-            <a href="./index.html" class="btn">← Wróć do pasków</a>
+            <a href="./index.html" class="btn">← Wróć</a>
         </div>
     </header>
 
@@ -92,18 +105,22 @@
             <textarea id="ocrInput" class="ocr-ta" rows="2" placeholder="Wpisz lub popraw tekst OCR..."></textarea>
             <div class="ocr-status-line" id="ocrStatusLine"></div>
             <div class="ocr-debug-preview" id="ocrDebugPreview">
-                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Podgląd OCR v4.1 — lite litery bez przecięć; różowe ramki = symbole <strong>#</strong> i <strong>@</strong> rozpoznane pikselowo:</div>
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Obraz przekazany do silnika OCR:</div>
                 <img id="ocrDebugImg" alt="Podgląd OCR">
             </div>
             <div class="helper-row">
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                    <button type="button" class="btn btn-ocr" id="localOcrBtn">⚡ Skanuj lokalnie (OCR v4.1)</button>
-                    <button type="button" class="btn" id="toggleDebugBtn" style="display:none;">👁️ Podgląd wyciętego</button>
+                    <button type="button" class="btn btn-ai" id="aiOcrBtn">✨ OCR Premium (AI)</button>
+                    <label class="auto-ai-chk" title="Automatycznie uruchamia Gemini Vision po przejściu na nieedytowany slajd">
+                        <input type="checkbox" id="autoAiChk"> Auto-AI
+                    </label>
+                    <button type="button" class="btn btn-ocr" id="localOcrBtn" title="Awaryjny lokalny OCR w przeglądarce (pol+eng)">⚡ Lokalny (pol+eng)</button>
+                    <button type="button" class="btn" id="toggleDebugBtn" style="display:none;">👁️ Podgląd</button>
                     <button type="button" class="btn" id="revertOcrBtn" style="display:none;">↩ Cofnij skan</button>
                     <button type="button" class="btn" id="clearOcrBtn">🧹 Wyczyść</button>
-                    <button type="button" class="btn" id="pipeBtn">➕ Wstaw |</button>
+                    <button type="button" class="btn" id="pipeBtn">➕ |</button>
                     <button type="button" class="btn" id="upperBtn">🔠 WIELKIE</button>
-                    <a class="btn" id="openTplBtn" href="./ocr-templates.html" title="Utwórz szablon wycinania z tego paska">🎯 Ustaw wzorzec</a>
+                    <a class="btn" id="openTplBtn" href="./ocr-templates.html">🎯 Wzorzec</a>
                 </div>
                 <div class="type-pills" id="typePills">
                     <button type="button" class="pill-btn" data-t="news">Wiadomość</button>
@@ -122,6 +139,24 @@
             <button type="button" class="act-lg act-mod" id="modBtn">↩ Do moderacji</button>
             <button type="button" class="act-lg act-reject" id="rejectBtn">❌ Odrzuć</button>
             <button type="button" class="act-lg act-nav" id="nextBtn">Dalej ➡️</button>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="keyModal">
+        <div class="modal-card">
+            <h3 style="font-size:17px;font-weight:800;">🔑 Klucz Google Gemini Vision (OCR Premium)</h3>
+            <p style="font-size:12.5px;color:var(--muted);line-height:1.5;">
+                Wklej swój klucz z <code>worker_config.py</code> (pole <code>GEMINI_API_KEY</code>).
+                Klucz zapisuje się <strong>wyłącznie lokalnie w Twojej przeglądarce</strong> (<code>localStorage</code>) i nie jest nigdzie wysyłany poza API Google.
+            </p>
+            <input type="password" id="keyInput" class="modal-input" placeholder="Wklej GEMINI_API_KEY..." autocomplete="off">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="clearKeyBtn" class="btn" style="color:#fca5a5;">Usuń klucz</button>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" id="closeKeyBtn" class="btn">Zamknij</button>
+                    <button type="button" id="saveKeyBtn" class="btn btn-ai">Zapisz klucz</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -150,13 +185,8 @@
 
             const deck = [];
             const seenIds = new Set();
-            let deckIndex = 0;
-            let totalRem = 0;
-            let currentType = "news";
-            let busy = false;
-            let ocrTemplates = [];
-            let lastTemplatesFetch = 0;
-            let lastBeforeScanText = null;
+            let deckIndex = 0, totalRem = 0, currentType = "news", busy = false;
+            let ocrTemplates = [], lastTemplatesFetch = 0, lastBeforeScanText = null;
 
             const ocrInput = document.getElementById("ocrInput");
             const bannerImg = document.getElementById("bannerImg");
@@ -168,6 +198,8 @@
             const approveBtn = document.getElementById("approveBtn");
             const modBtn = document.getElementById("modBtn");
             const rejectBtn = document.getElementById("rejectBtn");
+            const aiOcrBtn = document.getElementById("aiOcrBtn");
+            const autoAiChk = document.getElementById("autoAiChk");
             const localOcrBtn = document.getElementById("localOcrBtn");
             const toggleDebugBtn = document.getElementById("toggleDebugBtn");
             const ocrDebugPreview = document.getElementById("ocrDebugPreview");
@@ -176,6 +208,43 @@
             const ocrStatusLine = document.getElementById("ocrStatusLine");
             const openTplBtn = document.getElementById("openTplBtn");
             const tplCountPill = document.getElementById("tplCountPill");
+            const aiKeyBtn = document.getElementById("aiKeyBtn");
+            const keyModal = document.getElementById("keyModal");
+            const keyInput = document.getElementById("keyInput");
+
+            const KEY_STORAGE = "paski_gemini_api_key";
+            const MODEL_STORAGE = "paski_gemini_vision_model";
+            const AUTO_AI_STORAGE = "paski_review_auto_ai";
+
+            function getGeminiKey() { return (localStorage.getItem(KEY_STORAGE) || "").trim(); }
+            function updateKeyBtnUI() {
+                const has = Boolean(getGeminiKey());
+                aiKeyBtn.className = "btn " + (has ? "btn-key-ok" : "btn-key-miss");
+                aiKeyBtn.textContent = has ? "🔑 Gemini AI: gotowy" : "🔑 Ustaw klucz AI";
+            }
+            updateKeyBtnUI();
+
+            autoAiChk.checked = localStorage.getItem(AUTO_AI_STORAGE) === "1";
+            autoAiChk.onchange = () => { localStorage.setItem(AUTO_AI_STORAGE, autoAiChk.checked ? "1" : "0"); };
+
+            aiKeyBtn.onclick = () => { keyInput.value = getGeminiKey(); keyModal.classList.add("open"); keyInput.focus(); };
+            document.getElementById("closeKeyBtn").onclick = () => keyModal.classList.remove("open");
+            keyModal.addEventListener("click", (e) => { if (e.target === keyModal) keyModal.classList.remove("open"); });
+            document.getElementById("saveKeyBtn").onclick = () => {
+                const val = keyInput.value.trim();
+                if (val) localStorage.setItem(KEY_STORAGE, val);
+                localStorage.removeItem(MODEL_STORAGE);
+                updateKeyBtnUI();
+                keyModal.classList.remove("open");
+                setOcrStatus("✓ Zapisano klucz Gemini Vision w przeglądarce.", "ok", false);
+            };
+            document.getElementById("clearKeyBtn").onclick = () => {
+                localStorage.removeItem(KEY_STORAGE);
+                localStorage.removeItem(MODEL_STORAGE);
+                keyInput.value = "";
+                updateKeyBtnUI();
+                keyModal.classList.remove("open");
+            };
 
             function autoResize() {
                 ocrInput.style.height = "auto";
@@ -232,23 +301,6 @@
                     return c;
                 } finally { URL.revokeObjectURL(objUrl); }
             }
-
-            let tessWorker = null, tessPromise = null;
-            async function ensureTessWorker() {
-                if (tessWorker) return tessWorker;
-                if (tessPromise) return tessPromise;
-                tessPromise = (async () => {
-                    for (let i = 0; i < 80 && !window.Tesseract; i++) await new Promise(r => setTimeout(r, 100));
-                    if (!window.Tesseract) throw new Error("Nie udało się załadować silnika Tesseract.js");
-                    const w = await window.Tesseract.createWorker("pol", 1, { cacheMethod: "write" });
-                    await w.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
-                    tessWorker = w;
-                    return w;
-                })();
-                try { return await tessPromise; }
-                catch (e) { tessPromise = null; throw e; }
-            }
-            setTimeout(() => { ensureTessWorker().catch(() => {}); }, 600);
 
             function decodeSig(b64) {
                 try {
@@ -319,6 +371,202 @@
                 return { template: null, score: 0, masksCount: 0, bestMiss };
             }
 
+            // Zwraca kolorowy wycinek z zamaskowanymi elementami (idealny dla Gemini Vision!)
+            function buildColorMaskedCanvas(srcCanvas, tpl) {
+                if (!tpl) return srcCanvas;
+                const fw = srcCanvas.width, fh = srcCanvas.height;
+                const cb = tpl.crop_box || { x: 0, y: 0, w: 1, h: 1 };
+                const cx = Math.max(0, Math.min(fw - 4, Math.round(Number(cb.x || 0) * fw)));
+                const cy = Math.max(0, Math.min(fh - 4, Math.round(Number(cb.y || 0) * fh)));
+                const cw = Math.max(4, Math.min(fw - cx, Math.round(Number(cb.w || 1) * fw)));
+                const ch = Math.max(4, Math.min(fh - cy, Math.round(Number(cb.h || 1) * fh)));
+
+                const work = document.createElement("canvas");
+                work.width = fw; work.height = fh;
+                const wctx = work.getContext("2d", { willReadFrequently: true });
+                wctx.drawImage(srcCanvas, 0, 0);
+
+                // Pobierz medianę tła z krawędzi obszaru OCR
+                const rs = [], gs = [], bs = [];
+                [cy, Math.min(fh - 1, cy + ch - 1)].forEach(sy => {
+                    const row = wctx.getImageData(cx, sy, cw, 1).data;
+                    for (let i = 0; i < row.length; i += 16) { rs.push(row[i]); gs.push(row[i + 1]); bs.push(row[i + 2]); }
+                });
+                const med = a => { if (!a.length) return 15; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+                wctx.fillStyle = `rgb(${med(rs)},${med(gs)},${med(bs)})`;
+
+                (tpl.markers || []).forEach(m => {
+                    if (m.mask_out === false) return;
+                    wctx.fillRect(Math.round(m.x * fw), Math.round(m.y * fh), Math.round(m.w * fw), Math.round(m.h * fh));
+                });
+
+                const out = document.createElement("canvas");
+                out.width = cw; out.height = ch;
+                out.getContext("2d").drawImage(work, cx, cy, cw, ch, 0, 0, cw, ch);
+                return out;
+            }
+
+            // =========================================================================
+            // SILNIK 1 (PRIMARY): GEMINI FLASH VISION AI — PRAWDZIWE OCR PREMIUM
+            // =========================================================================
+            async function discoverGeminiVisionModels(apiKey) {
+                const cached = localStorage.getItem(MODEL_STORAGE);
+                const list = cached ? [cached] : [];
+                try {
+                    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const avail = (data.models || [])
+                            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+                            .map(m => m.name);
+                        for (const pref of ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest", "gemini-1.5-flash"]) {
+                            for (const m of avail) {
+                                if (m.includes(pref) && !list.includes(m) && !/lite|thinking|tts|image|audio|robotics/i.test(m)) {
+                                    list.push(m);
+                                }
+                            }
+                        }
+                    }
+                } catch (e) {}
+                for (const fb of ["models/gemini-2.5-flash", "models/gemini-2.0-flash", "models/gemini-flash-latest"]) {
+                    if (!list.includes(fb)) list.push(fb);
+                }
+                return list.slice(0, 4);
+            }
+
+            function extractJsonObj(raw) {
+                let s = String(raw || "").trim().replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "");
+                const m = s.match(/\{[\s\S]*\}/);
+                if (m) s = m[0];
+                return JSON.parse(s);
+            }
+
+            async function runGeminiVisionOcr() {
+                if (busy || !deck[deckIndex]) return;
+                const apiKey = getGeminiKey();
+                if (!apiKey) {
+                    keyInput.value = "";
+                    keyModal.classList.add("open");
+                    setOcrStatus("Wklej najpierw klucz GEMINI_API_KEY, aby włączyć OCR Premium.", "err", false);
+                    return;
+                }
+
+                const it = deck[deckIndex];
+                const t0 = performance.now();
+                aiOcrBtn.disabled = true;
+                imgStage.classList.add("scanning");
+                setOcrStatus("OCR Premium (Gemini Vision) odczytuje oryginalny pasek...", "", true);
+
+                try {
+                    await loadOcrTemplates(false);
+                    const rawCanvas = await loadImageCorsSafe(it.image_url);
+                    const matchInfo = matchTemplate(rawCanvas);
+                    const sendCanvas = buildColorMaskedCanvas(rawCanvas, matchInfo.template);
+
+                    ocrDebugImg.src = sendCanvas.toDataURL("image/jpeg", 0.9);
+                    toggleDebugBtn.style.display = "inline-flex";
+
+                    const b64 = sendCanvas.toDataURL("image/jpeg", 0.92).split(",")[1];
+                    const prompt =
+                        "Przepisz dokładnie słowo w słowo tekst widoczny na tym pasku telewizyjnym TV Republika.\n" +
+                        "ZASADY BEZWZGLĘDNE:\n" +
+                        "1. Przepisz WSZYSTKIE linijki (1 lub 2 lub 3) — absolutnie nic nie pomijaj i nic nie wymyślaj.\n" +
+                        "2. Zachowaj dokładnie wszystkie znaki specjalne: '#', '@', ':', '.', ',', '?', '!', '%', cudzysłowy, domeny (np. X.COM), liczby i polskie litery (Ą Ć Ę Ł Ń Ó Ś Ź Ż) oraz obce (np. Ü).\n" +
+                        "3. ZAKAZ: ABSOLUTNIE NIGDY nie zamieniaj myślnika '-', półpauzy '–' ani pauzy '—' na znak '|'! Jeśli na obrazku jest myślnik, zachowaj go.\n" +
+                        "4. Jeśli na pasku są dwie linijki:\n" +
+                        "   - Jeśli stanowią dwie osobne myśli, nagłówek + dopisek albo podpis osoby (IMIĘ I NAZWISKO | STANOWISKO/FUNKCJA), oddziel je dokładnie znakiem ' | ' (ze spacjami wokół '|').\n" +
+                        "   - Jeśli druga linijka jest płynną kontynuacją jednego zdania z pierwszej linijki (np. 'BEZ NIEZALEŻNEGO TRYBUNAŁU... POLACY TRACĄ OSTATNIĄ' + 'TARCZĘ PRZED SAMOWOLĄ...'), połącz je zwykłą spacją BEZ '|'.\n" +
+                        "5. Pomiń ewentualne loga programów po bokach (np. 'DZISIAJ', niebieskie kuleczki/kulki).\n" +
+                        "6. Określ także pole 'type':\n" +
+                        "   - 'person' = podpis osoby (imię i nazwisko + stanowisko/partia/funkcja)\n" +
+                        "   - 'author' = podpis autora/reportera materiału\n" +
+                        "   - 'news' = pasek informacyjny, cytat, hasztag, apel, komentarz.\n" +
+                        "Zwróć WYŁĄCZNIE czysty JSON: {\"text\": \"...\", \"type\": \"news|person|author\"}";
+
+                    const models = await discoverGeminiVisionModels(apiKey);
+                    const bodyStr = JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+                        generationConfig: { temperature: 0.0, responseMimeType: "application/json", maxOutputTokens: 500 }
+                    });
+
+                    let parsed = null, usedModel = "", lastErr = "";
+                    for (const model of models) {
+                        const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                        const resp = await fetch(url, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: bodyStr
+                        });
+                        const raw = await resp.text();
+                        if (!resp.ok) {
+                            lastErr = `HTTP ${resp.status}: ${raw.slice(0, 140)}`;
+                            if (resp.status === 429) break; // limit — przejdź od razu do lokalnego fallbacku
+                            continue;
+                        }
+                        try {
+                            const obj = JSON.parse(raw);
+                            const ans = obj.candidates[0].content.parts[0].text;
+                            parsed = extractJsonObj(ans);
+                            usedModel = model.replace("models/", "");
+                            localStorage.setItem(MODEL_STORAGE, model);
+                            break;
+                        } catch (pe) {
+                            lastErr = pe.message;
+                        }
+                    }
+
+                    if (!parsed || !String(parsed.text || "").trim()) {
+                        setOcrStatus(`Gemini niedostępny (${lastErr || "błąd"}) — uruchamiam lokalny pol+eng...`, "err", false);
+                        aiOcrBtn.disabled = false;
+                        imgStage.classList.remove("scanning");
+                        await runLocalTesseractFallback(rawCanvas, matchInfo);
+                        return;
+                    }
+
+                    const cleanTxt = String(parsed.text).replace(/\s+/g, " ").replace(/\s*\|\s*/g, " | ").trim();
+                    const elapsed = Math.round(performance.now() - t0);
+                    lastBeforeScanText = ocrInput.value;
+                    revertOcrBtn.style.display = "inline-flex";
+                    ocrInput.value = cleanTxt;
+                    it._draftText = cleanTxt;
+                    autoResize();
+
+                    if (["news", "person", "author"].includes(parsed.type)) {
+                        currentType = parsed.type;
+                        it._draftType = currentType;
+                        updateTypePills();
+                    }
+
+                    const tplInfo = matchInfo.template ? ` • 🎯 Szablon: „${matchInfo.template.name}”` : "";
+                    setOcrStatus(`✨ Gemini Vision (${usedModel}) • ${elapsed} ms • typ: ${currentType}${tplInfo}`, "ok", false);
+                } catch (err) {
+                    setOcrStatus("Błąd OCR Premium: " + (err.message || err), "err", false);
+                } finally {
+                    imgStage.classList.remove("scanning");
+                    aiOcrBtn.disabled = false;
+                }
+            }
+
+            // =========================================================================
+            // SILNIK 2 (CZYSTY FALLBACK): TESSERACT.JS (pol+eng), BEZ ŻADNYCH HACKÓW
+            // =========================================================================
+            let tessWorker = null, tessPromise = null;
+            async function ensureTessWorker() {
+                if (tessWorker) return tessWorker;
+                if (tessPromise) return tessPromise;
+                tessPromise = (async () => {
+                    for (let i = 0; i < 80 && !window.Tesseract; i++) await new Promise(r => setTimeout(r, 100));
+                    if (!window.Tesseract) throw new Error("Nie załadowano Tesseract.js");
+                    // Model pol+eng: znacznie lepiej czyta '#', '@', '.COM' i cyfry niż samo 'pol'!
+                    const w = await window.Tesseract.createWorker("pol+eng", 1, { cacheMethod: "write" });
+                    await w.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
+                    tessWorker = w;
+                    return w;
+                })();
+                try { return await tessPromise; }
+                catch (e) { tessPromise = null; throw e; }
+            }
+
             function boxBlurSep(src, w, h, rx, ry) {
                 const tmp = new Float32Array(w * h); const dst = new Float32Array(w * h);
                 for (let y = 0; y < h; y++) {
@@ -342,170 +590,7 @@
                 return dst;
             }
 
-            function countRuns(arr) {
-                let runs = 0, inRun = false;
-                for (let i = 0; i < arr.length; i++) { if (arr[i]) { if (!inRun) { runs++; inRun = true; } } else inRun = false; }
-                return runs;
-            }
-
-            function countInteriorHoles(ink, w, gx0, gy0, gw, gh) {
-                const pw = gw + 2, ph = gh + 2;
-                const vis = new Uint8Array(pw * ph);
-                const q = new Int32Array(pw * ph);
-                let head = 0, tail = 0;
-                const push = (px, py) => {
-                    const idx = py * pw + px;
-                    if (vis[idx]) return;
-                    if (px > 0 && px < pw - 1 && py > 0 && py < ph - 1 && ink[(gy0 + py - 1) * w + (gx0 + px - 1)]) return;
-                    vis[idx] = 1; q[tail++] = idx;
-                };
-                for (let x = 0; x < pw; x++) { push(x, 0); push(x, ph - 1); }
-                for (let y = 0; y < ph; y++) { push(0, y); push(pw - 1, y); }
-                while (head < tail) {
-                    const cur = q[head++], px = cur % pw, py = (cur - px) / pw;
-                    if (px > 0) push(px - 1, py); if (px < pw - 1) push(px + 1, py);
-                    if (py > 0) push(px, py - 1); if (py < ph - 1) push(px, py + 1);
-                }
-                const minHoleArea = Math.max(8, Math.round(gw * gh * 0.016));
-                let holes = 0;
-                for (let py = 1; py < ph - 1; py++) {
-                    for (let px = 1; px < pw - 1; px++) {
-                        const idx = py * pw + px;
-                        if (vis[idx] || ink[(gy0 + py - 1) * w + (gx0 + px - 1)]) continue;
-                        let area = 0, h2 = tail;
-                        vis[idx] = 1; q[tail++] = idx;
-                        while (h2 < tail) {
-                            const cur = q[h2++]; area++;
-                            const cx = cur % pw, cy = (cur - cx) / pw;
-                            const nbs = [cx > 1 ? cur - 1 : -1, cx < pw - 2 ? cur + 1 : -1, cy > 1 ? cur - pw : -1, cy < ph - 2 ? cur + pw : -1];
-                            for (let k = 0; k < 4; k++) {
-                                const ni = nbs[k]; if (ni < 0 || vis[ni]) continue;
-                                const nx = ni % pw, ny = (ni - nx) / pw;
-                                if (ink[(gy0 + ny - 1) * w + (gx0 + nx - 1)]) continue;
-                                vis[ni] = 1; q[tail++] = ni;
-                            }
-                        }
-                        if (area >= minHoleArea) holes++;
-                    }
-                }
-                return holes;
-            }
-
-            function classifyGlyphBitmap(ink, w, gx0, gy0, gx1, gy1, lineH) {
-                const gw = gx1 - gx0 + 1, gh = gy1 - gy0 + 1;
-                if (gw < 16 || gh < Math.round(lineH * 0.60)) return null;
-                const aspect = gw / gh;
-                if (aspect < 0.42 || aspect > 1.38) return null;
-
-                const rowSliceRuns = (ry) => {
-                    const yy = Math.max(gy0, Math.min(gy1, gy0 + Math.round(ry * (gh - 1))));
-                    const arr = new Uint8Array(gw);
-                    for (let x = 0; x < gw; x++) arr[x] = ink[yy * w + gx0 + x];
-                    return countRuns(arr);
-                };
-                const colSliceRuns = (rx) => {
-                    const xx = Math.max(gx0, Math.min(gx1, gx0 + Math.round(rx * (gw - 1))));
-                    const arr = new Uint8Array(gh);
-                    for (let y = 0; y < gh; y++) arr[y] = ink[(gy0 + y) * w + xx];
-                    return countRuns(arr);
-                };
-                const bandHRuns = (a, b) => { let best = 0; for (let r = a; r <= b; r += 0.04) best = Math.max(best, rowSliceRuns(r)); return best; };
-                const bandVRuns = (a, b) => { let best = 0; for (let c = a; c <= b; c += 0.04) best = Math.max(best, colSliceRuns(c)); return best; };
-                const density = (rx0, ry0, rx1, ry1) => {
-                    const xA = gx0 + Math.floor(rx0 * gw), xB = Math.max(xA + 1, gx0 + Math.ceil(rx1 * gw));
-                    const yA = gy0 + Math.floor(ry0 * gh), yB = Math.max(yA + 1, gy0 + Math.ceil(ry1 * gh));
-                    let sum = 0, tot = 0;
-                    for (let y = yA; y < yB && y <= gy1; y++) for (let x = xA; x < xB && x <= gx1; x++) { sum += ink[y * w + x]; tot++; }
-                    return tot ? sum / tot : 0;
-                };
-
-                const holes = countInteriorHoles(ink, w, gx0, gy0, gw, gh);
-
-                // '#' — unikalna topologia: 1 zamknięta dziura + 2 nóżki/belki z każdej z 4 stron
-                if (aspect >= 0.46 && aspect <= 1.25 && holes === 1) {
-                    if (bandHRuns(0.05, 0.22) >= 2 && bandHRuns(0.78, 0.95) >= 2 && bandVRuns(0.06, 0.24) >= 2 && bandVRuns(0.76, 0.94) >= 2) {
-                        return "#";
-                    }
-                }
-
-                // '@' — zaokrąglony pierścień + wypełniony środek 'a'
-                if (aspect >= 0.62 && aspect <= 1.38 && gh >= Math.round(lineH * 0.70)) {
-                    const hMid = [rowSliceRuns(0.42), rowSliceRuns(0.50), rowSliceRuns(0.58)];
-                    const vMid = [colSliceRuns(0.42), colSliceRuns(0.50), colSliceRuns(0.58)];
-                    const hMax = Math.max(...hMid), vMax = Math.max(...vMid);
-                    const hSum = hMid.reduce((a, b) => a + b, 0), vSum = vMid.reduce((a, b) => a + b, 0);
-                    const ctrD = density(0.32, 0.28, 0.68, 0.72);
-                    const hasRing = density(0.25, 0.0, 0.75, 0.14) >= 0.22 && density(0.25, 0.86, 0.75, 1.0) >= 0.20
-                        && density(0.0, 0.25, 0.16, 0.75) >= 0.22 && density(0.84, 0.25, 1.0, 0.75) >= 0.15;
-                    if (hasRing && ctrD >= 0.28 && ((hMax >= 4 && vMax >= 3) || (hSum >= 10 && vSum >= 9))) {
-                        return "@";
-                    }
-                }
-                return null;
-            }
-
-            function detectSymbolsAndSegmentLine(lp) {
-                const { ink, w, ox, oy, rw, rh } = lp;
-                const colInk = new Int32Array(rw);
-                for (let x = 0; x < rw; x++) {
-                    let c = 0; for (let y = 0; y < rh; y++) c += ink[(oy + y) * w + (ox + x)];
-                    colInk[x] = c;
-                }
-                const glyphs = []; let x = 0;
-                while (x < rw) {
-                    if (colInk[x] === 0) { x++; continue; }
-                    let x2 = x; while (x2 < rw && colInk[x2] > 0) x2++;
-                    glyphs.push({ lx0: x, lx1: x2 - 1 }); x = x2;
-                }
-                if (!glyphs.length) return [{ kind: "img", lx0: 0, lx1: rw - 1 }];
-
-                const spaceGap = Math.max(8, Math.round(rh * 0.18));
-                const detectedSymbols = [];
-                for (let i = 0; i < glyphs.length; i++) {
-                    const g = glyphs[i];
-                    const isWordStart = (i === 0) || ((g.lx0 - glyphs[i - 1].lx1) >= spaceGap);
-                    if (!isWordStart || i === glyphs.length - 1) continue;
-                    const gapAfter = glyphs[i + 1].lx0 - g.lx1;
-                    if (gapAfter >= spaceGap * 1.45) continue;
-
-                    const gx0 = ox + g.lx0, gx1 = ox + g.lx1;
-                    let gy0 = oy, gy1 = oy + rh - 1;
-                    while (gy0 < gy1) { let c = 0; for (let xx = gx0; xx <= gx1; xx++) c += ink[gy0 * w + xx]; if (c > 0) break; gy0++; }
-                    while (gy1 > gy0) { let c = 0; for (let xx = gx0; xx <= gx1; xx++) c += ink[gy1 * w + xx]; if (c > 0) break; gy1--; }
-                    const sym = classifyGlyphBitmap(ink, w, gx0, gy0, gx1, gy1, rh);
-                    if (sym) {
-                        detectedSymbols.push({ sym, lx0: g.lx0, lx1: g.lx1, gy0, gy1, spaceBefore: i > 0 && (g.lx0 - glyphs[i - 1].lx1) >= spaceGap });
-                    }
-                }
-                if (!detectedSymbols.length) return [{ kind: "img", lx0: 0, lx1: rw - 1 }];
-
-                const segs = []; let cursor = 0;
-                for (const ds of detectedSymbols) {
-                    if (ds.lx0 > cursor + 4) {
-                        let hasInk = false; for (let xx = cursor; xx < ds.lx0; xx++) if (colInk[xx] > 0) { hasInk = true; break; }
-                        if (hasInk) segs.push({ kind: "img", lx0: cursor, lx1: ds.lx0 - 1 });
-                    }
-                    segs.push({ kind: "sym", sym: ds.sym, lx0: ds.lx0, lx1: ds.lx1, gy0: ds.gy0, gy1: ds.gy1, spaceBefore: ds.spaceBefore });
-                    cursor = ds.lx1 + 1;
-                }
-                if (cursor < rw - 4) {
-                    let hasInk = false; for (let xx = cursor; xx < rw; xx++) if (colInk[xx] > 0) { hasInk = true; break; }
-                    if (hasInk) segs.push({ kind: "img", lx0: cursor, lx1: rw - 1 });
-                }
-                return segs;
-            }
-
-            // Zwraca długość najdłuższego ciągłego odcinka czerni w wierszu y
-            function longestHorizontalRun(ink, rowOff, w) {
-                let best = 0, cur = 0;
-                for (let x = 0; x < w; x++) {
-                    if (ink[rowOff + x]) { cur++; if (cur > best) best = cur; }
-                    else cur = 0;
-                }
-                return best;
-            }
-
-            function buildCleanBinaryAndLines(srcCanvas, tpl) {
+            function buildCleanBinaryLines(srcCanvas, tpl) {
                 const fw = srcCanvas.width, fh = srcCanvas.height;
                 const cb = (tpl && tpl.crop_box) ? tpl.crop_box : { x: 0, y: 0, w: 1, h: 1 };
                 const cx = Math.max(0, Math.min(fw - 4, Math.round(Number(cb.x || 0) * fw)));
@@ -536,9 +621,7 @@
                         const my1 = Math.max(0, Math.round((Number(m.y || 0) * fh - cy) * scale));
                         const mx2 = Math.min(w, Math.round(((Number(m.x || 0) + Number(m.w || 0)) * fw - cx) * scale));
                         const my2 = Math.min(h, Math.round(((Number(m.y || 0) + Number(m.h || 0)) * fh - cy) * scale));
-                        for (let yy = my1; yy < my2; yy++) {
-                            const row = yy * w; for (let xx = mx1; xx < mx2; xx++) isMasked[row + xx] = 1;
-                        }
+                        for (let yy = my1; yy < my2; yy++) for (let xx = mx1; xx < mx2; xx++) isMasked[yy * w + xx] = 1;
                     }
                 }
 
@@ -551,96 +634,48 @@
                     lum[p] = 0.299 * r + 0.587 * g + 0.114 * b;
                     if (isMasked[p]) continue;
                     unmasked++;
-                    const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
-                    const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                    const mn = Math.min(r, g, b), mx = Math.max(r, g, b);
                     const ws = Math.max(0, Math.min(255, Math.round(mn - 0.55 * (mx - mn))));
                     whiteScore[p] = ws; wHist[ws]++;
                     if (ws >= 140) veryWhiteCnt++;
                 }
                 unmasked = Math.max(1, unmasked);
-                const pctDesc = (hist, q) => {
-                    const target = Math.max(1, Math.floor(unmasked * q)); let acc = 0;
-                    for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= target) return v; } return 0;
-                };
-                const pctAsc = (hist, q) => {
-                    const target = Math.max(1, Math.floor(unmasked * q)); let acc = 0;
-                    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= target) return v; } return 0;
-                };
+                const pctDesc = (hist, q) => { const t = Math.max(1, Math.floor(unmasked * q)); let a = 0; for (let v = 255; v >= 0; v--) { a += hist[v]; if (a >= t) return v; } return 0; };
+                const pctAsc = (hist, q) => { const t = Math.max(1, Math.floor(unmasked * q)); let a = 0; for (let v = 0; v < 256; v++) { a += hist[v]; if (a >= t) return v; } return 0; };
 
                 const whiteRatio = veryWhiteCnt / unmasked;
                 const wPeak = pctDesc(wHist, 0.01);
                 const ink = new Uint8Array(total);
-
                 if (whiteRatio >= 0.025 && whiteRatio <= 0.58 && wPeak >= 175) {
                     const bgMed = pctAsc(wHist, 0.45);
                     const thr = Math.max(92, Math.min(148, bgMed + (wPeak - bgMed) * 0.44));
                     for (let p = 0; p < total; p++) if (!isMasked[p] && whiteScore[p] >= thr) ink[p] = 1;
                 } else {
-                    const rx = Math.max(20, Math.round(h * 0.42)), ry = Math.max(18, Math.round(h * 0.35));
-                    const bg = boxBlurSep(lum, w, h, rx, ry);
+                    const bg = boxBlurSep(lum, w, h, Math.max(20, Math.round(h * 0.42)), Math.max(18, Math.round(h * 0.35)));
                     const darkDiff = new Float32Array(total); const dHist = new Int32Array(256);
-                    for (let p = 0; p < total; p++) {
-                        if (isMasked[p]) continue;
-                        const df = Math.max(0, Math.min(255, Math.round(bg[p] - lum[p])));
-                        darkDiff[p] = df; dHist[df]++;
-                    }
-                    const dPeak = pctDesc(dHist, 0.01);
-                    const thr = Math.max(36, Math.min(110, dPeak * 0.44));
+                    for (let p = 0; p < total; p++) { if (!isMasked[p]) { const df = Math.max(0, Math.min(255, Math.round(bg[p] - lum[p]))); darkDiff[p] = df; dHist[df]++; } }
+                    const thr = Math.max(36, Math.min(110, pctDesc(dHist, 0.01) * 0.44));
                     for (let p = 0; p < total; p++) if (!isMasked[p] && darkDiff[p] >= thr) ink[p] = 1;
                 }
 
-                // NAPRAWA PRZECINANIA LITER: usuwamy wiersz TYLKO jeśli ma JEDEN CIĄGŁY pas ramki!
+                // Usuń TYLKO prawdziwe ciągłe poziome ramki (nigdy nie przecina liter!)
                 for (let y = 0; y < h; y++) {
-                    const row = y * w;
-                    const maxSeg = longestHorizontalRun(ink, row, w);
-                    const isEdge = (y < Math.round(h * 0.06) || y > Math.round(h * 0.94));
-                    if (maxSeg > w * 0.42 || (isEdge && maxSeg > w * 0.22)) {
-                        for (let x = 0; x < w; x++) ink[row + x] = 0;
-                    }
+                    const row = y * w; let best = 0, cur = 0;
+                    for (let x = 0; x < w; x++) { if (ink[row + x]) { cur++; if (cur > best) best = cur; } else cur = 0; }
+                    const isEdge = y < Math.round(h * 0.06) || y > Math.round(h * 0.94);
+                    if (best > w * 0.42 || (isEdge && best > w * 0.22)) for (let x = 0; x < w; x++) ink[row + x] = 0;
                 }
-
-                // Usuń pionowe paski ramek na skrajnych 2.8%
-                const edgeX = Math.max(4, Math.round(w * 0.028));
+                // Usuń TYLKO prawdziwe pełnowysokościowe pionowe ramki na samym brzegu (max 0.8%, wysokość > 80%) — NIE ucina liter!
+                const edgeX = Math.max(2, Math.min(8, Math.round(w * 0.008)));
                 for (let x = 0; x < w; x++) {
                     if (x >= edgeX && x < w - edgeX) continue;
                     let cnt = 0; for (let y = 0; y < h; y++) cnt += ink[y * w + x];
-                    if (cnt > h * 0.18) for (let y = 0; y < h; y++) ink[y * w + x] = 0;
+                    if (cnt > h * 0.80) for (let y = 0; y < h; y++) ink[y * w + x] = 0;
                 }
 
-                // Usuń tylko bardzo szerokie ciągłe poziome plamy (dekoracje/kapsuły, nigdy nie litery)
-                const maxRun = Math.max(70, Math.round(h * 1.65));
-                for (let y = 0; y < h; y++) {
-                    const row = y * w; let x = 0;
-                    while (x < w) {
-                        if (!ink[row + x]) { x++; continue; }
-                        let x2 = x; while (x2 < w && ink[row + x2]) x2++;
-                        if (x2 - x > maxRun) for (let k = x; k < x2; k++) ink[row + k] = 0;
-                        x = x2;
-                    }
-                }
-
-                // Usuń odizolowane wąskie śmieci z prawej krawędzi
-                const colInkAll = new Int32Array(w);
-                for (let x = 0; x < w; x++) { let c = 0; for (let y = 0; y < h; y++) c += ink[y * w + x]; colInkAll[x] = c; }
-                const rightZone = Math.max(12, Math.round(w * 0.045));
-                for (let x = w - rightZone; x < w; x++) {
-                    if (colInkAll[x] > 0) {
-                        let gapL = 0;
-                        for (let k = x - 1; k >= Math.max(0, x - 28); k--) { if (colInkAll[k] === 0) gapL++; else break; }
-                        if (gapL >= 8) {
-                            for (let xx = x; xx < w; xx++) for (let yy = 0; yy < h; yy++) ink[yy * w + xx] = 0;
-                            break;
-                        }
-                    }
-                }
-
-                // Projekcja pozioma → rozdzielenie linii tekstu
+                // Projekcja pozioma → linie tekstu (z zachowaniem Ü Ó Ć Ś Ń Ż Ź Ą Ę)
                 const rowInk = new Int32Array(h); let maxRowInk = 0;
-                for (let y = 0; y < h; y++) {
-                    const row = y * w; let c = 0;
-                    for (let x = 0; x < w; x++) c += ink[row + x];
-                    rowInk[y] = c; if (c > maxRowInk) maxRowInk = c;
-                }
+                for (let y = 0; y < h; y++) { let c = 0; for (let x = 0; x < w; x++) c += ink[y * w + x]; rowInk[y] = c; if (c > maxRowInk) maxRowInk = c; }
                 const rowThr = Math.max(8, Math.round(maxRowInk * 0.05));
                 const rawBands = []; let y = 0;
                 while (y < h) {
@@ -653,236 +688,117 @@
                 let bands = [];
                 for (const b of rawBands) {
                     if (bands.length > 0) {
-                        const prev = bands[bands.length - 1];
-                        const gap = b.y1 - prev.y2 - 1;
-                        const prevTiny = prev.h <= Math.max(10, Math.round(maxBandH * 0.42));
-                        const currTiny = b.h <= Math.max(10, Math.round(maxBandH * 0.42));
-                        if (gap <= 2 || ((prevTiny || currTiny) && gap <= maxDiacGap)) {
+                        const prev = bands[bands.length - 1], gap = b.y1 - prev.y2 - 1;
+                        const tiny = Math.max(10, Math.round(maxBandH * 0.42));
+                        if (gap <= 2 || ((prev.h <= tiny || b.h <= tiny) && gap <= maxDiacGap)) {
                             prev.y2 = b.y2; prev.h = prev.y2 - prev.y1 + 1; continue;
                         }
                     }
                     bands.push(Object.assign({}, b));
                 }
                 bands = bands.filter(b => {
-                    let sumI = 0; for (let yy = b.y1; yy <= b.y2; yy++) sumI += rowInk[yy];
-                    return b.h >= Math.max(10, Math.round(h * 0.09)) && sumI >= Math.max(140, Math.round(maxRowInk * 1.4));
+                    let s = 0; for (let yy = b.y1; yy <= b.y2; yy++) s += rowInk[yy];
+                    return b.h >= Math.max(10, Math.round(h * 0.09)) && s >= Math.max(140, Math.round(maxRowInk * 1.4));
                 });
 
                 const pad = 18;
-                const makeSubCanvas = (rx1, ry1, rx2, ry2) => {
+                const makeCanvas = (rx1, ry1, rx2, ry2) => {
                     const rw = Math.max(6, rx2 - rx1 + 1), rh = Math.max(6, ry2 - ry1 + 1);
-                    const c = document.createElement("canvas");
-                    c.width = rw + pad * 2; c.height = rh + pad * 2;
-                    const cctx = c.getContext("2d");
-                    cctx.fillStyle = "#ffffff"; cctx.fillRect(0, 0, c.width, c.height);
+                    const c = document.createElement("canvas"); c.width = rw + pad * 2; c.height = rh + pad * 2;
+                    const cctx = c.getContext("2d"); cctx.fillStyle = "#fff"; cctx.fillRect(0, 0, c.width, c.height);
                     const id = cctx.createImageData(rw, rh); const out = id.data;
                     for (let yy = 0; yy < rh; yy++) {
                         const sRow = (ry1 + yy) * w;
-                        for (let xx = 0; xx < rw; xx++) {
-                            const v = ink[sRow + rx1 + xx] ? 0 : 255;
-                            const o = (yy * rw + xx) * 4;
-                            out[o] = out[o + 1] = out[o + 2] = v; out[o + 3] = 255;
-                        }
+                        for (let xx = 0; xx < rw; xx++) { const v = ink[sRow + rx1 + xx] ? 0 : 255; const o = (yy * rw + xx) * 4; out[o] = out[o + 1] = out[o + 2] = v; out[o + 3] = 255; }
                     }
                     cctx.putImageData(id, pad, pad);
                     return c;
                 };
 
-                const linePacks = [];
+                const lineCanvases = [];
                 for (const b of bands) {
                     let minX = w, maxX = 0;
-                    for (let yy = b.y1; yy <= b.y2; yy++) {
-                        const row = yy * w;
-                        for (let xx = 0; xx < w; xx++) if (ink[row + xx]) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; }
-                    }
+                    for (let yy = b.y1; yy <= b.y2; yy++) for (let xx = 0; xx < w; xx++) if (ink[yy * w + xx]) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; }
                     if (maxX <= minX + 4) continue;
-                    const ex = Math.max(6, Math.round(b.h * 0.22)), ey = Math.max(4, Math.round(b.h * 0.14));
-                    const ox = Math.max(0, minX - ex), oy = Math.max(0, b.y1 - ey);
-                    const ox2 = Math.min(w - 1, maxX + ex), oy2 = Math.min(h - 1, b.y2 + ey);
-                    const rw = ox2 - ox + 1, rh = oy2 - oy + 1;
-
-                    // Usuń samotne wąskie śmieci przy prawej krawędzi tej linii
-                    const lCol = new Int32Array(rw);
-                    for (let xx = 0; xx < rw; xx++) {
-                        let s = 0; for (let yy = 0; yy < rh; yy++) s += ink[(oy + yy) * w + (ox + xx)];
-                        lCol[xx] = s;
-                    }
-                    const rTail = Math.max(8, Math.round(rh * 0.75));
-                    for (let xx = Math.max(0, rw - rTail); xx < rw; xx++) {
-                        if (lCol[xx] > 0) {
-                            let gapL = 0;
-                            for (let k = xx - 1; k >= Math.max(0, xx - Math.round(rh * 0.55)); k--) {
-                                if (lCol[k] === 0) gapL++; else break;
-                            }
-                            if (gapL >= Math.max(6, Math.round(rh * 0.16)) && (rw - xx) < Math.round(rh * 0.65)) {
-                                for (let dx = xx; dx < rw; dx++) for (let yy = 0; yy < rh; yy++) ink[(oy + yy) * w + (ox + dx)] = 0;
-                                break;
-                            }
-                        }
-                    }
-
-                    linePacks.push({ ink, w, h, ox, oy, rw, rh, pad, canvas: makeSubCanvas(ox, oy, ox2, oy2), makeSubCanvas });
+                    const ex = Math.max(8, Math.round(b.h * 0.25)), ey = Math.max(5, Math.round(b.h * 0.16));
+                    lineCanvases.push(makeCanvas(Math.max(0, minX - ex), Math.max(0, b.y1 - ey), Math.min(w - 1, maxX + ex), Math.min(h - 1, b.y2 + ey)));
                 }
-
-                const fullPack = { ink, w, h, ox: 0, oy: 0, rw: w, rh: h, pad, canvas: makeSubCanvas(0, 0, w - 1, h - 1), makeSubCanvas };
-                return { fullPack, linePacks };
+                const fullCanvas = makeCanvas(0, 0, w - 1, h - 1);
+                return { fullCanvas, lineCanvases };
             }
 
-            function buildPreviewWithSymbols(lineEntries) {
-                if (!lineEntries.length) return null;
-                const maxW = Math.max(...lineEntries.map(e => e.lp.canvas.width));
-                const sep = 8;
-                const totalH = lineEntries.reduce((a, e) => a + e.lp.canvas.height, 0) + sep * (lineEntries.length - 1);
-                const c = document.createElement("canvas");
-                c.width = maxW; c.height = totalH;
-                const ctx = c.getContext("2d");
-                ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, maxW, totalH);
-                let py = 0;
-                lineEntries.forEach((e, idx) => {
-                    ctx.drawImage(e.lp.canvas, 0, py);
-                    for (const sg of e.segs) {
-                        if (sg.kind !== "sym") continue;
-                        const bx = e.lp.pad + sg.lx0 - 2;
-                        const by = py + e.lp.pad + (sg.gy0 - e.lp.oy) - 2;
-                        const bw = (sg.lx1 - sg.lx0 + 1) + 4;
-                        const bh = (sg.gy1 - sg.gy0 + 1) + 4;
-                        ctx.strokeStyle = "#d946ef"; ctx.lineWidth = 3;
-                        ctx.strokeRect(bx, by, bw, bh);
-                        ctx.fillStyle = "#d946ef";
-                        ctx.fillRect(bx, Math.max(py, by - 16), 20, 16);
-                        ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif";
-                        ctx.fillText(sg.sym, bx + 5, Math.max(py + 12, by - 3));
-                    }
-                    py += e.lp.canvas.height;
-                    if (idx < lineEntries.length - 1) {
-                        ctx.strokeStyle = "#38bdf8"; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
-                        ctx.beginPath(); ctx.moveTo(0, py + sep / 2); ctx.lineTo(maxW, py + sep / 2); ctx.stroke();
-                        ctx.setLineDash([]);
-                        py += sep;
-                    }
-                });
-                return c;
-            }
-
-            function fixSpecialPrefixesTextOnly(lineText) {
-                let s = String(lineText || "");
-                s = s.replace(/[©®]([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9_]{2,})/g, "@$1");
-                s = s.replace(/\$(?!USD\b|EUR\b|PLN\b|GBP\b|CHF\b|MLN\b|MLD\b|TYS\b|TYŚ\b)([A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9_]{2,})/gi, "#$1");
-                s = s.replace(/(^|\s)[HĦ\$+*4#](KLUBREPUBLIKI|REPUBLIKALIVE|TVREPUBLIKA|WSTAJEMY|JEDZIEMY|POJECHALI|NOWYKURS|DZISIAJ|13PIETRO|BITWAPOLITYCZNA|REWOLWER)\b/gi, "$1#$2");
-                s = s.replace(/\s+[.,?;:|]$/, "");
-                return s;
-            }
-
-            function cleanOcrLine(raw) {
-                return fixSpecialPrefixesTextOnly(
-                    String(raw || "")
-                        .replace(/\s+/g, " ")
-                        .replace(/^[\s|_~`•·]+|[\s|_~`•·]+$/g, "")
-                        .replace(/\s+[.,?;:|]$/, "")
-                        .trim()
-                );
-            }
-
-            function joinLinesWithStrictRules(rawLines) {
-                const contEndings = new Set([
-                    "W", "Z", "NA", "O", "DO", "OD", "ZE", "PRZEZ", "PO", "DLA",
-                    "I", "ORAZ", "A", "ALE", "ŻE", "BY", "JAK"
-                ]);
-                const lines = rawLines.map(cleanOcrLine).filter(l => (l.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length >= 2);
+            function joinLinesStrict(rawLines) {
+                const cont = new Set(["W", "Z", "NA", "O", "DO", "OD", "ZE", "PRZEZ", "PO", "DLA", "I", "ORAZ", "A", "ALE", "ŻE", "BY", "JAK"]);
+                const lines = rawLines.map(l => String(l || "").replace(/\s+/g, " ").trim()).filter(l => (l.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length >= 2);
                 if (!lines.length) return "";
                 const merged = [lines[0]];
                 for (let i = 1; i < lines.length; i++) {
-                    const nxt = lines[i], prev = merged[merged.length - 1], prevTrim = prev.trimEnd();
-                    const prevU = prevTrim.toUpperCase();
+                    const nxt = lines[i], prev = merged[merged.length - 1].trimEnd(), prevU = prev.toUpperCase();
                     const lw = (prevU.split(/\s+/).pop() || "").replace(/[.,:;!?\"']/g, "");
-                    if (/[-–—]$/.test(prevTrim) || /^[-–—]/.test(nxt.trimStart()) || prevU.endsWith(",") || contEndings.has(lw)) {
-                        merged[merged.length - 1] = prevTrim + " " + nxt.trimStart();
+                    if (/[-–—]$/.test(prev) || /^[-–—]/.test(nxt.trimStart()) || prevU.endsWith(",") || cont.has(lw)) {
+                        merged[merged.length - 1] = prev + " " + nxt.trimStart();
                     } else merged.push(nxt);
                 }
-                return merged.join(" | ").replace(/\s*\|\s*/g, " | ").replace(/\s+/g, " ").trim();
+                return merged.join(" | ").replace(/\s*\|\s*/g, " | ").trim();
             }
 
-            async function runLocalOcrScan() {
-                if (busy || !deck[deckIndex]) return;
+            async function runLocalTesseractFallback(preloadedCanvas, preloadedMatch) {
+                if (!deck[deckIndex]) return;
                 const it = deck[deckIndex];
                 const t0 = performance.now();
                 localOcrBtn.disabled = true;
                 imgStage.classList.add("scanning");
-                setOcrStatus(tessWorker ? "[OCR v4.1] Skanowanie z detekcją # i @..." : "[OCR v4.1] Uruchamianie silnika (tylko pierwszy raz)...", "", true);
-
+                setOcrStatus("Lokalny Tesseract (pol+eng)...", "", true);
                 try {
                     await loadOcrTemplates(false);
-                    const [worker, rawCanvas] = await Promise.all([ensureTessWorker(), loadImageCorsSafe(it.image_url)]);
-                    const matchInfo = matchTemplate(rawCanvas);
-                    const { fullPack, linePacks } = buildCleanBinaryAndLines(rawCanvas, matchInfo.template);
+                    const [worker, rawCanvas] = await Promise.all([
+                        ensureTessWorker(),
+                        preloadedCanvas ? Promise.resolve(preloadedCanvas) : loadImageCorsSafe(it.image_url)
+                    ]);
+                    const matchInfo = preloadedMatch || matchTemplate(rawCanvas);
+                    const { fullCanvas, lineCanvases } = buildCleanBinaryLines(rawCanvas, matchInfo.template);
 
-                    const packsToRun = linePacks.length >= 1 ? linePacks : [fullPack];
-                    const lineEntries = packsToRun.map(lp => ({ lp, segs: detectSymbolsAndSegmentLine(lp) }));
-                    const foundSyms = [];
-                    lineEntries.forEach(e => e.segs.forEach(s => { if (s.kind === "sym") foundSyms.push(s.sym); }));
+                    const preview = lineCanvases.length ? (() => {
+                        const maxW = Math.max(...lineCanvases.map(c => c.width)), sep = 6;
+                        const pc = document.createElement("canvas");
+                        pc.width = maxW; pc.height = lineCanvases.reduce((a, c) => a + c.height, 0) + sep * (lineCanvases.length - 1);
+                        const px = pc.getContext("2d"); px.fillStyle = "#fff"; px.fillRect(0, 0, pc.width, pc.height);
+                        let py = 0; lineCanvases.forEach((lc, i) => { px.drawImage(lc, 0, py); py += lc.height + sep; });
+                        return pc;
+                    })() : fullCanvas;
+                    ocrDebugImg.src = preview.toDataURL("image/png");
+                    toggleDebugBtn.style.display = "inline-flex";
 
-                    const prevCvs = buildPreviewWithSymbols(lineEntries);
-                    if (prevCvs) {
-                        ocrDebugImg.src = prevCvs.toDataURL("image/png");
-                        toggleDebugBtn.style.display = "inline-flex";
-                    }
-
-                    await worker.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
-                    const finalLines = [];
-                    for (const entry of lineEntries) {
-                        const parts = [];
-                        for (const seg of entry.segs) {
-                            if (seg.kind === "sym") {
-                                if (seg.spaceBefore && parts.length) parts.push(" ");
-                                parts.push(seg.sym);
-                            } else {
-                                const segCvs = entry.lp.makeSubCanvas(entry.lp.ox + seg.lx0, entry.lp.oy, entry.lp.ox + seg.lx1, entry.lp.oy + entry.lp.rh - 1);
-                                const { data } = await worker.recognize(segCvs);
-                                const chunkTxt = String(data.text || "").replace(/\s+/g, " ").trim();
-                                if (chunkTxt) {
-                                    const prevPart = parts.length ? parts[parts.length - 1] : "";
-                                    if (prevPart && prevPart !== "#" && prevPart !== "@" && prevPart !== " ") parts.push(" ");
-                                    parts.push(chunkTxt);
-                                }
-                            }
+                    const lines = [];
+                    if (lineCanvases.length >= 1) {
+                        await worker.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
+                        for (const lc of lineCanvases) {
+                            const { data } = await worker.recognize(lc);
+                            const t = String(data.text || "").replace(/\s+/g, " ").trim();
+                            if (t) lines.push(t);
                         }
-                        const lineStr = cleanOcrLine(parts.join(""));
-                        if (lineStr) finalLines.push(lineStr);
-                    }
-
-                    let formatted = joinLinesWithStrictRules(finalLines);
-                    if (finalLines.length < 2 && foundSyms.length === 0) {
+                    } else {
                         await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
-                        const { data: fullData } = await worker.recognize(fullPack.canvas);
-                        const psm6Lines = String(fullData.text || "").split(/\r?\n/).map(cleanOcrLine).filter(Boolean);
-                        const psm6Joined = joinLinesWithStrictRules(psm6Lines);
-                        const alphaLen = s => (s.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length;
-                        if (alphaLen(psm6Joined) > alphaLen(formatted) + 3) formatted = psm6Joined;
+                        const { data } = await worker.recognize(fullCanvas);
+                        String(data.text || "").split(/\r?\n/).forEach(l => { const t = l.trim(); if (t) lines.push(t); });
                     }
-
+                    const formatted = joinLinesStrict(lines);
                     const elapsed = Math.round(performance.now() - t0);
-                    let tplInfo = "";
-                    if (matchInfo.template) tplInfo = ` • 🎯 Szablon: „${matchInfo.template.name}” (${Math.round(matchInfo.score * 100)}%, wycięto ${matchInfo.masksCount} elem.)`;
-                    else if (matchInfo.bestMiss) tplInfo = ` • brak trafienia szablonu (najbliższy: „${matchInfo.bestMiss.name}” ${Math.round(matchInfo.bestMiss.score * 100)}% / próg ${Math.round(matchInfo.bestMiss.thr * 100)}%)`;
-                    const symInfo = foundSyms.length ? ` • wykryto symbole: ${foundSyms.join(" ")}` : "";
-                    const linesInfo = ` • ${Math.max(1, lineEntries.length)} lin.`;
-
-                    if (!formatted) { setOcrStatus(`[OCR v4.1] Nie wykryto tekstu (${elapsed} ms)${tplInfo}`, "err", false); return; }
-                    lastBeforeScanText = ocrInput.value;
-                    revertOcrBtn.style.display = "inline-flex";
-                    ocrInput.value = formatted;
-                    it._draftText = formatted;
-                    autoResize();
-                    setOcrStatus(`✓ [OCR v4.1] Zeskanowano w ${elapsed} ms${linesInfo}${symInfo}${tplInfo}`, "ok", false);
+                    if (!formatted) { setOcrStatus(`Brak tekstu (${elapsed} ms).`, "err", false); return; }
+                    lastBeforeScanText = ocrInput.value; revertOcrBtn.style.display = "inline-flex";
+                    ocrInput.value = formatted; it._draftText = formatted; autoResize();
+                    const tplInfo = matchInfo.template ? ` • 🎯 ${matchInfo.template.name}` : "";
+                    setOcrStatus(`✓ Lokalny pol+eng • ${elapsed} ms • ${Math.max(1, lineCanvases.length)} lin.${tplInfo}`, "ok", false);
                 } catch (err) {
-                    setOcrStatus("[OCR v4.1] Błąd: " + (err.message || err), "err", false);
+                    setOcrStatus("Błąd lokalnego OCR: " + (err.message || err), "err", false);
                 } finally {
                     imgStage.classList.remove("scanning");
                     localOcrBtn.disabled = false;
                 }
             }
 
-            localOcrBtn.onclick = runLocalOcrScan;
+            aiOcrBtn.onclick = runGeminiVisionOcr;
+            localOcrBtn.onclick = () => runLocalTesseractFallback(null, null);
             toggleDebugBtn.onclick = () => { ocrDebugPreview.classList.toggle("open"); };
             revertOcrBtn.onclick = () => {
                 if (lastBeforeScanText !== null) {
@@ -907,8 +823,8 @@
             }
 
             function renderCurrent() {
-                const unreviewedInDeck = deck.filter(x => x._slideState === "new" || x._slideState === "skipped").length;
-                remBadge.textContent = `Slajd ${deck.length ? deckIndex + 1 : 0} / ${deck.length} • Pozostało w bazie: ${Math.max(totalRem, unreviewedInDeck)}`;
+                const unrev = deck.filter(x => x._slideState === "new" || x._slideState === "skipped").length;
+                remBadge.textContent = `Slajd ${deck.length ? deckIndex + 1 : 0} / ${deck.length} • Pozostało w bazie: ${Math.max(totalRem, unrev)}`;
                 prevBtn.disabled = deckIndex <= 0; nextBtn.disabled = false;
                 if (!deck.length) {
                     document.getElementById("actionDock").style.display = "none";
@@ -935,6 +851,12 @@
 
                 if (document.activeElement === ocrInput) ocrInput.blur();
                 if (deck[deckIndex + 1]) { const pre = new Image(); pre.src = deck[deckIndex + 1].image_url; }
+
+                // Opcjonalne Auto-AI: dla nowych slajdów samo czyta obrazek w ~0.8s!
+                if (autoAiChk.checked && getGeminiKey() && it._slideState === "new" && !it._autoAiRan) {
+                    it._autoAiRan = true;
+                    setTimeout(() => { if (deck[deckIndex] === it) runGeminiVisionOcr(); }, 80);
+                }
             }
 
             async function goNextSlide(markSkipped) {
@@ -945,12 +867,11 @@
                 else {
                     const added = await fetchMore();
                     if (added > 0 && deckIndex + 1 < deck.length) { deckIndex++; renderCurrent(); }
-                    else setOcrStatus("To ostatni załadowany slajd w kolejce. Możesz kliknąć Cofnij (←), aby wrócić do pominiętych.", "ok", false);
+                    else setOcrStatus("To ostatni załadowany slajd w kolejce. Możesz kliknąć Cofnij (←).", "ok", false);
                 }
             }
 
             function goPrevSlide() { if (busy || deckIndex <= 0) return; deckIndex--; renderCurrent(); }
-
             function setDockBusy(isBusy) {
                 approveBtn.disabled = isBusy; modBtn.disabled = isBusy; rejectBtn.disabled = isBusy;
                 prevBtn.disabled = isBusy || deckIndex <= 0; nextBtn.disabled = isBusy;
@@ -977,10 +898,10 @@
             document.getElementById("clearOcrBtn").onclick = () => { ocrInput.value = ""; if (deck[deckIndex]) deck[deckIndex]._draftText = ""; autoResize(); ocrInput.focus(); };
             document.getElementById("upperBtn").onclick = () => { ocrInput.value = ocrInput.value.toUpperCase(); if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value; };
             document.getElementById("pipeBtn").onclick = () => {
-                const start = ocrInput.selectionStart || 0, end = ocrInput.selectionEnd || 0;
-                ocrInput.value = ocrInput.value.slice(0, start) + " | " + ocrInput.value.slice(end);
+                const s = ocrInput.selectionStart || 0, e = ocrInput.selectionEnd || 0;
+                ocrInput.value = ocrInput.value.slice(0, s) + " | " + ocrInput.value.slice(e);
                 if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value;
-                ocrInput.focus(); ocrInput.selectionStart = ocrInput.selectionEnd = start + 3; autoResize();
+                ocrInput.focus(); ocrInput.selectionStart = ocrInput.selectionEnd = s + 3; autoResize();
             };
 
             prevBtn.onclick = goPrevSlide; nextBtn.onclick = () => goNextSlide(true);
@@ -988,10 +909,11 @@
 
             document.addEventListener("keydown", (e) => {
                 const target = e.target, isInTextarea = target === ocrInput;
-                const isNativeInteractive = target && (target.tagName === "BUTTON" || target.tagName === "A" || target.tagName === "SELECT");
+                const isNative = target && (target.tagName === "BUTTON" || target.tagName === "A" || target.tagName === "SELECT" || target.tagName === "INPUT");
+                if (keyModal.classList.contains("open")) { if (e.key === "Escape") keyModal.classList.remove("open"); return; }
                 if (e.key === "Escape" && isInTextarea) { e.preventDefault(); ocrInput.blur(); return; }
                 if ((e.key === "Enter" || e.code === "Enter") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                    if (isNativeInteractive) return;
+                    if (isNative) return;
                     e.preventDefault(); submitAction("approved"); return;
                 }
                 if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
