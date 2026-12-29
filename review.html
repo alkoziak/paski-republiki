@@ -6,16 +6,6 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Szybka Edycja OCR — Paski Republiki</title>
     <script src="./config.js"></script>
-    <script type="importmap">
-    {
-        "imports": {
-            "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/dist/ort.all.bundle.min.mjs",
-            "onnxruntime-common": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/dist/ort.all.bundle.min.mjs",
-            "ppu-ocv/web": "https://cdn.jsdelivr.net/npm/ppu-ocv@2/index.web.js",
-            "ppu-paddle-ocr/web": "https://cdn.jsdelivr.net/npm/ppu-paddle-ocr@6.12.0/web/index.js"
-        }
-    }
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
     <style>
         :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; --purple: #9333ea; }
@@ -64,7 +54,6 @@
         .ocr-debug-preview.open { display: block; }
         .ocr-debug-preview img { max-width: 100%; height: auto; display: block; border-radius: 4px; background: #fff; }
 
-        /* UPORZĄDKOWANE 2 RZĘDY NARZĘDZI */
         .panel-row {
             display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
             gap: 8px; padding: 9px 11px; background: #0c1018; border: 1px solid #1e2636; border-radius: 10px;
@@ -125,11 +114,11 @@
             <div class="panel-row">
                 <div class="panel-group">
                     <span class="sec-lbl">Silniki OCR</span>
-                    <button type="button" class="btn btn-fast" id="fastOcrBtn" title="Szybki lokalny Tesseract.js (pol+eng), działa zawsze offline">⚡ Szybki lokalny</button>
-                    <button type="button" class="btn btn-paddle" id="paddleOcrBtn" title="PaddleOCR PP-OCRv6 (ONNX WebGPU/WASM)">🚀 PaddleOCR v6</button>
+                    <button type="button" class="btn btn-fast" id="fastOcrBtn" title="Szybki lokalny Tesseract.js (pol), działa zawsze offline">⚡ Szybki lokalny</button>
+                    <button type="button" class="btn btn-paddle" id="paddleOcrBtn" title="Oficjalny PaddleOCR.js (ONNX WebGPU/WASM)">🚀 PaddleOCR</button>
                     <select id="paddleTierSel" class="ctrl-select" title="Model PaddleOCR">
-                        <option value="tiny">Tiny (~6 MB)</option>
-                        <option value="small">Small (dokładniejszy)</option>
+                        <option value="tiny">v6 Tiny (szybki)</option>
+                        <option value="pl">v6 PL (dokładniejszy)</option>
                     </select>
                     <button type="button" class="btn btn-ai" id="aiOcrBtn" title="Gemini Vision (limit 8s/model)">✨ AI (Turbo)</button>
                 </div>
@@ -138,7 +127,7 @@
                     <select id="autoModeSel" class="ctrl-select" title="Automatyczny skan po wejściu na nieedytowany slajd">
                         <option value="off">Wyłączone</option>
                         <option value="fast">⚡ Szybki lokalny</option>
-                        <option value="paddle">🚀 PaddleOCR v6</option>
+                        <option value="paddle">🚀 PaddleOCR</option>
                         <option value="ai">✨ AI (Turbo)</option>
                     </select>
                 </div>
@@ -251,11 +240,11 @@
 
             const KEY_STORAGE = "paski_gemini_api_key";
             const MODEL_STORAGE = "paski_gemini_vision_model_v2";
-            const TIER_STORAGE = "paski_paddle_tier";
+            const TIER_STORAGE = "paski_paddle_tier_v2";
             const AUTO_STORAGE = "paski_review_auto_mode";
             const deadGeminiModels = new Set();
 
-            paddleTierSel.value = localStorage.getItem(TIER_STORAGE) || "tiny";
+            paddleTierSel.value = localStorage.getItem(TIER_STORAGE) || "pl";
             autoModeSel.value = localStorage.getItem(AUTO_STORAGE) || "off";
             autoModeSel.onchange = () => localStorage.setItem(AUTO_STORAGE, autoModeSel.value);
             paddleTierSel.onchange = () => localStorage.setItem(TIER_STORAGE, paddleTierSel.value);
@@ -427,7 +416,8 @@
                 wctx.fillStyle = `rgb(${med(rs)},${med(gs)},${med(bs)})`;
                 (tpl.markers || []).forEach(m => {
                     if (m.mask_out === false) return;
-                    wctx.fillRect(Math.round(m.x * fw), Math.round(m.y * fh), Math.round(m.w * fw), Math.round(m.h * fh));
+                    // +2px marginesu z boków, żeby krawędź kapsuły (np. przy DZISIAJ) nie wyciekała
+                    wctx.fillRect(Math.max(0, Math.round(m.x * fw) - 2), Math.round(m.y * fh), Math.round(m.w * fw) + 4, Math.round(m.h * fh));
                 });
                 const out = document.createElement("canvas");
                 out.width = cw; out.height = ch;
@@ -471,7 +461,7 @@
             }
 
             // =========================================================================
-            // 1. SZYBKI LOKALNY (TESSERACT.JS pol+eng — zawsze działa offline!)
+            // 1. SZYBKI LOKALNY (TESSERACT.JS 'pol' — przywrócony szybki + czyszczenie brzegów!)
             // =========================================================================
             let tessWorker = null, tessPromise = null;
             async function ensureTessWorker() {
@@ -480,7 +470,7 @@
                 tessPromise = (async () => {
                     for (let i = 0; i < 80 && !window.Tesseract; i++) await new Promise(r => setTimeout(r, 100));
                     if (!window.Tesseract) throw new Error("Nie załadowano Tesseract.js");
-                    const w = await window.Tesseract.createWorker("pol+eng", 1, { cacheMethod: "write" });
+                    const w = await window.Tesseract.createWorker("pol", 1, { cacheMethod: "write" });
                     await w.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
                     tessWorker = w;
                     return w;
@@ -536,9 +526,9 @@
                 if (tpl && Array.isArray(tpl.markers)) {
                     for (const m of tpl.markers) {
                         if (m.mask_out === false) continue;
-                        const mx1 = Math.max(0, Math.round((Number(m.x || 0) * fw - cx) * scale));
+                        const mx1 = Math.max(0, Math.round((Number(m.x || 0) * fw - cx - 2) * scale));
                         const my1 = Math.max(0, Math.round((Number(m.y || 0) * fh - cy) * scale));
-                        const mx2 = Math.min(w, Math.round(((Number(m.x || 0) + Number(m.w || 0)) * fw - cx) * scale));
+                        const mx2 = Math.min(w, Math.round(((Number(m.x || 0) + Number(m.w || 0)) * fw - cx + 2) * scale));
                         const my2 = Math.min(h, Math.round(((Number(m.y || 0) + Number(m.h || 0)) * fh - cy) * scale));
                         for (let yy = my1; yy < my2; yy++) for (let xx = mx1; xx < mx2; xx++) isMasked[yy * w + xx] = 1;
                     }
@@ -574,13 +564,15 @@
                     for (let p = 0; p < total; p++) if (!isMasked[p] && darkDiff[p] >= thr) ink[p] = 1;
                 }
 
-                // Usuwaj tylko ciągłe poziome ramki i pełnowysokościowe pionowe obramowania (nie przecina liter!)
+                // Usuwaj tylko prawdziwe ciągłe poziome ramki (nie przecina liter)
                 for (let y = 0; y < h; y++) {
                     const row = y * w; let best = 0, cur = 0;
                     for (let x = 0; x < w; x++) { if (ink[row + x]) { cur++; if (cur > best) best = cur; } else cur = 0; }
                     const isEdge = y < Math.round(h * 0.06) || y > Math.round(h * 0.94);
                     if (best > w * 0.42 || (isEdge && best > w * 0.22)) for (let x = 0; x < w; x++) ink[row + x] = 0;
                 }
+
+                // Usuwaj tylko pełnowysokościowe pionowe obramowania (max 0.8% szerokości, > 80% wysokości)
                 const edgeX = Math.max(2, Math.min(8, Math.round(w * 0.008)));
                 for (let x = 0; x < w; x++) {
                     if (x >= edgeX && x < w - edgeX) continue;
@@ -588,9 +580,41 @@
                     if (cnt > h * 0.80) for (let y = 0; y < h; y++) ink[y * w + x] = 0;
                 }
 
+                // NAPRAWA #3298 (BEATA DRÓŻDŻ): usuń oderwane śmieciowe bloki (krawędź kapsuły DZISIAJ) na prawych/lewych 9%!
+                const colInk = new Int32Array(w);
+                for (let x = 0; x < w; x++) { let c = 0; for (let y = 0; y < h; y++) c += ink[y * w + x]; colInk[x] = c; }
+                const rightZone = Math.max(20, Math.round(w * 0.09));
+                const minDetGap = Math.max(12, Math.round(h * 0.16));
+                for (let x = w - rightZone; x < w; x++) {
+                    if (colInk[x] > 0) {
+                        let gapL = 0;
+                        for (let k = x - 1; k >= Math.max(0, x - minDetGap * 4); k--) {
+                            if (colInk[k] === 0) gapL++; else break;
+                        }
+                        if (gapL >= minDetGap) {
+                            for (let xx = x; xx < w; xx++) for (let yy = 0; yy < h; yy++) ink[yy * w + xx] = 0;
+                            break;
+                        }
+                    }
+                }
+                const leftZone = Math.max(14, Math.round(w * 0.06));
+                for (let x = leftZone; x >= 0; x--) {
+                    if (colInk[x] > 0) {
+                        let gapR = 0;
+                        for (let k = x + 1; k < Math.min(w, x + minDetGap * 3); k++) {
+                            if (colInk[k] === 0) gapR++; else break;
+                        }
+                        if (gapR >= minDetGap) {
+                            for (let xx = 0; xx <= x; xx++) for (let yy = 0; yy < h; yy++) ink[yy * w + xx] = 0;
+                            break;
+                        }
+                    }
+                }
+
+                // Projekcja pozioma → linie tekstu (1 lub 2 lub 3)
                 const rowInk = new Int32Array(h); let maxRowInk = 0;
                 for (let y = 0; y < h; y++) { let c = 0; for (let x = 0; x < w; x++) c += ink[y * w + x]; rowInk[y] = c; if (c > maxRowInk) maxRowInk = c; }
-                const rowThr = Math.max(8, Math.round(maxRowInk * 0.05));
+                const rowThr = Math.max(8, Math.round(maxRowInk * 0.06));
                 const rawBands = []; let y = 0;
                 while (y < h) {
                     if (rowInk[y] < rowThr) { y++; continue; }
@@ -630,7 +654,7 @@
                     const ex = Math.max(8, Math.round(b.h * 0.25)), ey = Math.max(5, Math.round(b.h * 0.16));
                     lineCanvases.push(makeCanvas(Math.max(0, minX - ex), Math.max(0, b.y1 - ey), Math.min(w - 1, maxX + ex), Math.min(h - 1, b.y2 + ey)));
                 }
-                return { fullCanvas: makeCanvas(0, 0, w - 1, h - 1), lineCanvases };
+                return { fullCanvas: makeCanvas(0, 0, w - 1, h - 1), lineCanvases, stripH: h };
             }
 
             async function runFastLocalOcr() {
@@ -639,19 +663,26 @@
                 const t0 = performance.now();
                 setScanButtonsDisabled(true);
                 imgStage.classList.add("scanning");
-                setOcrStatus(tessWorker ? "⚡ Szybki lokalny (Tesseract pol+eng)..." : "Uruchamianie lokalnego Tesseract (pol+eng)...", "", true);
+                setOcrStatus(tessWorker ? "⚡ Szybki lokalny (Tesseract pol)..." : "Uruchamianie lokalnego Tesseract (pol)...", "", true);
                 try {
                     await loadOcrTemplates(false);
                     const [worker, rawCanvas] = await Promise.all([ensureTessWorker(), loadImageCorsSafe(it.image_url)]);
                     const matchInfo = matchTemplate(rawCanvas);
-                    const { fullCanvas, lineCanvases } = buildCleanBinaryLines(rawCanvas, matchInfo.template);
+                    const { fullCanvas, lineCanvases, stripH } = buildCleanBinaryLines(rawCanvas, matchInfo.template);
 
                     const preview = lineCanvases.length ? (() => {
                         const maxW = Math.max(...lineCanvases.map(c => c.width)), sep = 6;
                         const pc = document.createElement("canvas");
                         pc.width = maxW; pc.height = lineCanvases.reduce((a, c) => a + c.height, 0) + sep * (lineCanvases.length - 1);
                         const px = pc.getContext("2d"); px.fillStyle = "#fff"; px.fillRect(0, 0, pc.width, pc.height);
-                        let py = 0; lineCanvases.forEach(lc => { px.drawImage(lc, 0, py); py += lc.height + sep; });
+                        let py = 0; lineCanvases.forEach((lc, i) => {
+                            px.drawImage(lc, 0, py); py += lc.height;
+                            if (i < lineCanvases.length - 1) {
+                                px.strokeStyle = "#38bdf8"; px.setLineDash([6, 4]); px.lineWidth = 2;
+                                px.beginPath(); px.moveTo(0, py + sep / 2); px.lineTo(maxW, py + sep / 2); px.stroke();
+                                px.setLineDash([]); py += sep;
+                            }
+                        });
                         return pc;
                     })() : fullCanvas;
                     ocrDebugImg.src = preview.toDataURL("image/png");
@@ -665,16 +696,23 @@
                             const t = String(data.text || "").replace(/\s+/g, " ").trim();
                             if (t) lines.push(t);
                         }
-                    } else {
-                        await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
-                        const { data } = await worker.recognize(fullCanvas);
-                        String(data.text || "").split(/\r?\n/).forEach(l => { const t = l.trim(); if (t) lines.push(t); });
                     }
-                    const formatted = joinLinesStrict(lines);
+                    let formatted = joinLinesStrict(lines);
+
+                    // Bezpiecznik: jeśli projekcja dała tylko 1 bardzo wysoką linię (>50% wysokości), sprawdź też PSM 6!
+                    if (lineCanvases.length === 0 || (lineCanvases.length === 1 && lineCanvases[0].height > stripH * 0.55)) {
+                        await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
+                        const { data: fData } = await worker.recognize(fullCanvas);
+                        const p6Lines = String(fData.text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                        const p6Joined = joinLinesStrict(p6Lines);
+                        const alphaLen = s => (s.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length;
+                        if (alphaLen(p6Joined) > alphaLen(formatted) + 3) formatted = p6Joined;
+                    }
+
                     const elapsed = Math.round(performance.now() - t0);
                     if (!formatted) { setOcrStatus(`Brak tekstu (${elapsed} ms).`, "err", false); return; }
                     const tplInfo = matchInfo.template ? ` • 🎯 ${matchInfo.template.name}` : "";
-                    applyScanResult(it, formatted, `⚡ Szybki lokalny (pol+eng) • ${elapsed} ms • ${Math.max(1, lineCanvases.length)} lin.${tplInfo}`);
+                    applyScanResult(it, formatted, `⚡ Szybki lokalny (pol) • ${elapsed} ms • ${Math.max(1, lineCanvases.length)} lin.${tplInfo}`);
                 } catch (err) {
                     setOcrStatus("Błąd szybkiego OCR: " + (err.message || err), "err", false);
                 } finally {
@@ -684,46 +722,38 @@
             }
 
             // =========================================================================
-            // 2. PADDLEOCR PP-OCRv6 (OFICJALNY IMPORTMAP — ZERO 403 / ZERO +esm!)
+            // 2. OFICJALNY PADDLEOCR.JS (@paddleocr/paddleocr-js — ZERO importmap/403!)
             // =========================================================================
-            const HF_BASE = "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/main";
-            let paddleService = null, paddleLoadedTier = null, paddleInitPromise = null;
+            let paddleInstance = null, paddleLoadedTier = null, paddleInitPromise = null;
 
-            async function ensurePaddleService(tier) {
-                if (paddleService && paddleLoadedTier === tier) return paddleService;
+            async function ensureOfficialPaddle(tier) {
+                if (paddleInstance && paddleLoadedTier === tier) return paddleInstance;
                 if (paddleInitPromise) return paddleInitPromise;
                 paddleInitPromise = (async () => {
-                    if (paddleService && typeof paddleService.destroy === "function") {
-                        try { await paddleService.destroy(); } catch (e) {}
-                        paddleService = null;
+                    if (paddleInstance && typeof paddleInstance.dispose === "function") {
+                        try { await paddleInstance.dispose(); } catch (e) {}
+                        paddleInstance = null;
                     }
-                    setOcrStatus(`Ładowanie PaddleOCR v6 (${tier}) z Hugging Face (pierwszy raz trwa kilka sekund, potem jest w cache)...`, "", true);
+                    setOcrStatus(`Ładowanie oficjalnego PaddleOCR (${tier}) — pierwszy raz pobiera model i zapisuje w cache...`, "", true);
 
-                    const [ort, mod] = await Promise.all([
-                        import("onnxruntime-web"),
-                        import("ppu-paddle-ocr/web")
-                    ]);
-                    if (ort && ort.env && ort.env.wasm) {
-                        ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/dist/";
-                    }
-                    const PaddleOcrService = mod.PaddleOcrService || (mod.default && mod.default.PaddleOcrService);
-                    if (!PaddleOcrService) throw new Error("Brak PaddleOcrService w module ppu-paddle-ocr/web");
+                    const mod = await import("https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm");
+                    const PaddleOCR = mod.PaddleOCR || (mod.default && mod.default.PaddleOCR);
+                    if (!PaddleOCR) throw new Error("Brak klasy PaddleOCR w @paddleocr/paddleocr-js");
 
-                    const detName = tier === "small" ? "PP-OCRv6_small_det.ort" : "PP-OCRv6_tiny_det.ort";
-                    const recName = tier === "small" ? "PP-OCRv6_small_rec.ort" : "PP-OCRv6_tiny_rec.ort";
-                    const svc = new PaddleOcrService({
-                        model: {
-                            detection: `${HF_BASE}/detection/ort/${detName}`,
-                            recognition: `${HF_BASE}/recognition/ort/${recName}`,
-                            charactersDictionary: `${HF_BASE}/recognition/ppocrv6_dict.txt`
-                        },
-                        session: { graphOptimizationLevel: "disabled" },
-                        recognition: { mainThreadYieldMs: 4 }
-                    });
-                    await svc.initialize();
-                    paddleService = svc;
+                    const baseOpts = {
+                        ortOptions: {
+                            backend: "auto",
+                            wasmPaths: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/"
+                        }
+                    };
+                    const createOpts = tier === "tiny"
+                        ? Object.assign({ textDetectionModelName: "PP-OCRv6_tiny_det", textRecognitionModelName: "PP-OCRv6_tiny_rec" }, baseOpts)
+                        : Object.assign({ lang: "pl", ocrVersion: "PP-OCRv6" }, baseOpts);
+
+                    const ocr = await PaddleOCR.create(createOpts);
+                    paddleInstance = ocr;
                     paddleLoadedTier = tier;
-                    return svc;
+                    return ocr;
                 })();
                 try { return await paddleInitPromise; }
                 finally { paddleInitPromise = null; }
@@ -733,13 +763,13 @@
                 if (busy || !deck[deckIndex]) return;
                 const it = deck[deckIndex];
                 const t0 = performance.now();
-                const tier = paddleTierSel.value || "tiny";
+                const tier = paddleTierSel.value || "pl";
                 setScanButtonsDisabled(true);
                 imgStage.classList.add("scanning");
-                setOcrStatus(`🚀 PaddleOCR v6 (${tier})...`, "", true);
+                setOcrStatus(`🚀 PaddleOCR (${tier})...`, "", true);
                 try {
                     await loadOcrTemplates(false);
-                    const [svc, rawCanvas] = await Promise.all([ensurePaddleService(tier), loadImageCorsSafe(it.image_url)]);
+                    const [ocr, rawCanvas] = await Promise.all([ensureOfficialPaddle(tier), loadImageCorsSafe(it.image_url)]);
                     const matchInfo = matchTemplate(rawCanvas);
                     const colorCanvas = buildColorMaskedCanvas(rawCanvas, matchInfo.template);
 
@@ -754,21 +784,33 @@
                     ocrDebugImg.src = sendCanvas.toDataURL("image/jpeg", 0.9);
                     toggleDebugBtn.style.display = "inline-flex";
 
-                    const res = await svc.recognize(sendCanvas);
-                    let rawLines = [];
-                    if (Array.isArray(res && res.lines) && res.lines.length) {
-                        rawLines = res.lines.map(l => typeof l === "string" ? l : (l.text || "")).filter(Boolean);
-                    } else if (typeof (res && res.text) === "string" && res.text.trim()) {
-                        rawLines = res.text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                    const [result] = await ocr.predict(sendCanvas);
+                    const items = (result && Array.isArray(result.items)) ? result.items.filter(x => x && String(x.text || "").trim()) : [];
+                    const normItems = items.map(b => {
+                        const poly = Array.isArray(b.poly) ? b.poly : [];
+                        const ys = poly.map(p => Number(p[1] || 0));
+                        const xs = poly.map(p => Number(p[0] || 0));
+                        const yMin = ys.length ? Math.min(...ys) : 0, yMax = ys.length ? Math.max(...ys) : 0;
+                        const xMin = xs.length ? Math.min(...xs) : 0;
+                        return { text: String(b.text).trim(), yMid: (yMin + yMax) / 2, h: Math.max(10, yMax - yMin), xMin };
+                    }).sort((a, b) => a.yMid - b.yMid);
+
+                    const rowGroups = [];
+                    for (const ni of normItems) {
+                        const last = rowGroups[rowGroups.length - 1];
+                        if (last && Math.abs(ni.yMid - last.yMid) <= Math.max(last.h, ni.h) * 0.55) {
+                            last.parts.push(ni); last.yMid = (last.yMid + ni.yMid) / 2;
+                        } else rowGroups.push({ yMid: ni.yMid, h: ni.h, parts: [ni] });
                     }
+                    const rawLines = rowGroups.map(g => g.parts.sort((a, b) => a.xMin - b.xMin).map(p => p.text).join(" "));
                     const formatted = joinLinesStrict(rawLines);
                     const elapsed = Math.round(performance.now() - t0);
                     if (!formatted) { setOcrStatus(`PaddleOCR nie wykrył tekstu (${elapsed} ms).`, "err", false); return; }
                     const tplInfo = matchInfo.template ? ` • 🎯 ${matchInfo.template.name}` : "";
-                    applyScanResult(it, formatted, `🚀 PaddleOCR v6 (${tier}) • ${elapsed} ms • ${Math.max(1, rawLines.length)} lin.${tplInfo}`);
+                    applyScanResult(it, formatted, `🚀 PaddleOCR (${tier}) • ${elapsed} ms • ${Math.max(1, rawLines.length)} lin.${tplInfo}`);
                 } catch (err) {
                     console.error("PaddleOCR error:", err);
-                    setOcrStatus(`Błąd PaddleOCR: ${err.message || err} (kliknij ⚡ Szybki lokalny lub ✨ AI Turbo)`, "err", false);
+                    setOcrStatus(`Błąd PaddleOCR: ${err.message || err} (użyj ⚡ Szybki lokalny lub ✨ AI Turbo)`, "err", false);
                 } finally {
                     imgStage.classList.remove("scanning");
                     setScanButtonsDisabled(false);
