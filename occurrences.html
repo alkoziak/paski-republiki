@@ -7,20 +7,29 @@
     <title>Wystąpienia paska — Paski Republiki</title>
     <script src="./config.js"></script>
     <style>
-        :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; }
+        :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px 16px 60px; }
         .container { max-width: 1040px; margin: 0 auto; }
         .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 2px solid var(--red); }
-        .btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-sm { padding: 5px 10px; font-size: 12px; }
         .btn-ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
+        .btn-blue { background: rgba(37,99,235,0.18); border-color: rgba(59,130,246,0.55); color: #93c5fd; }
         .btn-detach { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.55); color: #fcd34d; }
         .btn-detach:hover { background: #d97706; color: #fff; }
         .manual-tag { background: rgba(34,197,94,0.18); border: 1px solid rgba(34,197,94,0.45); color: #86efac; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; margin-left: 8px; }
         .summary-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
         .summary-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 14px; color: var(--muted); }
         .summary-stats strong { color: var(--text); }
+
+        .detached-section { display: none; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .detached-section.visible { display: flex; }
+        .detached-card { background: #0d1613; border: 1px solid rgba(34,197,94,0.45); border-left: 4px solid var(--green); border-radius: 12px; overflow: hidden; }
+        .detached-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(34,197,94,0.25); font-size: 13px; color: #86efac; }
+        .detached-editor { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+
         .chart-card { background: linear-gradient(135deg, rgba(220,38,38,0.08) 0%, rgba(19,24,36,0.98) 70%); border: 1px solid rgba(239,68,68,0.35); border-left: 4px solid var(--red); border-radius: 12px; padding: 15px 18px; margin-bottom: 20px; display: none; }
         .chart-card.visible { display: block; }
         .chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
@@ -51,8 +60,16 @@
 </head>
 <body>
     <div class="container">
-        <div class="topbar"><h1>Analiza wystąpień paska</h1><a href="./index.html" class="btn">← Wróć do osi czasu</a></div>
-        <a href="./news.html" class="btn">📰 Aktualności</a>
+        <div class="topbar">
+            <h1>Analiza wystąpień paska</h1>
+            <div class="top-actions">
+                <a href="./news.html" class="btn">📰 Aktualności</a>
+                <a href="./index.html" class="btn">← Wróć do osi czasu</a>
+            </div>
+        </div>
+
+        <section class="detached-section" id="detachedSection"></section>
+
         <div class="summary-card">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                 <span id="repText" style="font-size:17px;font-weight:800;">Ładowanie...</span>
@@ -114,14 +131,74 @@
             const data = await rpc("rpc_get_group_occurrences", { p_group_hash: gh });
             let items = data.items || [];
             if (!items.length) { document.getElementById("repText").textContent = "Nie znaleziono wystąpień."; return; }
-if (IS_ADMIN) {
-    const postChBtn = document.createElement("a");
-    postChBtn.className = "btn btn-sm";
-    postChBtn.href = `./news.html?attach_chart=pasek_curve&g=${encodeURIComponent(gh)}`;
-    postChBtn.textContent = "📰 Użyj wykres jako post";
-    postChBtn.onclick = (e) => e.stopPropagation();
-    document.querySelector(".chart-head-right").prepend(postChBtn);
-}
+
+            if (IS_ADMIN) {
+                const postChBtn = document.createElement("a");
+                postChBtn.className = "btn btn-sm";
+                postChBtn.href = `./news.html?attach_chart=pasek_curve&g=${encodeURIComponent(gh)}`;
+                postChBtn.textContent = "📰 Użyj wykres jako post";
+                postChBtn.onclick = (e) => e.stopPropagation();
+                document.querySelector(".chart-head-right").prepend(postChBtn);
+            }
+
+            const detachedSection = document.getElementById("detachedSection");
+            function addDetachedEditorCard(item, newGroupHash) {
+                detachedSection.classList.add("visible");
+                const box = document.createElement("div");
+                box.className = "detached-card";
+
+                const head = document.createElement("div");
+                head.className = "detached-head";
+                const info = document.createElement("strong");
+                info.textContent = `✓ Wypięto pasek #${item.id} do nowej osobnej grupy (${newGroupHash})`;
+                const link = document.createElement("a");
+                link.className = "btn btn-sm btn-blue";
+                link.href = `./occurrences.html?g=${encodeURIComponent(newGroupHash)}`;
+                link.textContent = "Otwórz jego nową grupę →";
+                head.append(info, link);
+
+                const im = document.createElement("img");
+                im.className = "occ-img";
+                im.src = item.image_url;
+                im.alt = item.ocr_text || "";
+
+                const ed = document.createElement("div");
+                ed.className = "detached-editor";
+                const lbl = document.createElement("div");
+                lbl.style.cssText = "font-size:12px;color:#cbd5e1;font-weight:700;";
+                lbl.textContent = "Popraw OCR tylko dla tego wypiętego paska (stara grupa pozostanie nietknięta):";
+                const ta = document.createElement("textarea");
+                ta.className = "occ-textarea";
+                ta.rows = 2;
+                ta.value = item.ocr_text || "";
+                const ctrl = document.createElement("div");
+                ctrl.className = "occ-edit-controls";
+                const status = document.createElement("span");
+                status.style.cssText = "font-size:12px;color:#86efac;font-weight:700;";
+                const saveBtn = document.createElement("button");
+                saveBtn.type = "button";
+                saveBtn.className = "btn btn-sm btn-ok";
+                saveBtn.textContent = "💾 Zapisz OCR tylko dla tego paska";
+                saveBtn.onclick = async () => {
+                    saveBtn.disabled = true;
+                    const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: item.id, p_ocr_text: ta.value });
+                    saveBtn.disabled = false;
+                    if (r && r.ok) {
+                        status.style.color = "#86efac";
+                        status.textContent = `✓ Zapisano wyłącznie dla grupy ${r.group_hash} (zmieniono: ${r.updated}x). Stara grupa nietknięta!`;
+                    } else {
+                        status.style.color = "#fca5a5";
+                        status.textContent = "Błąd: " + ((r && r.error) || "nieznany");
+                    }
+                };
+                ctrl.append(status, saveBtn);
+                ed.append(lbl, ta, ctrl);
+                box.append(head, im, ed);
+                detachedSection.prepend(box);
+                ta.focus();
+                box.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+
             const chartCard = document.getElementById("chartCard");
             const chartHead = document.getElementById("chartHead");
             const chartPeakBadge = document.getElementById("chartPeakBadge");
@@ -131,31 +208,24 @@ if (IS_ADMIN) {
             const modeDaysBtn = document.getElementById("modeDaysBtn");
             const modeHoursBtn = document.getElementById("modeHoursBtn");
             let chartMode = "days";
-
             chartHead.onclick = () => chartCard.classList.toggle("collapsed");
 
             function buildSeries(list, mode) {
                 if (mode === "hours") {
                     const counts = new Array(24).fill(0);
-                    list.forEach(it => {
-                        const hh = parseInt((it.created_at || "").slice(11, 13), 10);
-                        if (!isNaN(hh) && hh >= 0 && hh < 24) counts[hh]++;
-                    });
+                    list.forEach(it => { const hh = parseInt((it.created_at || "").slice(11, 13), 10); if (!isNaN(hh) && hh >= 0 && hh < 24) counts[hh]++; });
                     return counts.map((v, h) => ({ label: String(h).padStart(2, "0") + ":00", short: String(h).padStart(2, "0"), value: v }));
                 }
                 const map = {};
                 list.forEach(it => { const d = (it.created_at || "").slice(0, 10); if (d) map[d] = (map[d] || 0) + 1; });
                 const dates = Object.keys(map).sort();
                 if (!dates.length) return [];
-                const start = new Date(dates[0] + "T00:00:00");
-                const end = new Date(dates[dates.length - 1] + "T00:00:00");
-                const out = [];
+                const start = new Date(dates[0] + "T00:00:00"), end = new Date(dates[dates.length - 1] + "T00:00:00"), out = [];
                 for (let dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
                     const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
                     out.push({ label: iso, short: iso.slice(5), value: map[iso] || 0 });
                 }
-                if (out.length === 1) return buildSeries(list, "hours");
-                return out;
+                return out.length === 1 ? buildSeries(list, "hours") : out;
             }
 
             function renderCurveChart() {
@@ -163,50 +233,25 @@ if (IS_ADMIN) {
                 chartCard.classList.add("visible");
                 const series = buildSeries(items, chartMode);
                 if (!series.length) return;
-
                 let maxPt = series[0], minPt = series[0];
                 series.forEach(pt => { if (pt.value > maxPt.value) maxPt = pt; if (pt.value < minPt.value) minPt = pt; });
-
                 chartPeakBadge.textContent = `Szczyt: ${maxPt.label} (${maxPt.value}x)`;
                 chartStatsLine.textContent = `Najczęściej: ${maxPt.label} (${maxPt.value}x) • Najrzadziej: ${minPt.label} (${minPt.value}x)`;
-
-                const W = 760, H = 230, padL = 42, padR = 20, padT = 20, padB = 34;
-                const plotW = W - padL - padR, plotH = H - padT - padB;
-                const maxVal = Math.max(1, maxPt.value);
-
-                const pts = series.map((d, i) => ({
-                    x: series.length === 1 ? padL + plotW / 2 : padL + (i * plotW) / (series.length - 1),
-                    y: padT + plotH - (d.value / maxVal) * plotH,
-                    label: d.label, short: d.short, value: d.value
-                }));
-
+                const W = 760, H = 230, padL = 42, padR = 20, padT = 20, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB, maxVal = Math.max(1, maxPt.value);
+                const pts = series.map((d, i) => ({ x: series.length === 1 ? padL + plotW / 2 : padL + (i * plotW) / (series.length - 1), y: padT + plotH - (d.value / maxVal) * plotH, label: d.label, short: d.short, value: d.value }));
                 let linePath = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
                 for (let i = 0; i < pts.length - 1; i++) {
                     const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-                    const cp1x = p1.x + (p2.x - p0.x) / 6;
-                    const cp1y = Math.max(padT, Math.min(padT + plotH, p1.y + (p2.y - p0.y) / 6));
-                    const cp2x = p2.x - (p3.x - p1.x) / 6;
-                    const cp2y = Math.max(padT, Math.min(padT + plotH, p2.y - (p3.y - p1.y) / 6));
-                    linePath += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+                    linePath += ` C ${(p1.x + (p2.x - p0.x) / 6).toFixed(1)} ${Math.max(padT, Math.min(padT + plotH, p1.y + (p2.y - p0.y) / 6)).toFixed(1)}, ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)} ${Math.max(padT, Math.min(padT + plotH, p2.y - (p3.y - p1.y) / 6)).toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
                 }
                 const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
-
-                let gridHtml = "";
-                for (let g = 0; g <= 4; g++) {
-                    const gy = padT + (plotH * g) / 4;
-                    gridHtml += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#1e293b" stroke-dasharray="3,3" />`;
-                    gridHtml += `<text x="${padL - 8}" y="${gy + 4}" text-anchor="end" fill="#64748b" font-size="11">${Math.round(maxVal * (4 - g) / 4)}</text>`;
-                }
-
+                let gridHtml = "", xLbls = "", dotsHtml = "";
+                for (let g = 0; g <= 4; g++) { const gy = padT + (plotH * g) / 4; gridHtml += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#1e293b" stroke-dasharray="3,3" /><text x="${padL - 8}" y="${gy + 4}" text-anchor="end" fill="#64748b" font-size="11">${Math.round(maxVal * (4 - g) / 4)}</text>`; }
                 const stepLbl = Math.max(1, Math.ceil(pts.length / 8));
-                let xLbls = "";
                 pts.forEach((p, idx) => {
                     if (idx % stepLbl === 0 || idx === pts.length - 1) xLbls += `<text x="${p.x}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">${p.short}</text>`;
+                    dotsHtml += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#ef4444" stroke="#0a0d14" stroke-width="2" style="cursor:pointer;" data-idx="${idx}" />`;
                 });
-
-                let dotsHtml = "";
-                pts.forEach((p, idx) => { dotsHtml += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#ef4444" stroke="#0a0d14" stroke-width="2" style="cursor:pointer;" data-idx="${idx}" />`; });
-
                 chartSvgWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:auto;display:block;"><defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.45"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/></linearGradient></defs>${gridHtml}<path d="${areaPath}" fill="url(#areaGrad)" /><path d="${linePath}" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" />${xLbls}${dotsHtml}</svg>`;
                 chartSvgWrap.querySelectorAll("circle").forEach(c => {
                     const showPt = () => { const pt = pts[parseInt(c.dataset.idx, 10)]; chartTooltip.textContent = `${pt.label} — ${pt.value} wystąpień`; };
@@ -229,18 +274,11 @@ if (IS_ADMIN) {
                 }
                 document.getElementById("repText").textContent = items[0].ocr_text;
                 document.getElementById("repManualBadge").style.display = (IS_ADMIN && items.some(x => x.ocr_edited_manually)) ? "inline-block" : "none";
-
                 const repStatsEl = document.getElementById("repStats");
                 repStatsEl.innerHTML = "";
-                [
-                    ["Liczba wystąpień: ", String(items.length)],
-                    ["Pierwsze: ", items[items.length - 1].created_at],
-                    ["Ostatnie: ", items[0].created_at]
-                ].forEach(([lbl, val]) => {
-                    const sp = document.createElement("span");
-                    sp.appendChild(document.createTextNode(lbl));
-                    const st = document.createElement("strong"); st.textContent = val;
-                    sp.appendChild(st); repStatsEl.appendChild(sp);
+                [["Liczba wystąpień: ", String(items.length)], ["Pierwsze: ", items[items.length - 1].created_at], ["Ostatnie: ", items[0].created_at]].forEach(([lbl, val]) => {
+                    const sp = document.createElement("span"); sp.appendChild(document.createTextNode(lbl));
+                    const st = document.createElement("strong"); st.textContent = val; sp.appendChild(st); repStatsEl.appendChild(sp);
                 });
                 renderCurveChart();
 
@@ -251,12 +289,8 @@ if (IS_ADMIN) {
                     const bNum = document.createElement("strong"); bNum.textContent = `#${items.length - idx} • ${it.created_at}`;
                     leftInfo.appendChild(bNum);
                     if (IS_ADMIN && it.ocr_edited_manually) {
-                        const mb = document.createElement("span");
-                        mb.className = "manual-tag";
-                        mb.textContent = "✏️ OCR poprawiony ręcznie";
-                        leftInfo.appendChild(mb);
+                        const mb = document.createElement("span"); mb.className = "manual-tag"; mb.textContent = "✏️ OCR poprawiony ręcznie"; leftInfo.appendChild(mb);
                     }
-
                     const rightInfo = document.createElement("div"); rightInfo.className = "occ-head-actions";
                     const statSpan = document.createElement("span"); statSpan.style.color = "#94a3b8";
                     statSpan.textContent = `ID #${it.id} • ❤️ ${it.likes_count} • 💬 ${it.comments_count}`;
@@ -264,14 +298,20 @@ if (IS_ADMIN) {
 
                     if (IS_ADMIN) {
                         const detachBtn = document.createElement("button");
-                        detachBtn.type = "button";
-                        detachBtn.className = "btn btn-sm btn-detach";
+                        detachBtn.type = "button"; detachBtn.className = "btn btn-sm btn-detach";
                         detachBtn.textContent = "✂️ Ten pasek nie należy do tego zestawu";
                         detachBtn.onclick = async () => {
-                            if (!confirm("Wypiąć ten pasek do osobnej grupy?")) return;
+                            if (!confirm("Wypiąć ten pasek do całkowicie osobnej, nowej grupy? Po wypięciu od razu poprawisz jego OCR bez dotykania starej grupy.")) return;
+                            detachBtn.disabled = true;
                             const r = await rpc("rpc_admin_detach_pasek", { p_pasek_id: it.id });
-                            if (r && r.ok) { items = items.filter(x => x.id !== it.id); renderAll(); }
-                            else { alert((r && r.error) || "Błąd wypinania"); }
+                            if (r && r.ok) {
+                                items = items.filter(x => x.id !== it.id);
+                                renderAll();
+                                addDetachedEditorCard(it, r.new_group_hash);
+                            } else {
+                                detachBtn.disabled = false;
+                                alert((r && r.error) || "Błąd wypinania");
+                            }
                         };
                         rightInfo.appendChild(detachBtn);
                     }
@@ -293,16 +333,13 @@ if (IS_ADMIN) {
 
                         const ctrl = document.createElement("div"); ctrl.className = "occ-edit-controls";
                         const lBtns = document.createElement("div"); lBtns.style.cssText = "display:flex;gap:6px;";
-                        const upBtn = document.createElement("button"); upBtn.type = "button"; upBtn.className = "btn btn-sm"; upBtn.textContent = "🔠 WIELKIE";
-                        upBtn.onclick = () => { ta.value = ta.value.toUpperCase(); };
-                        const clBtn = document.createElement("button"); clBtn.type = "button"; clBtn.className = "btn btn-sm"; clBtn.textContent = "Zamknij";
-                        clBtn.onclick = () => editBox.classList.remove("open");
+                        const upBtn = document.createElement("button"); upBtn.type = "button"; upBtn.className = "btn btn-sm"; upBtn.textContent = "🔠 WIELKIE"; upBtn.onclick = () => { ta.value = ta.value.toUpperCase(); };
+                        const clBtn = document.createElement("button"); clBtn.type = "button"; clBtn.className = "btn btn-sm"; clBtn.textContent = "Zamknij"; clBtn.onclick = () => editBox.classList.remove("open");
                         lBtns.append(upBtn, clBtn);
 
-                        const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-ok"; saveBtn.textContent = "💾 Zapisz dla wszystkich";
+                        const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-ok"; saveBtn.textContent = "💾 Zapisz dla całej tej grupy";
                         ctrl.append(lBtns, saveBtn);
                         editBox.append(ta, ctrl);
-
                         editBtn.onclick = () => {
                             const opened = editBox.classList.toggle("open");
                             if (opened) { ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; }
@@ -312,17 +349,15 @@ if (IS_ADMIN) {
                             if (r && r.ok) {
                                 items.forEach(x => { x.ocr_text = r.ocr_text; x.ocr_edited_manually = true; });
                                 renderAll();
-                            } else { alert((r && r.error) || "Błąd zapisu"); }
+                            } else alert((r && r.error) || "Błąd zapisu");
                         };
                         c.appendChild(editBox);
                     }
-
                     const im = document.createElement("img"); im.className = "occ-img"; im.src = it.image_url; im.alt = it.ocr_text; im.loading = "lazy";
                     c.appendChild(im);
                     list.appendChild(c);
                 });
             }
-
             renderAll();
         })();
     </script>
