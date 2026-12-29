@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Szablony wycinania OCR — Paski Republiki</title>
+    <script src="./config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+    <style>
+        :root {
+            --bg:#090b10; --card:#121620; --input:#0b0e16; --border:#232a3b;
+            --text:#f1f5f9; --muted:#94a3b8; --red:#dc2626; --green:#22c55e; --blue:#2563eb; --amber:#f59e0b;
+        }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:20px 16px 70px; }
+        .container { max-width:1180px; margin:0 auto; }
+        .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:20px; border-bottom:2px solid var(--blue); }
+        h1 { font-size:21px; font-weight:800; }
+        h2 { font-size:16px; font-weight:800; margin-bottom:10px; }
+        .actions { display:flex; flex-wrap:wrap; gap:8px; }
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border-radius:8px; border:1px solid var(--border); background:#182030; color:var(--text); text-decoration:none; font-size:13px; font-weight:700; cursor:pointer; }
+        .btn:hover:not(:disabled) { border-color:#475569; }
+        .btn:disabled { opacity:0.5; cursor:not-allowed; }
+        .btn-primary { background:var(--blue); border-color:#3b82f6; color:#fff; }
+        .btn-ok { background:#16a34a; border-color:#22c55e; color:#fff; }
+        .btn-danger { background:rgba(220,38,38,0.18); border-color:rgba(239,68,68,0.5); color:#fca5a5; }
+        .btn-sm { padding:5px 10px; font-size:12px; }
+        .btn-tool-crop.active { background:rgba(34,197,94,0.25); border-color:var(--green); color:#86efac; }
+        .btn-tool-marker.active { background:rgba(239,68,68,0.25); border-color:#ef4444; color:#fca5a5; }
+        .card { background:var(--card); border:1px solid var(--border); border-radius:13px; padding:18px; margin-bottom:18px; }
+        .alert { padding:11px 14px; border-radius:9px; font-size:13px; font-weight:700; margin-bottom:14px; display:none; }
+        .alert-ok { background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.45); color:#86efac; }
+        .alert-err { background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.45); color:#fca5a5; }
+        .input, .select { background:var(--input); border:1px solid var(--border); color:var(--text); padding:9px 11px; border-radius:8px; font-size:13.5px; outline:none; }
+        .picker-grid { display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; margin-top:10px; }
+        .picker-row { display:flex; align-items:center; gap:10px; padding:7px 10px; background:#0b0e15; border:1px solid var(--border); border-radius:8px; cursor:pointer; }
+        .picker-row:hover { border-color:var(--blue); }
+        .picker-row img { height:32px; width:auto; border-radius:4px; flex-shrink:0; }
+        .picker-row span { font-size:12px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .canvas-shell { position:relative; width:100%; background:#05070b; border:2px solid var(--border); border-radius:10px; overflow:hidden; touch-action:none; }
+        canvas#editorCanvas { display:block; width:100%; height:auto; cursor:crosshair; }
+        .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+        .marker-list { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+        .marker-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:#0b0e15; border:1px solid var(--border); border-left:4px solid #ef4444; border-radius:8px; font-size:12.5px; }
+        .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-top:14px; }
+        .field label { display:block; font-size:12px; color:var(--muted); font-weight:700; margin-bottom:5px; }
+        .preview-box { margin-top:14px; padding:12px; border:1px dashed #3b4760; border-radius:10px; background:#070a10; display:none; }
+        .preview-box img { max-width:100%; height:auto; border-radius:6px; border:1px solid var(--border); margin-top:6px; }
+        .tpl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+        .tpl-card { background:#0b0e15; border:1px solid var(--border); border-radius:11px; overflow:hidden; display:flex; flex-direction:column; }
+        .tpl-card canvas { width:100%; height:auto; display:block; background:#05070b; }
+        .tpl-body { padding:12px; display:flex; flex-direction:column; gap:8px; font-size:12.5px; }
+        .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+        .pill-ok { background:rgba(34,197,94,0.16); color:#86efac; }
+        .pill-off { background:rgba(148,163,184,0.16); color:#94a3b8; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar">
+        <h1>🎯 Szablony wycinania OCR (elementy graficzne)</h1>
+        <div class="actions">
+            <a class="btn" href="./index.html">← Paski</a>
+            <a class="btn" href="./review.html">⚡ Szybka edycja</a>
+            <a class="btn" href="./admin.html">Panel Admina</a>
+        </div>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <!-- KROK 1: WYBÓR WZORCA -->
+    <section class="card">
+        <h2>1. Wybierz pasek jako wzór</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input type="text" id="searchIn" class="input" style="flex:1 1 260px;" placeholder="Szukaj po tekście OCR lub wpisz ID paska...">
+            <button type="button" id="searchBtn" class="btn btn-primary">🔍 Szukaj</button>
+            <button type="button" id="recentBtn" class="btn">Ostatnie paski</button>
+        </div>
+        <div id="pickerGrid" class="picker-grid"></div>
+    </section>
+
+    <!-- KROK 2: EDYTOR GRAFICZNY -->
+    <section class="card" id="editorSection" style="display:none;">
+        <h2>2. Zaznacz obszar OCR i charakterystyczne obrazki (jak w edytorze zdjęć)</h2>
+        <div class="toolbar">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" id="toolMarkerBtn" class="btn btn-tool-marker active">🟥 Dodaj element graficzny (wyzwalacz / maska)</button>
+                <button type="button" id="toolCropBtn" class="btn btn-tool-crop">🟩 Zaznacz obszar do OCR (crop)</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" id="clearCropBtn" class="btn btn-sm">Resetuj obszar OCR</button>
+                <button type="button" id="clearMarkersBtn" class="btn btn-sm">Usuń znaczniki</button>
+            </div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+            Przeciągnij myszą lub palcem po obrazku. <strong>Zielony prostokąt</strong> = fragment brany pod uwagę przy OCR.
+            <strong>Czerwone prostokąty</strong> (może być ich kilka, np. z lewej i prawej) = rozpoznawalne ikonki/logo, po których system rozpozna ten typ paska i wytnie je przed OCR.
+            Oryginalny obrazek w archiwum zawsze zostaje nietknięty.
+        </p>
+
+        <div class="canvas-shell">
+            <canvas id="editorCanvas"></canvas>
+        </div>
+
+        <div class="marker-list" id="markerList"></div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label>Nazwa szablonu</label>
+                <input type="text" id="tplName" class="input" style="width:100%;" placeholder="Np. Wstajemy — logo po obu stronach">
+            </div>
+            <div class="field">
+                <label>Warunek dopasowania znaczników</label>
+                <select id="tplMatchMode" class="select" style="width:100%;">
+                    <option value="all">WSZYSTKIE zaznaczone obrazki muszą wystąpić</option>
+                    <option value="any">KTÓRYKOLWIEK zaznaczony obrazek wystarczy</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Czułość dopasowania: <strong id="thrVal">72%</strong></label>
+                <input type="range" id="tplThreshold" min="55" max="95" value="72" style="width:100%;margin-top:8px;">
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;">
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px;">
+                    <input type="checkbox" id="tplEnabled" checked> Szablon aktywny (działa w workerze i szybkim OCR)
+                </label>
+            </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+            <button type="button" id="testOcrBtn" class="btn">⚡ Testuj OCR lokalnie (podgląd maskowania)</button>
+            <button type="button" id="saveTplBtn" class="btn btn-ok">💾 Zapisz szablon</button>
+            <button type="button" id="cancelEditBtn" class="btn" style="display:none;">Anuluj edycję</button>
+        </div>
+
+        <div class="preview-box" id="testPreviewBox">
+            <div style="font-size:12px;font-weight:700;color:#93c5fd;">Podgląd obrazu przekazywanego do OCR (po wycięciu i zamaskowaniu):</div>
+            <img id="testPreviewImg" alt="Podgląd OCR">
+            <div style="margin-top:8px;font-size:13px;"><strong>Odczytany tekst:</strong> <span id="testOcrText" style="color:#86efac;"></span></div>
+        </div>
+    </section>
+
+    <!-- KROK 3: ZAPISANE SZABLONY -->
+    <section class="card">
+        <h2>3. Zapisane szablony (<span id="tplCount">0</span>)</h2>
+        <div id="tplGrid" class="tpl-grid"></div>
+    </section>
+</div>
+
+<script>
+(async function () {
+    const cfg = window.PASKI_CONFIG;
+    const TOKEN = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
+    if (!TOKEN) { location.replace("./login.html"); return; }
+
+    async function rpc(name, params) {
+        const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+            method: "POST",
+            headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify(Object.assign({ p_token: TOKEN }, params || {}))
+        });
+        const d = await res.json();
+        if (d && d.error === "UNAUTHORIZED") { location.replace("./login.html"); throw new Error("401"); }
+        return d;
+    }
+
+    const me = await rpc("rpc_me");
+    if (!me || !me.ok || !me.user.is_admin) { location.replace("./index.html"); return; }
+
+    const alertBox = document.getElementById("alertBox");
+    function showMsg(txt, isErr) {
+        alertBox.textContent = txt;
+        alertBox.className = "alert " + (isErr ? "alert-err" : "alert-ok");
+        alertBox.style.display = "block";
+        setTimeout(() => { alertBox.style.display = "none"; }, 5000);
+    }
+
+    let templates = [];
+    let editingId = null;
+    let sourcePasek = null;
+    let sourceImg = null;
+    let activeTool = "marker"; // marker | crop
+    let cropBox = null; // {x,y,w,h} w [0..1]
+    let markers = [];   // [{id,label,x,y,w,h,signature,mask_out,threshold}]
+    let dragStart = null;
+    let dragCurr = null;
+
+    const canvas = document.getElementById("editorCanvas");
+    const ctx = canvas.getContext("2d");
+    const thrSlider = document.getElementById("tplThreshold");
+    const thrVal = document.getElementById("thrVal");
+    thrSlider.oninput = () => { thrVal.textContent = thrSlider.value + "%"; };
+
+    document.getElementById("toolMarkerBtn").onclick = () => {
+        activeTool = "marker";
+        document.getElementById("toolMarkerBtn").classList.add("active");
+        document.getElementById("toolCropBtn").classList.remove("active");
+    };
+    document.getElementById("toolCropBtn").onclick = () => {
+        activeTool = "crop";
+        document.getElementById("toolCropBtn").classList.add("active");
+        document.getElementById("toolMarkerBtn").classList.remove("active");
+    };
+
+    function encodeSig(img, rect) {
+        const c = document.createElement("canvas");
+        c.width = 12; c.height = 12;
+        const tctx = c.getContext("2d", { willReadFrequently: true });
+        const sx = Math.max(0, Math.round(rect.x * img.naturalWidth));
+        const sy = Math.max(0, Math.round(rect.y * img.naturalHeight));
+        const sw = Math.max(1, Math.min(img.naturalWidth - sx, Math.round(rect.w * img.naturalWidth)));
+        const sh = Math.max(1, Math.min(img.naturalHeight - sy, Math.round(rect.h * img.naturalHeight)));
+        tctx.drawImage(img, sx, sy, sw, sh, 0, 0, 12, 12);
+        const data = tctx.getImageData(0, 0, 12, 12).data;
+        const bytes = new Uint8Array(12 * 12 * 3);
+        for (let i = 0, j = 0; i < data.length; i += 4, j += 3) {
+            bytes[j] = data[i]; bytes[j + 1] = data[i + 1]; bytes[j + 2] = data[i + 2];
+        }
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+    }
+
+    function drawEditor() {
+        if (!sourceImg) return;
+        canvas.width = sourceImg.naturalWidth;
+        canvas.height = sourceImg.naturalHeight;
+        const W = canvas.width, H = canvas.height;
+        ctx.drawImage(sourceImg, 0, 0, W, H);
+
+        // Przyciemnij obszar poza cropBox (jeśli ustawiony)
+        if (cropBox) {
+            ctx.fillStyle = "rgba(0,0,0,0.48)";
+            ctx.fillRect(0, 0, W, H);
+            const cx = cropBox.x * W, cy = cropBox.y * H, cw = cropBox.w * W, ch = cropBox.h * H;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(cx, cy, cw, ch);
+            ctx.clip();
+            ctx.drawImage(sourceImg, 0, 0, W, H);
+            ctx.restore();
+            ctx.strokeStyle = "#22c55e";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(cx, cy, cw, ch);
+            ctx.fillStyle = "#22c55e";
+            ctx.fillRect(cx, Math.max(0, cy - 16), 92, 16);
+            ctx.fillStyle = "#052e16";
+            ctx.font = "bold 11px sans-serif";
+            ctx.fillText("OBSZAR OCR", cx + 6, Math.max(12, cy - 4));
+        }
+
+        // Rysuj znaczniki (czerwone ramki)
+        markers.forEach((m, idx) => {
+            const x = m.x * W, y = m.y * H, w = m.w * W, h = m.h * H;
+            ctx.fillStyle = "rgba(239,68,68,0.20)";
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(x, y, w, h);
+            ctx.fillStyle = "#ef4444";
+            ctx.fillRect(x, y, 22, 16);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 11px sans-serif";
+            ctx.fillText(`#${idx + 1}`, x + 4, y + 12);
+        });
+
+        // Aktualnie rysowany prostokąt
+        if (dragStart && dragCurr) {
+            const rx = Math.min(dragStart.x, dragCurr.x) * W;
+            const ry = Math.min(dragStart.y, dragCurr.y) * H;
+            const rw = Math.abs(dragCurr.x - dragStart.x) * W;
+            const rh = Math.abs(dragCurr.y - dragStart.y) * H;
+            ctx.strokeStyle = activeTool === "crop" ? "#22c55e" : "#ef4444";
+            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(rx, ry, rw, rh);
+            ctx.setLineDash([]);
+        }
+    }
+
+    function renderMarkerList() {
+        const box = document.getElementById("markerList");
+        box.innerHTML = "";
+        if (!markers.length) {
+            box.innerHTML = `<div style="font-size:12px;color:var(--muted);">Brak zaznaczonych elementów graficznych. Przeciągnij po obrazku czerwonym narzędziem, aby dodać np. ikonę z lewej i prawej strony.</div>`;
+            return;
+        }
+        markers.forEach((m, idx) => {
+            const row = document.createElement("div");
+            row.className = "marker-row";
+
+            const left = document.createElement("div");
+            left.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;";
+            const badge = document.createElement("strong");
+            badge.style.color = "#fca5a5";
+            badge.textContent = `#${idx + 1}`;
+            const nameIn = document.createElement("input");
+            nameIn.type = "text"; nameIn.className = "input"; nameIn.style.cssText = "padding:4px 8px;width:160px;font-size:12px;";
+            nameIn.value = m.label || `Element ${idx + 1}`;
+            nameIn.oninput = () => { m.label = nameIn.value; };
+            const maskLbl = document.createElement("label");
+            maskLbl.style.cssText = "display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#cbd5e1;";
+            const maskChk = document.createElement("input");
+            maskChk.type = "checkbox"; maskChk.checked = m.mask_out !== false;
+            maskChk.onchange = () => { m.mask_out = maskChk.checked; };
+            maskLbl.append(maskChk, document.createTextNode("Wytnij/ignoruj przy OCR"));
+            const posSpan = document.createElement("span");
+            posSpan.style.color = "#64748b";
+            posSpan.textContent = `(x:${Math.round(m.x*100)}% y:${Math.round(m.y*100)}% ${Math.round(m.w*100)}×${Math.round(m.h*100)}%)`;
+            left.append(badge, nameIn, maskLbl, posSpan);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button"; delBtn.className = "btn btn-danger btn-sm"; delBtn.textContent = "Usuń";
+            delBtn.onclick = () => { markers.splice(idx, 1); renderMarkerList(); drawEditor(); };
+            row.append(left, delBtn);
+            box.appendChild(row);
+        });
+    }
+
+    function pointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+            y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        };
+    }
+    canvas.addEventListener("pointerdown", (e) => {
+        if (!sourceImg) return;
+        canvas.setPointerCapture(e.pointerId);
+        dragStart = pointerPos(e);
+        dragCurr = dragStart;
+    });
+    canvas.addEventListener("pointermove", (e) => {
+        if (!dragStart) return;
+        dragCurr = pointerPos(e);
+        drawEditor();
+    });
+    canvas.addEventListener("pointerup", () => {
+        if (!dragStart || !dragCurr) return;
+        const x = Math.min(dragStart.x, dragCurr.x);
+        const y = Math.min(dragStart.y, dragCurr.y);
+        const w = Math.abs(dragCurr.x - dragStart.x);
+        const h = Math.abs(dragCurr.y - dragStart.y);
+        dragStart = null; dragCurr = null;
+        if (w < 0.01 || h < 0.04) { drawEditor(); return; }
+
+        if (activeTool === "crop") {
+            cropBox = { x: +x.toFixed(4), y: +y.toFixed(4), w: +w.toFixed(4), h: +h.toFixed(4) };
+        } else {
+            const rect = { x: +x.toFixed(4), y: +y.toFixed(4), w: +w.toFixed(4), h: +h.toFixed(4) };
+            markers.push({
+                id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+                label: `Element ${markers.length + 1}`,
+                x: rect.x, y: rect.y, w: rect.w, h: rect.h,
+                signature: encodeSig(sourceImg, rect),
+                mask_out: true,
+                threshold: Number(thrSlider.value) / 100
+            });
+            renderMarkerList();
+        }
+        drawEditor();
+    });
+
+    document.getElementById("clearCropBtn").onclick = () => { cropBox = null; drawEditor(); };
+    document.getElementById("clearMarkersBtn").onclick = () => { markers = []; renderMarkerList(); drawEditor(); };
+
+    async function loadSourcePasek(item, existingTpl) {
+        sourcePasek = item;
+        document.getElementById("editorSection").style.display = "block";
+        document.getElementById("testPreviewBox").style.display = "none";
+        try {
+            sourceImg = await new Promise((resolve, reject) => {
+                const im = new Image(); im.crossOrigin = "anonymous";
+                im.onload = () => resolve(im); im.onerror = () => reject(new Error("Nie udało się pobrać obrazka paska (CORS)."));
+                im.src = item.image_url;
+            });
+        } catch (e) { showMsg(e.message, true); return; }
+
+        if (existingTpl) {
+            editingId = existingTpl.id;
+            document.getElementById("tplName").value = existingTpl.name || "";
+            document.getElementById("tplMatchMode").value = existingTpl.match_mode === "any" ? "any" : "all";
+            const thrPct = Math.round(Number(existingTpl.threshold || (existingTpl.markers && existingTpl.markers[0]?.threshold) || 0.72) * 100);
+            thrSlider.value = String(thrPct); thrVal.textContent = thrPct + "%";
+            document.getElementById("tplEnabled").checked = existingTpl.enabled !== false;
+            cropBox = existingTpl.crop_box ? Object.assign({}, existingTpl.crop_box) : null;
+            markers = (existingTpl.markers || []).map(m => Object.assign({}, m));
+            document.getElementById("cancelEditBtn").style.display = "inline-flex";
+        } else {
+            editingId = null;
+            document.getElementById("tplName").value = "";
+            document.getElementById("tplMatchMode").value = "all";
+            thrSlider.value = "72"; thrVal.textContent = "72%";
+            document.getElementById("tplEnabled").checked = true;
+            cropBox = null;
+            markers = [];
+            document.getElementById("cancelEditBtn").style.display = "none";
+        }
+        renderMarkerList();
+        drawEditor();
+        document.getElementById("editorSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.getElementById("cancelEditBtn").onclick = () => {
+        editingId = null;
+        document.getElementById("editorSection").style.display = "none";
+    };
+
+    // Budowanie wyciętego/zamaskowanego obrazu pod test OCR
+    function buildMaskedCanvas() {
+        const work = document.createElement("canvas");
+        work.width = sourceImg.naturalWidth; work.height = sourceImg.naturalHeight;
+        const wctx = work.getContext("2d", { willReadFrequently: true });
+        wctx.drawImage(sourceImg, 0, 0);
+        const cb = cropBox || { x: 0, y: 0, w: 1, h: 1 };
+        const cx = Math.max(0, Math.round(cb.x * work.width));
+        const cy = Math.max(0, Math.round(cb.y * work.height));
+        const cw = Math.max(4, Math.min(work.width - cx, Math.round(cb.w * work.width)));
+        const ch = Math.max(4, Math.min(work.height - cy, Math.round(cb.h * work.height)));
+        const rs = [], gs = [], bs = [];
+        [cy, Math.min(work.height - 1, cy + ch - 1)].forEach(sy => {
+            const row = wctx.getImageData(cx, sy, cw, 1).data;
+            for (let i = 0; i < row.length; i += 16) { rs.push(row[i]); gs.push(row[i + 1]); bs.push(row[i + 2]); }
+        });
+        const med = a => { if (!a.length) return 128; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+        wctx.fillStyle = `rgb(${med(rs)},${med(gs)},${med(bs)})`;
+        markers.forEach(m => {
+            if (m.mask_out === false) return;
+            wctx.fillRect(Math.round(m.x * work.width), Math.round(m.y * work.height), Math.round(m.w * work.width), Math.round(m.h * work.height));
+        });
+        const out = document.createElement("canvas");
+        out.width = cw; out.height = ch;
+        out.getContext("2d").drawImage(work, cx, cy, cw, ch, 0, 0, cw, ch);
+        return out;
+    }
+
+    document.getElementById("testOcrBtn").onclick = async () => {
+        if (!sourceImg) return;
+        const btn = document.getElementById("testOcrBtn");
+        btn.disabled = true; btn.textContent = "⏳ Skanowanie lokalne...";
+        try {
+            const masked = buildMaskedCanvas();
+            document.getElementById("testPreviewImg").src = masked.toDataURL("image/png");
+            document.getElementById("testPreviewBox").style.display = "block";
+            document.getElementById("testOcrText").textContent = "Ładowanie Tesseract.js...";
+
+            for (let i = 0; i < 60 && !window.Tesseract; i++) await new Promise(r => setTimeout(r, 100));
+            const w = await window.Tesseract.createWorker("pol", 1, { cacheMethod: "write" });
+            await w.setParameters({ tessedit_pageseg_mode: "6" });
+            const { data } = await w.recognize(masked);
+            await w.terminate();
+
+            const contEndings = new Set(["W","Z","NA","O","DO","OD","ZE","PRZEZ","PO","DLA","I","ORAZ","A","ALE","ŻE","BY","JAK"]);
+            const lines = (data.text || "").split(/\r?\n/).map(l => l.replace(/\s+/g, " ").trim()).filter(l => l.length >= 2);
+            const merged = lines.length ? [lines[0]] : [];
+            for (let i = 1; i < lines.length; i++) {
+                const prevU = merged[merged.length - 1].toUpperCase();
+                const lw = (prevU.split(/\s+/).pop() || "").replace(/[.,:;!?]/g, "");
+                if (prevU.endsWith("-") || prevU.endsWith(",") || contEndings.has(lw)) merged[merged.length - 1] += " " + lines[i];
+                else merged.push(lines[i]);
+            }
+            document.getElementById("testOcrText").textContent = merged.join(" | ") || "(brak tekstu)";
+        } catch (e) {
+            document.getElementById("testOcrText").textContent = "Błąd testu: " + (e.message || e);
+        } finally {
+            btn.disabled = false; btn.textContent = "⚡ Testuj OCR lokalnie (podgląd maskowania)";
+        }
+    };
+
+    async function persistTemplates(next) {
+        const res = await rpc("rpc_admin_set_ocr_templates", { p_templates: next });
+        if (!res || !res.ok) {
+            showMsg("Nie udało się zapisać szablonów (uruchom supabase_migration.sql w Supabase): " + (res?.error || "błąd"), true);
+            return false;
+        }
+        templates = next;
+        renderTemplatesList();
+        return true;
+    }
+
+    document.getElementById("saveTplBtn").onclick = async () => {
+        if (!sourceImg || !sourcePasek) return;
+        const name = document.getElementById("tplName").value.trim();
+        if (!name) { showMsg("Podaj nazwę szablonu.", true); return; }
+        if (!markers.length) { showMsg("Zaznacz przynajmniej jeden element graficzny (czerwona ramka), po którym system rozpozna ten typ paska.", true); return; }
+        const thr = Number(thrSlider.value) / 100;
+        const tplObj = {
+            id: editingId || ("tpl_" + Date.now()),
+            name,
+            enabled: document.getElementById("tplEnabled").checked,
+            source_pasek_id: sourcePasek.id,
+            source_image_url: sourcePasek.image_url,
+            crop_box: cropBox || { x: 0, y: 0, w: 1, h: 1 },
+            markers: markers.map(m => Object.assign({}, m, { threshold: thr })),
+            match_mode: document.getElementById("tplMatchMode").value === "any" ? "any" : "all",
+            threshold: thr,
+            created_at: new Date().toISOString().slice(0, 16).replace("T", " ")
+        };
+        const next = editingId ? templates.map(t => t.id === editingId ? tplObj : t) : [tplObj, ...templates];
+        if (await persistTemplates(next)) {
+            showMsg("Zapisano szablon OCR! Działa już w workerze Oracle i w Szybkiej edycji.");
+            editingId = null;
+            document.getElementById("cancelEditBtn").style.display = "none";
+        }
+    };
+
+    function renderTemplatesList() {
+        document.getElementById("tplCount").textContent = templates.length;
+        const grid = document.getElementById("tplGrid");
+        grid.innerHTML = "";
+        if (!templates.length) {
+            grid.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak zapisanych szablonów. Wybierz pasek powyżej, zaznacz ikonki oraz obszar OCR i zapisz.</div>`;
+            return;
+        }
+        templates.forEach(tpl => {
+            const card = document.createElement("div"); card.className = "tpl-card";
+            const mini = document.createElement("canvas"); mini.width = 480; mini.height = 42;
+            const mctx = mini.getContext("2d");
+            const im = new Image(); im.crossOrigin = "anonymous";
+            im.onload = () => {
+                mini.width = im.naturalWidth; mini.height = im.naturalHeight;
+                mctx.drawImage(im, 0, 0);
+                if (tpl.crop_box) {
+                    mctx.strokeStyle = "#22c55e"; mctx.lineWidth = 4;
+                    mctx.strokeRect(tpl.crop_box.x * mini.width, tpl.crop_box.y * mini.height, tpl.crop_box.w * mini.width, tpl.crop_box.h * mini.height);
+                }
+                (tpl.markers || []).forEach(mk => {
+                    mctx.fillStyle = "rgba(239,68,68,0.28)";
+                    mctx.fillRect(mk.x * mini.width, mk.y * mini.height, mk.w * mini.width, mk.h * mini.height);
+                    mctx.strokeStyle = "#ef4444"; mctx.lineWidth = 3;
+                    mctx.strokeRect(mk.x * mini.width, mk.y * mini.height, mk.w * mini.width, mk.h * mini.height);
+                });
+            };
+            im.src = tpl.source_image_url;
+
+            const body = document.createElement("div"); body.className = "tpl-body";
+            const head = document.createElement("div"); head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;";
+            const title = document.createElement("strong"); title.textContent = tpl.name;
+            const pill = document.createElement("span"); pill.className = "pill " + (tpl.enabled !== false ? "pill-ok" : "pill-off");
+            pill.textContent = tpl.enabled !== false ? "Aktywny" : "Wyłączony";
+            head.append(title, pill);
+
+            const info = document.createElement("div"); info.style.color = "var(--muted)";
+            info.textContent = `Znaczników: ${(tpl.markers || []).length} • Tryb: ${tpl.match_mode === "any" ? "KTÓRYKOLWIEK" : "WSZYSTKIE"} • Czułość: ${Math.round((tpl.threshold || 0.72) * 100)}%`;
+
+            const btns = document.createElement("div"); btns.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;";
+            const togBtn = document.createElement("button"); togBtn.type = "button"; togBtn.className = "btn btn-sm";
+            togBtn.textContent = tpl.enabled !== false ? "Wyłącz" : "Włącz";
+            togBtn.onclick = () => persistTemplates(templates.map(x => x.id === tpl.id ? Object.assign({}, x, { enabled: tpl.enabled === false }) : x));
+
+            const edBtn = document.createElement("button"); edBtn.type = "button"; edBtn.className = "btn btn-sm btn-primary";
+            edBtn.textContent = "✏️ Edytuj";
+            edBtn.onclick = () => loadSourcePasek({ id: tpl.source_pasek_id, image_url: tpl.source_image_url }, tpl);
+
+            const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn btn-sm btn-danger";
+            delBtn.textContent = "Usuń";
+            delBtn.onclick = () => { if (!confirm(`Usunąć szablon „${tpl.name}”?`)) return; persistTemplates(templates.filter(x => x.id !== tpl.id)); };
+
+            btns.append(togBtn, edBtn, delBtn);
+            body.append(head, info, btns);
+            card.append(mini, body);
+            grid.appendChild(card);
+        });
+    }
+
+    async function searchBanners(q, pid) {
+        const res = await rpc("rpc_admin_search_paski_quick", { p_q: q || "", p_pasek_id: pid || null });
+        const items = res.items || [];
+        const grid = document.getElementById("pickerGrid");
+        grid.innerHTML = "";
+        if (!items.length) { grid.innerHTML = `<div style="color:var(--muted);font-size:12px;">Brak wyników.</div>`; return; }
+        items.forEach(it => {
+            const row = document.createElement("div"); row.className = "picker-row";
+            const im = document.createElement("img"); im.src = it.image_url; im.alt = "";
+            const sp = document.createElement("span"); sp.textContent = `[#${it.id}] ${it.ocr_text}`;
+            row.append(im, sp);
+            row.onclick = () => loadSourcePasek(it, null);
+            grid.appendChild(row);
+        });
+        if (pid && items[0]) await loadSourcePasek(items[0], null);
+    }
+
+    document.getElementById("searchBtn").onclick = () => {
+        const v = document.getElementById("searchIn").value.trim();
+        if (/^\d+$/.test(v)) searchBanners("", parseInt(v, 10));
+        else searchBanners(v, null);
+    };
+    document.getElementById("recentBtn").onclick = () => searchBanners("", null);
+
+    // Ładowanie zapisanych szablonów
+    try {
+        const tr = await rpc("rpc_admin_get_ocr_templates");
+        if (tr && tr.ok && Array.isArray(tr.templates)) templates = tr.templates;
+        else if (tr && tr.error) showMsg("Uruchom najpierw supabase_migration.sql w Supabase, aby włączyć zapisywanie szablonów OCR.", true);
+    } catch (e) {
+        showMsg("Uruchom najpierw supabase_migration.sql w Supabase, aby włączyć zapisywanie szablonów OCR.", true);
+    }
+    renderTemplatesList();
+
+    const sp = new URLSearchParams(location.search);
+    if (sp.get("pasek_id")) {
+        await searchBanners("", parseInt(sp.get("pasek_id"), 10));
+    } else {
+        await searchBanners("", null);
+    }
+})();
+</script>
+</body>
+</html>
