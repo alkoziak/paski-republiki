@@ -14,9 +14,9 @@
             --red: #dc2626; --red-bright: #ef4444; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; --purple: #9333ea;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; line-height: 1.5; padding-bottom: 95px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; line-height: 1.5; padding-bottom: 100px; }
         .site-header { background: linear-gradient(180deg, #161b28 0%, var(--bg-header) 100%); border-bottom: 2px solid var(--red); position: sticky; top: 0; z-index: 50; box-shadow: 0 8px 30px rgba(0,0,0,0.45); }
-        .header-inner { max-width: 1100px; margin: 0 auto; padding: 13px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .header-inner { max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
         .brand { display: flex; align-items: center; gap: 10px; }
         .brand-tag { background: var(--red); color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 0.08em; padding: 4px 9px; border-radius: 4px; }
         .brand h1 { font-size: 20px; font-weight: 800; }
@@ -27,23 +27,69 @@
         .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red-bright); }
         .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.6s infinite; }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.3); opacity: 0.7; } 100% { transform: scale(1); } }
-        .nav-btn { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
-        .nav-btn:hover { color: var(--text-primary); border-color: #475569; }
+        .nav-btn { background: rgba(255,255,255,0.02); border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: border-color 0.15s, color 0.15s, background 0.15s; }
+        .nav-btn:hover { color: var(--text-primary); border-color: #475569; background: rgba(255,255,255,0.05); }
         .nav-btn-admin { border-color: rgba(220,38,38,0.55); color: #fca5a5; }
-        .pending-badge { background: var(--amber); color: #111827; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-left: 4px; }
-        .container { max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
-        .admin-bar { background: linear-gradient(90deg, rgba(220,38,38,0.12), rgba(19,24,36,0.95)); border: 1px solid rgba(220,38,38,0.35); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-        .admin-tabs, .admin-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .tab-btn { background: #1b2232; border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .pending-badge { background: var(--amber); color: #111827; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-left: 2px; }
+        .container { max-width: 1120px; margin: 0 auto; padding: 18px 16px 40px; }
+
+        /* UPORZĄDKOWANY PANEL ADMINA (KARTY I SEKCJE) */
+        .admin-bar {
+            background: linear-gradient(135deg, rgba(220,38,38,0.10), rgba(15,20,32,0.97));
+            border: 1px solid rgba(220,38,38,0.35);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+        }
+        .admin-bar-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .admin-bar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-sec-label {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            margin-right: 4px;
+        }
+        .admin-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.07);
+            width: 100%;
+        }
+        .tab-btn { background: #182030; border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+        .tab-btn:hover { color: #fff; border-color: #475569; }
         .tab-btn.active { background: var(--blue); border-color: #3b82f6; color: #fff; }
         .tab-btn.active-pending { background: var(--amber); border-color: var(--amber); color: #111827; }
         .tab-btn.active-rejected { background: var(--red); border-color: var(--red); color: #fff; }
         .tab-btn.active-suggestions { background: var(--purple); border-color: #a855f7; color: #fff; }
-        .mod-toggle-btn { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid var(--border); }
-        .mod-on { background: rgba(245,158,11,0.2); border-color: var(--amber); color: #fcd34d; }
-        .mod-off { background: rgba(148,163,184,0.1); color: #cbd5e1; }
-        .merge-mode-btn { background: rgba(147,51,234,0.18); border: 1px solid rgba(168,85,247,0.55); color: #d8b4fe; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
-        .merge-mode-btn.active { background: var(--purple); border-color: #a855f7; color: #fff; }
+        .admin-tool-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+            cursor: pointer; text-decoration: none; border: 1px solid var(--border);
+            transition: all 0.15s;
+        }
+        .tool-merge { background: rgba(147,51,234,0.16); border-color: rgba(168,85,247,0.5); color: #e9d5ff; }
+        .tool-merge.active { background: var(--purple); border-color: #a855f7; color: #fff; }
+        .tool-review { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.5); color: #86efac; }
+        .tool-templates { background: rgba(37,99,235,0.15); border-color: rgba(59,130,246,0.5); color: #93c5fd; }
+        .mod-on { background: rgba(245,158,11,0.22); border-color: var(--amber); color: #fcd34d; }
+        .mod-off { background: rgba(148,163,184,0.10); border-color: var(--border); color: #cbd5e1; }
+
         .toolbar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px; }
         .toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
         .search-wrap { flex: 1 1 250px; }
@@ -87,42 +133,73 @@
         .btn-sugg-reject { background: rgba(220,38,38,0.18); border: 1px solid rgba(239,68,68,0.55); color: #fca5a5; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .sugg-scan-bar { font-size: 12px; color: #d8b4fe; background: rgba(147,51,234,0.1); border: 1px solid rgba(168,85,247,0.3); padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
+        /* CZYSTE, ELEGANCKIE KARTY PASKÓW */
         .feed { display: flex; flex-direction: column; gap: 16px; }
-        .pasek-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
-        .pasek-card.selected-comp { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.4); }
-        .pasek-card.selected-merge { border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168,85,247,0.45); }
+        .pasek-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 13px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+        .pasek-card.selected-comp { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.45); }
+        .pasek-card.selected-merge { border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168,85,247,0.55); }
         .pasek-card.status-pending { border-left-color: var(--amber); }
-        .pasek-card.status-rejected { border-left-color: #64748b; opacity: 0.8; }
-        .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); }
+        .pasek-card.status-rejected { border-left-color: #64748b; opacity: 0.85; }
+
+        .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); }
         .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .card-time { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .occ-link { background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.4); color: #93c5fd; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-decoration: none; }
         .occ-link:hover { background: var(--blue); color: #fff; }
-        .type-tag { background: rgba(148,163,184,0.14); color: #cbd5e1; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-        .manual-tag { background: rgba(34,197,94,0.18); border: 1px solid rgba(34,197,94,0.45); color: #86efac; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .type-tag { background: rgba(148,163,184,0.12); border: 1px solid rgba(148,163,184,0.2); color: #cbd5e1; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .manual-tag { background: rgba(34,197,94,0.16); border: 1px solid rgba(34,197,94,0.45); color: #86efac; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
         .ai-note-banner { background: rgba(245,158,11,0.14); border-bottom: 1px solid rgba(245,158,11,0.35); color: #fde68a; padding: 7px 14px; font-size: 12px; font-weight: 700; }
-        .comp-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(37,99,235,0.15); border: 1px solid rgba(59,130,246,0.45); padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #bfdbfe; cursor: pointer; }
-        .merge-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(147,51,234,0.18); border: 1px solid rgba(168,85,247,0.5); padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #e9d5ff; cursor: pointer; }
+        .comp-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(37,99,235,0.18); border: 1px solid rgba(59,130,246,0.55); padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #bfdbfe; cursor: pointer; }
+        .merge-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(147,51,234,0.22); border: 1px solid rgba(168,85,247,0.6); padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #f3e8ff; cursor: pointer; }
         .status-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
         .chip-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
         .chip-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+        .card-img-wrap { background: #05070b; }
+        .card-img-wrap img { width: 100%; height: auto; display: block; }
+
+        /* PASEK AKCJI UŻYTKOWNIKA */
+        .card-user-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 9px 14px; background: rgba(255,255,255,0.015);
+            border-top: 1px solid var(--border);
+        }
         .card-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-        .action-btn { background: #1b2232; border: 1px solid var(--border); color: #cbd5e1; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
+        .action-btn { background: #1b2232; border: 1px solid var(--border); color: #cbd5e1; padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s, color 0.15s, border-color 0.15s; }
         .action-btn:hover { background: #263046; color: #fff; }
         .action-btn.liked { background: rgba(220,38,38,0.22); border-color: var(--red); color: #fca5a5; }
         .action-btn.copied { background: rgba(34,197,94,0.2); border-color: var(--green); color: #86efac; }
-        .action-btn-approve { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.55); color: #86efac; }
-        .action-btn-reject { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.55); color: #fcd34d; }
-        .action-btn-mod { background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.5); color: #93c5fd; }
-        .action-btn-del { background: rgba(220,38,38,0.18); border-color: rgba(239,68,68,0.55); color: #fca5a5; }
-        .admin-type-box { display: flex; align-items: center; gap: 4px; background: #0c1018; border: 1px solid #1f293d; padding: 3px 6px; border-radius: 8px; }
-        .admin-type-lbl { font-size: 11px; font-weight: 700; color: #64748b; margin-right: 4px; }
-        .type-opt-btn { background: transparent; border: 1px solid transparent; color: #94a3b8; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
-        .type-opt-btn.active-news { background: rgba(37,99,235,0.25); border-color: #3b82f6; color: #93c5fd; }
-        .type-opt-btn.active-person { background: rgba(245,158,11,0.25); border-color: var(--amber); color: #fcd34d; }
-        .type-opt-btn.active-author { background: rgba(168,85,247,0.25); border-color: #a855f7; color: #d8b4fe; }
 
-        /* WYGODNY RESPONSYWNY EDYTOR OCR (IDEALNY NA TELEFONY) */
+        /* CZYSTY PANEL KONTROLNY ADMINA NA KARCIE */
+        .card-admin-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 10px; padding: 9px 14px;
+            background: #0c1019;
+            border-top: 1px solid rgba(59,130,246,0.18);
+        }
+        .adm-cluster {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+        }
+        .adm-cluster-lbl {
+            font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+            color: #64748b; margin-right: 4px;
+        }
+        .admin-type-seg {
+            display: inline-flex; background: #070a10; border: 1px solid #1f293d;
+            border-radius: 8px; padding: 2px; gap: 2px;
+        }
+        .type-opt-btn { background: transparent; border: 1px solid transparent; color: #94a3b8; padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .type-opt-btn:hover { color: #e2e8f0; }
+        .type-opt-btn.active-news { background: rgba(37,99,235,0.28); border-color: #3b82f6; color: #bfdbfe; }
+        .type-opt-btn.active-person { background: rgba(245,158,11,0.28); border-color: var(--amber); color: #fde68a; }
+        .type-opt-btn.active-author { background: rgba(168,85,247,0.28); border-color: #a855f7; color: #e9d5ff; }
+        .action-btn-approve { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.45); color: #86efac; }
+        .action-btn-reject { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+        .action-btn-mod { background: rgba(59,130,246,0.14); border-color: rgba(59,130,246,0.45); color: #93c5fd; }
+        .action-btn-tpl { background: rgba(14,165,233,0.14); border-color: rgba(56,189,248,0.45); color: #7dd3fc; }
+        .action-btn-del { background: rgba(220,38,38,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+
         .admin-ocr-editor { display: none; padding: 12px 14px; background: #0b0e16; border-bottom: 1px solid var(--border); flex-direction: column; gap: 10px; }
         .admin-ocr-editor.open { display: flex; }
         .ocr-edit-textarea {
@@ -134,9 +211,9 @@
         .ocr-edit-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
         .ocr-edit-btn-lg { padding: 8px 14px; font-size: 13px; font-weight: 700; border-radius: 7px; }
 
-        .card-img-wrap { background: #05070b; }
-        .card-img-wrap img { width: 100%; height: auto; display: block; }
         .empty-state { text-align: center; padding: 48px 20px; color: var(--text-secondary); background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px; }
+
+        /* PAGINACJA Z RĘCZNYM PRZEJŚCIEM DO STRONY */
         .pagination-wrap { margin-top: 26px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
         .page-summary { font-size: 13px; color: var(--text-secondary); }
         .page-summary strong { color: var(--text-primary); }
@@ -146,10 +223,14 @@
         .pg-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
         .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
         .pg-dots { color: var(--text-secondary); padding: 0 4px; font-weight: 700; }
+        .pg-jump { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); }
+        .pg-jump-input { width: 64px; height: 36px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); text-align: center; font-size: 13px; font-weight: 700; outline: none; }
+        .pg-jump-input:focus { border-color: var(--red); }
+
         .comp-dock { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; border-top: 2px solid var(--blue); padding: 12px 18px; z-index: 80; display: none; box-shadow: 0 -10px 30px rgba(0,0,0,0.65); }
         .comp-dock.merge-dock { border-top-color: #a855f7; z-index: 85; }
         .comp-dock.visible { display: block; }
-        .comp-dock-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .comp-dock-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
         .comp-dock-actions { display: flex; flex-wrap: wrap; gap: 10px; }
         .btn-comp-clear { background: #1e293b; border: 1px solid var(--border); color: #e2e8f0; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
         .btn-comp-go { background: var(--blue); border: none; color: #fff; padding: 9px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
@@ -185,7 +266,13 @@
         .c-likes-box.open { display: block; }
         .c-reply-box { margin-top: 10px; display: none; flex-direction: column; gap: 8px; }
         .c-reply-box.open { display: flex; }
-        @media (max-width: 640px) { .toggle-label { margin-left: 0; } .pagination-wrap { justify-content: center; } .c-children { margin-left: 8px; padding-left: 8px; } }
+        @media (max-width: 640px) {
+            .toggle-label { margin-left: 0; }
+            .pagination-wrap { justify-content: center; }
+            .pg-jump { margin-left: 0; padding-left: 0; border-left: none; }
+            .c-children { margin-left: 8px; padding-left: 8px; }
+            .card-admin-bar { flex-direction: column; align-items: flex-start; }
+        }
     </style>
 </head>
 <body>
@@ -207,16 +294,24 @@
 
     <main class="container">
         <section class="admin-bar" id="adminBar">
-            <div class="admin-tabs">
-                <button type="button" class="tab-btn active" id="tabApproved">Opublikowane</button>
-                <button type="button" class="tab-btn" id="tabPending">Oczekujące (<span id="pendingTabCount">0</span>)</button>
-                <button type="button" class="tab-btn" id="tabRejected">Odrzucone (<span id="rejectedTabCount">0</span>)</button>
-                <button type="button" class="tab-btn" id="tabSuggestions">🔗 Sugestie połączenia (<span id="suggTabCount">0</span>)</button>
+            <div class="admin-bar-row">
+                <div class="admin-bar-group">
+                    <span class="admin-sec-label">Widok</span>
+                    <button type="button" class="tab-btn active" id="tabApproved">Opublikowane</button>
+                    <button type="button" class="tab-btn" id="tabPending">Oczekujące (<span id="pendingTabCount">0</span>)</button>
+                    <button type="button" class="tab-btn" id="tabRejected">Odrzucone (<span id="rejectedTabCount">0</span>)</button>
+                    <button type="button" class="tab-btn" id="tabSuggestions">🔗 Sugestie (<span id="suggTabCount">0</span>)</button>
+                </div>
+                <button type="button" id="modToggleBtn" class="admin-tool-btn mod-off">Moderacja: ...</button>
             </div>
-            <div class="admin-controls">
-                <button type="button" id="mergeModeBtn" class="merge-mode-btn">🔗 Łącz paski</button>
-                <a href="./review.html" class="btn-sm" style="background:rgba(34,197,94,0.18);border:1px solid rgba(34,197,94,0.5);color:#86efac;padding:7px 12px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:800;">⚡ Edytuj nieedytowane</a>
-                <button type="button" id="modToggleBtn" class="mod-toggle-btn mod-off">Tryb moderacji: ...</button>
+            <div class="admin-divider"></div>
+            <div class="admin-bar-row">
+                <div class="admin-bar-group">
+                    <span class="admin-sec-label">Narzędzia</span>
+                    <button type="button" id="mergeModeBtn" class="admin-tool-btn tool-merge">🔗 Łącz paski</button>
+                    <a href="./review.html" class="admin-tool-btn tool-review">⚡ Szybka edycja OCR</a>
+                    <a href="./ocr-templates.html" class="admin-tool-btn tool-templates">🎯 Szablony wycinania OCR</a>
+                </div>
             </div>
         </section>
 
@@ -450,13 +545,14 @@
             const rootCommentForm = document.getElementById("rootCommentForm");
             const rootNick = document.getElementById("rootNick");
             const rootContent = document.getElementById("rootContent");
-            const commentsTree = document.getElementById("commentsTree");
 
             let currentPage = 1, totalPages = 1, totalMatching = 0;
             let currentQuery = "", currentDate = "", currentSort = "newest", currentStatus = "approved";
             let highestId = 0, isLoading = false, debounceTimer = null, moderationEnabled = false, compMode = false, mergeMode = false, activeModalPasekId = null;
             let lastLoadedItems = [];
-            
+            // Mapa znanych grup edytowanych ręcznie (zapewnia spójność na ekranie nawet bez "Ukryj powtarzające się")
+            const manualGroupsCache = new Map();
+
             let selectedIds = [];
             try { const s = JSON.parse(sessionStorage.getItem("paski_comp_ids") || "[]"); if (Array.isArray(s)) selectedIds = s.slice(0, 20); } catch (e) {}
             if (selectedIds.length > 0) compMode = true;
@@ -464,6 +560,64 @@
             let mergeIds = [];
             try { const m = JSON.parse(sessionStorage.getItem("paski_merge_ids") || "[]"); if (Array.isArray(m)) mergeIds = m; } catch (e) {}
             if (IS_ADMIN && mergeIds.length > 0 && !compMode) mergeMode = true;
+
+            function normalizeOcrForCompare(txt) {
+                return String(txt || "")
+                    .toUpperCase()
+                    .replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9 ]/g, "")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+
+            function isConflictingManualPair(a, b) {
+                if (!a || !b) return false;
+                if (!Boolean(a.ocr_edited_manually) || !Boolean(b.ocr_edited_manually)) return false;
+                return normalizeOcrForCompare(a.ocr_text) !== normalizeOcrForCompare(b.ocr_text);
+            }
+
+            function applyManualGroupKnowledge(items) {
+                if (!IS_ADMIN || !Array.isArray(items)) return items;
+                // Zapisz ręcznie edytowane grupy z bieżącej listy
+                items.forEach(it => {
+                    if (it.group_hash && it.ocr_edited_manually) {
+                        manualGroupsCache.set(it.group_hash, it.ocr_text);
+                    }
+                });
+                // Zpropaguj ręczny status/tekst na pozostałe paski tej samej grupy
+                items.forEach(it => {
+                    if (it.group_hash && manualGroupsCache.has(it.group_hash)) {
+                        it.ocr_edited_manually = true;
+                        it.ocr_text = manualGroupsCache.get(it.group_hash);
+                    }
+                });
+                return items;
+            }
+
+            function syncManualOcrBadgesInDom(groupHash, ocrText) {
+                if (!groupHash) return;
+                manualGroupsCache.set(groupHash, ocrText);
+                document.querySelectorAll(`.pasek-card[data-group-hash="${CSS.escape(groupHash)}"]`).forEach(otherCard => {
+                    const oTa = otherCard.querySelector(".ocr-edit-textarea");
+                    if (oTa) oTa.value = ocrText;
+                    const oIm = otherCard.querySelector(".card-img-wrap img");
+                    if (oIm) oIm.alt = ocrText;
+                    const oBadges = otherCard.querySelector(".card-badges");
+                    if (oBadges && !oBadges.querySelector(".manual-tag")) {
+                        const nb = document.createElement("span");
+                        nb.className = "manual-tag";
+                        nb.textContent = "✏️ Ręczny OCR";
+                        oBadges.prepend(nb);
+                    }
+                    otherCard.style.boxShadow = "0 0 0 2px #22c55e";
+                    setTimeout(() => { otherCard.style.boxShadow = ""; }, 1100);
+                });
+                lastLoadedItems.forEach(it => {
+                    if (it.group_hash === groupHash) {
+                        it.ocr_text = ocrText;
+                        it.ocr_edited_manually = true;
+                    }
+                });
+            }
 
             function saveSelection() {
                 try { sessionStorage.setItem("paski_comp_ids", JSON.stringify(selectedIds)); } catch (e) {}
@@ -494,8 +648,8 @@
 
             function updateModerationUI() {
                 if (!IS_ADMIN) return;
-                modToggleBtn.className = "mod-toggle-btn " + (moderationEnabled ? "mod-on" : "mod-off");
-                modToggleBtn.textContent = moderationEnabled ? "Tryb moderacji: WŁĄCZONY" : "Tryb moderacji: WYŁĄCZONY";
+                modToggleBtn.className = "admin-tool-btn " + (moderationEnabled ? "mod-on" : "mod-off");
+                modToggleBtn.textContent = moderationEnabled ? "🛡️ Moderacja: WŁĄCZONA" : "🛡️ Moderacja: WYŁĄCZONA";
             }
 
             function updateAdminTabs() {
@@ -526,6 +680,7 @@
                 card.dataset.id = item.id;
                 if (item.group_hash) card.dataset.groupHash = item.group_hash;
 
+                // 1. NAGŁÓWEK KARTY (tylko meta + wybór + statusy)
                 const header = document.createElement("div"); header.className = "card-header";
                 const meta = document.createElement("div"); meta.className = "card-meta";
 
@@ -548,12 +703,6 @@
                 }
 
                 if (IS_ADMIN && mergeMode && currentStatus !== "suggestions") {
-                    const postBtn = document.createElement("a");
-postBtn.className = "action-btn";
-postBtn.href = `./news.html?attach_pasek=${item.id}`;
-postBtn.textContent = "📰 Post";
-postBtn.title = "Użyj tego paska jako grafikę w Aktualnościach";
-actions.appendChild(postBtn);
                     const lblM = document.createElement("label"); lblM.className = "merge-check-wrap";
                     const cbM = document.createElement("input"); cbM.type = "checkbox"; cbM.checked = isMergeSel;
                     cbM.onchange = () => {
@@ -581,132 +730,36 @@ actions.appendChild(postBtn);
                     meta.appendChild(occ);
                 }
 
+                if (item.status === "pending") { const ch = document.createElement("span"); ch.className = "status-chip chip-pending"; ch.textContent = "Oczekuje"; meta.appendChild(ch); }
+                else if (item.status === "rejected") { const ch = document.createElement("span"); ch.className = "status-chip chip-rejected"; ch.textContent = "Odrzucony"; meta.appendChild(ch); }
+
+                const badges = document.createElement("div"); badges.className = "card-badges";
                 let manualBadge = null;
                 if (IS_ADMIN) {
-                    if (item.ocr_edited_manually) {
+                    if (item.ocr_edited_manually || (item.group_hash && manualGroupsCache.has(item.group_hash))) {
+                        item.ocr_edited_manually = true;
                         manualBadge = document.createElement("span");
                         manualBadge.className = "manual-tag";
-                        manualBadge.textContent = "✏️ OCR poprawiony ręcznie";
-                        meta.appendChild(manualBadge);
+                        manualBadge.textContent = "✏️ Ręczny OCR";
+                        badges.appendChild(manualBadge);
                     }
                     if (item.ai_verified) {
                         const aiChip = document.createElement("span");
                         aiChip.className = "type-tag";
                         aiChip.textContent = item.banner_type === "person" ? "🤖 AI: Podpis" : (item.banner_type === "author" ? "🤖 AI: Autor" : "🤖 AI: Wiadomość");
-                        meta.appendChild(aiChip);
+                        badges.appendChild(aiChip);
                     } else {
                         const aiP = document.createElement("span");
-                        aiP.className = "type-tag"; aiP.style.opacity = "0.6";
+                        aiP.className = "type-tag"; aiP.style.opacity = "0.65";
                         aiP.textContent = "⏳ AI w kolejce";
-                        meta.appendChild(aiP);
+                        badges.appendChild(aiP);
                     }
                 }
 
-                if (item.status === "pending") { const ch = document.createElement("span"); ch.className = "status-chip chip-pending"; ch.textContent = "Oczekuje"; meta.appendChild(ch); }
-                else if (item.status === "rejected") { const ch = document.createElement("span"); ch.className = "status-chip chip-rejected"; ch.textContent = "Odrzucony"; meta.appendChild(ch); }
-
-                const actions = document.createElement("div"); actions.className = "card-actions";
-                let ocrEditorBox = null, imgEl = null;
-
-                if (IS_ADMIN) {
-                    const typeBox = document.createElement("div");
-                    typeBox.className = "admin-type-box";
-                    typeBox.innerHTML = `
-                        <span class="admin-type-lbl">Typ:</span>
-                        <button type="button" class="type-opt-btn ${item.banner_type === 'news' ? 'active-news' : ''}" data-t="news">Wiadomość</button>
-                        <button type="button" class="type-opt-btn ${item.banner_type === 'person' ? 'active-person' : ''}" data-t="person">👤 Podpis</button>
-                        <button type="button" class="type-opt-btn ${item.banner_type === 'author' ? 'active-author' : ''}" data-t="author">🎬 Autor</button>
-                    `;
-                    typeBox.querySelectorAll("button").forEach(btn => {
-                        btn.onclick = async () => {
-                            const newType = btn.dataset.t;
-                            if (newType === item.banner_type) return;
-                            const res = await rpc("rpc_admin_set_banner_type", { p_pasek_id: item.id, p_banner_type: newType });
-                            if (res && res.ok) {
-                                item.banner_type = newType;
-                                typeBox.querySelectorAll("button").forEach(b => { b.className = "type-opt-btn" + (b.dataset.t === newType ? (" active-" + newType) : ""); });
-                                if (currentStatus !== "suggestions" && ((newType === "person" && hidePersonChk.checked) || (newType === "author" && hideAuthorChk.checked) || (newType === "news" && hideNewsChk.checked))) {
-                                    card.style.transition = "opacity 0.25s"; card.style.opacity = "0";
-                                    setTimeout(() => card.remove(), 250);
-                                }
-                            }
-                        };
-                    });
-                    actions.appendChild(typeBox);
-                }
-
-                const likeBtn = document.createElement("button");
-                likeBtn.type = "button"; likeBtn.className = "action-btn" + (item.user_liked ? " liked" : "");
-                likeBtn.textContent = `❤️ ${item.likes_count || 0}`;
-                likeBtn.onclick = async () => {
-                    const r = await rpc("rpc_toggle_pasek_like", { p_pasek_id: item.id });
-                    if (r && !r.error) { likeBtn.classList.toggle("liked", Boolean(r.liked)); likeBtn.textContent = `❤️ ${r.likes_count}`; }
-                };
-
-                const commBtn = document.createElement("button");
-                commBtn.type = "button"; commBtn.className = "action-btn"; commBtn.dataset.commBtnId = item.id;
-                commBtn.textContent = `💬 Komentarze (${item.comments_count || 0})`;
-                commBtn.onclick = () => openCommentsModal(item);
-
-                const copyBtn = document.createElement("button");
-                copyBtn.type = "button"; copyBtn.className = "action-btn"; copyBtn.textContent = "Kopiuj tekst";
-                copyBtn.onclick = () => copyTextWithFeedback(item.ocr_text, copyBtn);
-
-                const dlBtn = document.createElement("button");
-                dlBtn.type = "button"; dlBtn.className = "action-btn"; dlBtn.textContent = "Pobierz";
-                dlBtn.onclick = async () => {
-                    const b = await fetch(item.image_url).then(r => r.blob());
-                    const u = URL.createObjectURL(b);
-                    const a = document.createElement("a"); a.href = u; a.download = item.image_filename;
-                    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
-                };
-
-                actions.append(likeBtn, commBtn, copyBtn, dlBtn);
-
-                if (IS_ADMIN) {
-                    const ocrBtn = document.createElement("button");
-                    ocrBtn.type = "button"; ocrBtn.className = "action-btn"; ocrBtn.textContent = "👁️ OCR";
-                    ocrBtn.onclick = () => {
-                        if (!ocrEditorBox) return;
-                        const opened = ocrEditorBox.classList.toggle("open");
-                        if (opened) {
-                            const ta = ocrEditorBox.querySelector("textarea");
-                            ta.style.height = "auto";
-                            ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px";
-                        }
-                    };
-                    actions.appendChild(ocrBtn);
-
-                    if (item.status !== "approved") {
-                        const ab = document.createElement("button"); ab.type = "button"; ab.className = "action-btn action-btn-approve"; ab.textContent = "✓ Akceptuj";
-                        ab.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "approved" }); item.status = "approved"; if (onMutate) onMutate("status", "approved"); else card.remove(); refreshStats(); };
-                        actions.appendChild(ab);
-                    }
-                    if (item.status !== "pending") {
-                        const mb = document.createElement("button"); mb.type = "button"; mb.className = "action-btn action-btn-mod"; mb.textContent = "↩ Do moderacji";
-                        mb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "pending" }); item.status = "pending"; if (onMutate) onMutate("status", "pending"); else card.remove(); refreshStats(); };
-                        actions.appendChild(mb);
-                    }
-                    if (item.status !== "rejected") {
-                        const rb = document.createElement("button"); rb.type = "button"; rb.className = "action-btn action-btn-reject"; rb.textContent = "✕ Odrzuć";
-                        rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); item.status = "rejected"; if (onMutate) onMutate("status", "rejected"); else card.remove(); refreshStats(); };
-                        actions.appendChild(rb);
-                    }
-                    const db = document.createElement("button"); db.type = "button"; db.className = "action-btn action-btn-del"; db.textContent = "Usuń";
-                    db.onclick = async () => {
-                        if (!confirm("Usunąć ten pasek trwale?")) return;
-                        await rpc("rpc_admin_delete_pasek", { p_pasek_id: item.id });
-                        selectedIds = selectedIds.filter(x => x !== item.id); saveSelection();
-                        mergeIds = mergeIds.filter(x => x !== item.id); saveMergeSelection();
-                        if (onMutate) onMutate("delete"); else card.remove();
-                        refreshStats();
-                    };
-                    actions.appendChild(db);
-                }
-
-                header.append(meta, actions);
+                header.append(meta, badges);
                 card.appendChild(header);
 
+                // 2. OSTRZEŻENIE AI (jeśli jest)
                 if (IS_ADMIN && item.ai_note) {
                     const noteDiv = document.createElement("div");
                     noteDiv.className = "ai-note-banner";
@@ -714,6 +767,8 @@ actions.appendChild(postBtn);
                     card.appendChild(noteDiv);
                 }
 
+                // 3. ROZWIJANY EDYTOR OCR
+                let ocrEditorBox = null, imgEl = null;
                 if (IS_ADMIN) {
                     ocrEditorBox = document.createElement("div");
                     ocrEditorBox.className = "admin-ocr-editor";
@@ -731,10 +786,18 @@ actions.appendChild(postBtn);
                     const upperBtn = document.createElement("button");
                     upperBtn.type = "button"; upperBtn.className = "action-btn"; upperBtn.textContent = "🔠 WIELKIE";
                     upperBtn.onclick = () => { ta.value = ta.value.toUpperCase(); };
+                    const pipeBtn = document.createElement("button");
+                    pipeBtn.type = "button"; pipeBtn.className = "action-btn"; pipeBtn.textContent = "➕ Wstaw |";
+                    pipeBtn.onclick = () => {
+                        const s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
+                        ta.value = ta.value.slice(0, s) + " | " + ta.value.slice(e);
+                        ta.focus();
+                        ta.selectionStart = ta.selectionEnd = s + 3;
+                    };
                     const cancelBtn = document.createElement("button");
                     cancelBtn.type = "button"; cancelBtn.className = "action-btn"; cancelBtn.textContent = "Zamknij";
                     cancelBtn.onclick = () => ocrEditorBox.classList.remove("open");
-                    leftBtns.append(upperBtn, cancelBtn);
+                    leftBtns.append(upperBtn, pipeBtn, cancelBtn);
 
                     const saveBtn = document.createElement("button");
                     saveBtn.type = "button"; saveBtn.className = "action-btn action-btn-approve ocr-edit-btn-lg"; saveBtn.textContent = "💾 Zapisz OCR dla grupy";
@@ -747,40 +810,208 @@ actions.appendChild(postBtn);
                             if (!manualBadge) {
                                 manualBadge = document.createElement("span");
                                 manualBadge.className = "manual-tag";
-                                manualBadge.textContent = "✏️ OCR poprawiony ręcznie";
-                                meta.appendChild(manualBadge);
+                                manualBadge.textContent = "✏️ Ręczny OCR";
+                                badges.prepend(manualBadge);
                             }
+                            syncManualOcrBadgesInDom(r.group_hash || item.group_hash, r.ocr_text);
                             saveBtn.textContent = `✓ Zapisano (${r.updated || 1}x)!`;
                             setTimeout(() => { saveBtn.textContent = "💾 Zapisz OCR dla grupy"; }, 1800);
-                        } else { alert((r && r.error) || "Błąd zapisu OCR"); }
-                        if (r.group_hash) {
-    document.querySelectorAll(`.pasek-card[data-group-hash="${CSS.escape(r.group_hash)}"]`).forEach(otherCard => {
-        const oTa = otherCard.querySelector(".ocr-edit-textarea");
-        if (oTa) oTa.value = r.ocr_text;
-        const oIm = otherCard.querySelector(".card-img-wrap img");
-        if (oIm) oIm.alt = r.ocr_text;
-        const oMeta = otherCard.querySelector(".card-meta");
-        if (oMeta && !oMeta.querySelector(".manual-tag")) {
-            const nb = document.createElement("span");
-            nb.className = "manual-tag";
-            nb.textContent = "✏️ OCR poprawiony ręcznie";
-            oMeta.appendChild(nb);
-        }
-        otherCard.style.boxShadow = "0 0 0 2px #22c55e";
-        setTimeout(() => { otherCard.style.boxShadow = ""; }, 1200);
-    });
-}
+                            // Natychmiastowe sprawdzenie, czy nie powstała sprzeczna sugestia połączenia
+                            runSuggestionsGuardWatchdog();
+                        } else {
+                            alert((r && r.error) || "Błąd zapisu OCR");
+                        }
                     };
                     ctrl.append(leftBtns, saveBtn);
                     ocrEditorBox.append(ta, ctrl);
                     card.appendChild(ocrEditorBox);
                 }
 
+                // 4. OBRAZEK PASKA
                 const imgWrap = document.createElement("div"); imgWrap.className = "card-img-wrap";
                 imgEl = document.createElement("img"); imgEl.src = item.image_url; imgEl.alt = item.ocr_text; imgEl.loading = "lazy"; imgEl.decoding = "async";
                 imgWrap.appendChild(imgEl);
                 card.appendChild(imgWrap);
+
+                // 5. PASEK AKCJI UŻYTKOWNIKA (czysty, spójny rząd)
+                const userBar = document.createElement("div"); userBar.className = "card-user-bar";
+                const userActionsLeft = document.createElement("div"); userActionsLeft.className = "card-actions";
+
+                const likeBtn = document.createElement("button");
+                likeBtn.type = "button"; likeBtn.className = "action-btn" + (item.user_liked ? " liked" : "");
+                likeBtn.textContent = `❤️ ${item.likes_count || 0}`;
+                likeBtn.onclick = async () => {
+                    const r = await rpc("rpc_toggle_pasek_like", { p_pasek_id: item.id });
+                    if (r && !r.error) { likeBtn.classList.toggle("liked", Boolean(r.liked)); likeBtn.textContent = `❤️ ${r.likes_count}`; }
+                };
+
+                const commBtn = document.createElement("button");
+                commBtn.type = "button"; commBtn.className = "action-btn"; commBtn.dataset.commBtnId = item.id;
+                commBtn.textContent = `💬 Komentarze (${item.comments_count || 0})`;
+                commBtn.onclick = () => openCommentsModal(item);
+
+                userActionsLeft.append(likeBtn, commBtn);
+
+                const userActionsRight = document.createElement("div"); userActionsRight.className = "card-actions";
+                const copyBtn = document.createElement("button");
+                copyBtn.type = "button"; copyBtn.className = "action-btn"; copyBtn.textContent = "📋 Kopiuj tekst";
+                copyBtn.onclick = () => copyTextWithFeedback(item.ocr_text, copyBtn);
+
+                const dlBtn = document.createElement("button");
+                dlBtn.type = "button"; dlBtn.className = "action-btn"; dlBtn.textContent = "⬇️ Pobierz";
+                dlBtn.onclick = async () => {
+                    const b = await fetch(item.image_url).then(r => r.blob());
+                    const u = URL.createObjectURL(b);
+                    const a = document.createElement("a"); a.href = u; a.download = item.image_filename;
+                    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+                };
+                userActionsRight.append(copyBtn, dlBtn);
+                userBar.append(userActionsLeft, userActionsRight);
+                card.appendChild(userBar);
+
+                // 6. CZYSTY, POGROWANY PANEL ADMINA (Typ | Narzędzia | Moderacja)
+                if (IS_ADMIN) {
+                    const adminCardBar = document.createElement("div");
+                    adminCardBar.className = "card-admin-bar";
+
+                    // Sekcja A: Typ
+                    const typeCluster = document.createElement("div");
+                    typeCluster.className = "adm-cluster";
+                    const typeLbl = document.createElement("span");
+                    typeLbl.className = "adm-cluster-lbl";
+                    typeLbl.textContent = "Typ";
+                    const typeSeg = document.createElement("div");
+                    typeSeg.className = "admin-type-seg";
+                    typeSeg.innerHTML = `
+                        <button type="button" class="type-opt-btn ${item.banner_type === 'news' ? 'active-news' : ''}" data-t="news">Wiadomość</button>
+                        <button type="button" class="type-opt-btn ${item.banner_type === 'person' ? 'active-person' : ''}" data-t="person">👤 Podpis</button>
+                        <button type="button" class="type-opt-btn ${item.banner_type === 'author' ? 'active-author' : ''}" data-t="author">🎬 Autor</button>
+                    `;
+                    typeSeg.querySelectorAll("button").forEach(btn => {
+                        btn.onclick = async () => {
+                            const newType = btn.dataset.t;
+                            if (newType === item.banner_type) return;
+                            const res = await rpc("rpc_admin_set_banner_type", { p_pasek_id: item.id, p_banner_type: newType });
+                            if (res && res.ok) {
+                                item.banner_type = newType;
+                                typeSeg.querySelectorAll("button").forEach(b => { b.className = "type-opt-btn" + (b.dataset.t === newType ? (" active-" + newType) : ""); });
+                                if (currentStatus !== "suggestions" && ((newType === "person" && hidePersonChk.checked) || (newType === "author" && hideAuthorChk.checked) || (newType === "news" && hideNewsChk.checked))) {
+                                    card.style.transition = "opacity 0.25s"; card.style.opacity = "0";
+                                    setTimeout(() => card.remove(), 250);
+                                }
+                            }
+                        };
+                    });
+                    typeCluster.append(typeLbl, typeSeg);
+
+                    // Sekcja B: Narzędzia (OCR / Post / Wzorzec)
+                    const toolsCluster = document.createElement("div");
+                    toolsCluster.className = "adm-cluster";
+                    const toolsLbl = document.createElement("span");
+                    toolsLbl.className = "adm-cluster-lbl";
+                    toolsLbl.textContent = "Narzędzia";
+
+                    const ocrBtn = document.createElement("button");
+                    ocrBtn.type = "button"; ocrBtn.className = "action-btn"; ocrBtn.textContent = "✏️ OCR";
+                    ocrBtn.onclick = () => {
+                        if (!ocrEditorBox) return;
+                        const opened = ocrEditorBox.classList.toggle("open");
+                        if (opened) {
+                            const ta = ocrEditorBox.querySelector("textarea");
+                            ta.style.height = "auto";
+                            ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px";
+                            ta.focus();
+                        }
+                    };
+
+                    const postBtn = document.createElement("a");
+                    postBtn.className = "action-btn";
+                    postBtn.href = `./news.html?attach_pasek=${item.id}`;
+                    postBtn.textContent = "📰 Post";
+                    postBtn.title = "Użyj tego paska jako grafikę w Aktualnościach";
+
+                    const tplBtn = document.createElement("a");
+                    tplBtn.className = "action-btn action-btn-tpl";
+                    tplBtn.href = `./ocr-templates.html?pasek_id=${item.id}`;
+                    tplBtn.textContent = "🎯 Wzorzec";
+                    tplBtn.title = "Użyj tego paska jako wzór do wycinania elementów graficznych przy OCR";
+
+                    toolsCluster.append(toolsLbl, ocrBtn, postBtn, tplBtn);
+
+                    // Sekcja C: Moderacja
+                    const modCluster = document.createElement("div");
+                    modCluster.className = "adm-cluster";
+                    const modLbl = document.createElement("span");
+                    modLbl.className = "adm-cluster-lbl";
+                    modLbl.textContent = "Status";
+                    modCluster.appendChild(modLbl);
+
+                    if (item.status !== "approved") {
+                        const ab = document.createElement("button"); ab.type = "button"; ab.className = "action-btn action-btn-approve"; ab.textContent = "✓ Akceptuj";
+                        ab.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "approved" }); item.status = "approved"; if (onMutate) onMutate("status", "approved"); else card.remove(); refreshStats(); };
+                        modCluster.appendChild(ab);
+                    }
+                    if (item.status !== "pending") {
+                        const mb = document.createElement("button"); mb.type = "button"; mb.className = "action-btn action-btn-mod"; mb.textContent = "↩ Moderacja";
+                        mb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "pending" }); item.status = "pending"; if (onMutate) onMutate("status", "pending"); else card.remove(); refreshStats(); };
+                        modCluster.appendChild(mb);
+                    }
+                    if (item.status !== "rejected") {
+                        const rb = document.createElement("button"); rb.type = "button"; rb.className = "action-btn action-btn-reject"; rb.textContent = "✕ Odrzuć";
+                        rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); item.status = "rejected"; if (onMutate) onMutate("status", "rejected"); else card.remove(); refreshStats(); };
+                        modCluster.appendChild(rb);
+                    }
+                    const db = document.createElement("button"); db.type = "button"; db.className = "action-btn action-btn-del"; db.textContent = "🗑 Usuń";
+                    db.onclick = async () => {
+                        if (!confirm("Usunąć ten pasek trwale?")) return;
+                        await rpc("rpc_admin_delete_pasek", { p_pasek_id: item.id });
+                        selectedIds = selectedIds.filter(x => x !== item.id); saveSelection();
+                        mergeIds = mergeIds.filter(x => x !== item.id); saveMergeSelection();
+                        lastLoadedItems = lastLoadedItems.filter(x => x.id !== item.id);
+                        if (onMutate) onMutate("delete"); else card.remove();
+                        refreshStats();
+                    };
+                    modCluster.appendChild(db);
+
+                    adminCardBar.append(typeCluster, toolsCluster, modCluster);
+                    card.appendChild(adminCardBar);
+                }
+
                 return card;
+            }
+
+            // ==========================================
+            // MONITORING 24/7 SUGESTII (BLOKADA SPRZECZNYCH RĘCZNYCH OCR)
+            // ==========================================
+            let guardRunning = false;
+            async function runSuggestionsGuardWatchdog() {
+                if (!IS_ADMIN || guardRunning || document.hidden) return;
+                guardRunning = true;
+                try {
+                    const res = await rpc("rpc_admin_get_merge_suggestions");
+                    const suggs = (res && res.suggestions) || [];
+                    const bad = suggs.filter(s => isConflictingManualPair(s.item_a, s.item_b));
+                    if (bad.length > 0) {
+                        for (const s of bad) {
+                            await rpc("rpc_admin_reject_suggestion", { p_suggestion_id: s.id });
+                            const domEl = document.querySelector(`.sugg-pair-card[data-sugg-id="${s.id}"]`);
+                            if (domEl) domEl.remove();
+                        }
+                        const validCount = suggs.length - bad.length;
+                        suggTabCount.textContent = validCount;
+                        if (currentStatus === "suggestions" && validCount === 0 && !feedEl.querySelector(".empty-state")) {
+                            const emp = document.createElement("div");
+                            emp.className = "empty-state";
+                            emp.textContent = "Brak niepewnych sugestii. Sprzeczne pary po ręcznej edycji zostały automatycznie ukryte.";
+                            feedEl.appendChild(emp);
+                        }
+                    } else {
+                        suggTabCount.textContent = suggs.length;
+                    }
+                } catch (e) {
+                } finally {
+                    guardRunning = false;
+                }
             }
 
             // ==========================================
@@ -834,8 +1065,11 @@ actions.appendChild(postBtn);
                     (data.rejected || []).forEach(([ga, gb]) => { rejSet.add(ga < gb ? `${ga}|${gb}` : `${gb}|${ga}`); });
 
                     const prepared = rawGroups.map(g => {
-                        const norm = (g.ocr_text || "").toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9 ]/g, "").replace(/\s+/g, " ").trim();
+                        const norm = normalizeOcrForCompare(g.ocr_text);
                         const words = norm.split(" ").filter(w => w.length >= 3);
+                        if (g.group_hash && g.manual_edited) {
+                            manualGroupsCache.set(g.group_hash, g.ocr_text);
+                        }
                         return {
                             id: g.id,
                             gh: g.group_hash,
@@ -863,7 +1097,7 @@ actions.appendChild(postBtn);
                                     const key = a.gh < b.gh ? `${a.gh}|${b.gh}` : `${b.gh}|${a.gh}`;
                                     if (rejSet.has(key)) continue;
 
-                                    // Mechanizm 2: jeśli oba były edytowane ręcznie i są różne -> NIGDY nie łącz i nie sugeruj!
+                                    // Oba edytowane ręcznie i różne -> NIGDY nie łącz i nie sugeruj!
                                     if (a.manual && b.manual && a.norm !== b.norm) continue;
 
                                     let pixDist = 999;
@@ -871,8 +1105,6 @@ actions.appendChild(postBtn);
                                         pixDist = popcnt32(a.pw[0] ^ b.pw[0]) + popcnt32(a.pw[1] ^ b.pw[1]) +
                                                   popcnt32(a.pw[2] ^ b.pw[2]) + popcnt32(a.pw[3] ^ b.pw[3]);
                                     }
-
-                                    // Mechanizm 3: jeżeli piksele są zupełnie inne lub bardzo różne -> nie dawaj do scalania!
                                     if (a.pw && b.pw && pixDist > 26) continue;
 
                                     let wordOverlap = 0;
@@ -891,7 +1123,6 @@ actions.appendChild(postBtn);
 
                                     const sim = exactSameOcr ? 100 : levSim(a.norm, b.norm);
 
-                                    // Mechanizm 1: identyczne OCR lub mega mega podobne piksele -> scal automatycznie bez pytania!
                                     if ((exactSameOcr && (!a.pw || !b.pw || pixDist <= 26)) || (megaSimilarPixels && sim >= 45) || (pixDist <= 8 && sim >= 84)) {
                                         autoMergePairs.push({ id_a: a.id, id_b: b.id });
                                         continue;
@@ -930,9 +1161,9 @@ actions.appendChild(postBtn);
                         foundSugg.sort((x, y) => y.score - x.score);
                         await rpc("rpc_admin_save_merge_suggestions", { p_pairs: foundSugg.slice(0, 50) });
                     }
+                    await runSuggestionsGuardWatchdog();
                     await refreshStats();
 
-                    // Mechanizm 5: nigdy nie przeładowuj otwartej listy sugestii automatycznie, żeby nie przerwać edycji!
                     const noticeEl = document.getElementById("suggNewNotice");
                     if (currentStatus === "suggestions" && noticeEl && (autoMergePairs.length > 0 || foundSugg.length > 0)) {
                         noticeEl.style.display = "inline";
@@ -952,7 +1183,7 @@ actions.appendChild(postBtn);
                     const bar = document.createElement("div");
                     bar.className = "sugg-scan-bar";
                     const barTxt = document.createElement("span");
-                    barTxt.textContent = `🔍 Skaner tła: auto-scalanie identycznych włączone • Grup: ${lastScanGroupsCount || "..."}`;
+                    barTxt.textContent = `🔍 Skaner + Strażnik 24/7 aktywne • Grup: ${lastScanGroupsCount || "..."} • Sprzeczne ręczne OCR są natychmiast ukrywane`;
                     const rightGrp = document.createElement("div");
                     rightGrp.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;";
                     const notice = document.createElement("span");
@@ -967,7 +1198,21 @@ actions.appendChild(postBtn);
                     feedEl.appendChild(bar);
 
                     const res = await rpc("rpc_admin_get_merge_suggestions");
-                    const suggs = (res && res.suggestions) || [];
+                    const rawSuggs = (res && res.suggestions) || [];
+
+                    // Natychmiast ukryj i usuń sprzeczne pary edytowane ręcznie
+                    const suggs = [];
+                    const toAutoReject = [];
+                    for (const s of rawSuggs) {
+                        if (isConflictingManualPair(s.item_a, s.item_b)) {
+                            toAutoReject.push(s.id);
+                        } else {
+                            suggs.push(s);
+                        }
+                    }
+                    if (toAutoReject.length > 0) {
+                        Promise.all(toAutoReject.map(id => rpc("rpc_admin_reject_suggestion", { p_suggestion_id: id }))).catch(() => {});
+                    }
                     suggTabCount.textContent = suggs.length;
 
                     if (suggs.length === 0) {
@@ -981,6 +1226,7 @@ actions.appendChild(postBtn);
                     suggs.forEach(s => {
                         const wrap = document.createElement("div");
                         wrap.className = "sugg-pair-card";
+                        wrap.dataset.suggId = s.id;
 
                         const pHead = document.createElement("div");
                         pHead.className = "sugg-pair-head";
@@ -1176,7 +1422,13 @@ actions.appendChild(postBtn);
             };
 
             if (IS_ADMIN) {
-                mergeModeBtn.onclick = () => { mergeMode = !mergeMode; if (mergeMode) compMode = false; saveMergeSelection(); saveSelection(); if (currentStatus !== "suggestions") rerenderCurrentFeed(); };
+                mergeModeBtn.onclick = () => {
+                    mergeMode = !mergeMode;
+                    if (mergeMode) compMode = false;
+                    saveMergeSelection();
+                    saveSelection();
+                    if (currentStatus !== "suggestions") rerenderCurrentFeed();
+                };
                 mergeClearBtn.onclick = () => {
                     mergeIds = []; saveMergeSelection();
                     document.querySelectorAll(".pasek-card.selected-merge").forEach(el => el.classList.remove("selected-merge"));
@@ -1200,6 +1452,7 @@ actions.appendChild(postBtn);
                 };
             }
 
+            // PAGINACJA Z RĘCZNYM WPISYWANIEM NUMERU STRONY (pkt 6)
             function renderPagination() {
                 pageSummary.innerHTML = `Strona <strong>${currentPage}</strong> z <strong>${totalPages}</strong> &bull; Wyników: <strong>${totalMatching}</strong>`;
                 pageButtons.innerHTML = "";
@@ -1209,8 +1462,8 @@ actions.appendChild(postBtn);
                     if (!disabled && !active) b.onclick = () => { loadPage(target); window.scrollTo({ top: 0, behavior: "smooth" }); };
                     return b;
                 };
-                pageButtons.appendChild(mkBtn("« Pierwsza", 1, currentPage <= 1, false));
-                pageButtons.appendChild(mkBtn("‹ Poprzednia", currentPage - 1, currentPage <= 1, false));
+                pageButtons.appendChild(mkBtn("«", 1, currentPage <= 1, false));
+                pageButtons.appendChild(mkBtn("‹", currentPage - 1, currentPage <= 1, false));
                 const pages = [];
                 for (let p = 1; p <= totalPages; p++) if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) pages.push(p);
                 let prev = 0;
@@ -1218,8 +1471,36 @@ actions.appendChild(postBtn);
                     if (prev && p - prev > 1) { const d = document.createElement("span"); d.className = "pg-dots"; d.textContent = "..."; pageButtons.appendChild(d); }
                     pageButtons.appendChild(mkBtn(String(p), p, false, p === currentPage)); prev = p;
                 }
-                pageButtons.appendChild(mkBtn("Następna ›", currentPage + 1, currentPage >= totalPages, false));
-                pageButtons.appendChild(mkBtn("Ostatnia »", totalPages, currentPage >= totalPages, false));
+                pageButtons.appendChild(mkBtn("›", currentPage + 1, currentPage >= totalPages, false));
+                pageButtons.appendChild(mkBtn("»", totalPages, currentPage >= totalPages, false));
+
+                const jumpForm = document.createElement("form");
+                jumpForm.className = "pg-jump";
+                const lbl = document.createElement("span");
+                lbl.textContent = "Idź do:";
+                const inp = document.createElement("input");
+                inp.type = "number";
+                inp.min = "1";
+                inp.max = String(totalPages);
+                inp.value = String(currentPage);
+                inp.className = "pg-jump-input";
+                inp.ariaLabel = "Numer strony";
+                inp.disabled = totalPages <= 1;
+                const goBtn = document.createElement("button");
+                goBtn.type = "submit";
+                goBtn.className = "pg-btn";
+                goBtn.textContent = "OK";
+                goBtn.disabled = totalPages <= 1;
+                jumpForm.onsubmit = (e) => {
+                    e.preventDefault();
+                    let target = parseInt(inp.value, 10);
+                    if (isNaN(target)) return;
+                    target = Math.max(1, Math.min(totalPages, target));
+                    loadPage(target);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                };
+                jumpForm.append(lbl, inp, goBtn);
+                pageButtons.appendChild(jumpForm);
             }
 
             async function loadPage(pageNum) {
@@ -1235,7 +1516,7 @@ actions.appendChild(postBtn);
                     });
                     totalMatching = data.total || 0; totalPages = data.total_pages || 1;
                     if (currentPage > totalPages) currentPage = totalPages;
-                    const items = data.items || [];
+                    const items = applyManualGroupKnowledge(data.items || []);
                     lastLoadedItems = items;
                     if (items.length === 0) {
                         const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków spełniających wybrane kryteria."; feedEl.appendChild(empty);
@@ -1245,18 +1526,20 @@ actions.appendChild(postBtn);
                     renderPagination();
                 } finally { isLoading = false; }
             }
-function rerenderCurrentFeed() {
-    if (currentStatus === "suggestions") return;
-    feedEl.innerHTML = "";
-    if (!lastLoadedItems.length) {
-        const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków."; feedEl.appendChild(empty);
-    } else {
-        lastLoadedItems.forEach(it => feedEl.appendChild(createCardElement(it)));
-    }
-}
+
+            function rerenderCurrentFeed() {
+                if (currentStatus === "suggestions") return;
+                feedEl.innerHTML = "";
+                if (!lastLoadedItems.length) {
+                    const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków."; feedEl.appendChild(empty);
+                } else {
+                    applyManualGroupKnowledge(lastLoadedItems).forEach(it => feedEl.appendChild(createCardElement(it)));
+                }
+            }
+
             async function pollLiveUpdates() {
                 if (!liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || currentStatus === "suggestions" || document.hidden) return;
-                if (document.querySelector(".admin-ocr-editor.open")) return; // Nie przerywaj otwartej edycji OCR!
+                if (document.querySelector(".admin-ocr-editor.open")) return;
                 try {
                     const data = await rpc("rpc_get_paski", {
                         p_q: currentQuery, p_date: currentDate, p_sort: "newest",
@@ -1264,12 +1547,16 @@ function rerenderCurrentFeed() {
                         p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked,
                         p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
                     });
-                    const items = data.items || [];
+                    const items = applyManualGroupKnowledge(data.items || []);
                     if (items.length > 0) {
                         totalMatching = data.total || totalMatching;
                         feedEl.querySelector(".empty-state")?.remove();
                         for (const item of [...items].reverse()) {
-                            if (!feedEl.querySelector(`[data-id="${item.id}"]`)) { if (item.id > highestId) highestId = item.id; feedEl.prepend(createCardElement(item)); }
+                            if (!feedEl.querySelector(`[data-id="${item.id}"]`)) {
+                                if (item.id > highestId) highestId = item.id;
+                                lastLoadedItems.unshift(item);
+                                feedEl.prepend(createCardElement(item));
+                            }
                         }
                         renderPagination();
                     }
@@ -1329,7 +1616,9 @@ function rerenderCurrentFeed() {
 
             setInterval(() => { refreshStats(); if (liveToggle.checked) pollLiveUpdates(); }, 15000);
             if (IS_ADMIN) {
-                setTimeout(runBackgroundSimilarityScan, 2500);
+                setTimeout(runSuggestionsGuardWatchdog, 1500);
+                setInterval(runSuggestionsGuardWatchdog, 30000);
+                setTimeout(runBackgroundSimilarityScan, 3500);
                 setInterval(runBackgroundSimilarityScan, 90000);
             }
             saveSelection(); saveMergeSelection(); updateQuickButtons(); updateAdminTabs(); refreshStats(); loadPage(1);
