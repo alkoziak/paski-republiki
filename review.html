@@ -4,8 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Szybka Edycja OCR Premium — Paski Republiki</title>
+    <title>Szybka Edycja — PaddleOCR v6 Premium</title>
     <script src="./config.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.27.0/dist/ort.all.bundle.min.mjs",
+            "ppu-paddle-ocr/web": "https://cdn.jsdelivr.net/npm/ppu-paddle-ocr@6.12.0/web/index.js"
+        }
+    }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
     <style>
         :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; --purple: #9333ea; }
@@ -15,9 +23,10 @@
         .btn { background: #1b2232; border: 1px solid var(--border); color: var(--text); padding: 8px 13px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
         .btn:hover:not(:disabled) { border-color: #475569; background: #242e42; }
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-paddle { background: linear-gradient(135deg, #059669, #0284c7); border-color: #34d399; color: #fff; }
+        .btn-paddle:hover:not(:disabled) { filter: brightness(1.1); }
         .btn-ai { background: linear-gradient(135deg, #2563eb, #9333ea); border-color: #a855f7; color: #fff; }
         .btn-ai:hover:not(:disabled) { filter: brightness(1.1); }
-        .btn-ocr { background: rgba(14,165,233,0.16); border-color: rgba(56,189,248,0.55); color: #bae6fd; }
         .btn-key-ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
         .btn-key-miss { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.55); color: #fde68a; }
         .main { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 18px 16px 130px; display: flex; flex-direction: column; gap: 14px; }
@@ -28,20 +37,21 @@
         .slide-status-pill.pending { background: rgba(59,130,246,0.2); color: #93c5fd; }
         .slide-status-pill.rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
         .slide-status-pill.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
-        .ver-pill { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: linear-gradient(135deg, rgba(37,99,235,0.35), rgba(147,51,234,0.35)); border: 1px solid rgba(168,85,247,0.6); color: #f3e8ff; }
+        .ver-pill { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(14,165,233,0.28)); border: 1px solid rgba(52,211,153,0.6); color: #d1fae5; }
         .tpl-count-pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(14,165,233,0.16); border: 1px solid rgba(56,189,248,0.38); color: #7dd3fc; text-decoration: none; }
-        .auto-ai-chk { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: #151c2c; border: 1px solid var(--border); font-size: 12px; font-weight: 700; color: #d8b4fe; cursor: pointer; user-select: none; }
-        .auto-ai-chk input { accent-color: #a855f7; width: 14px; height: 14px; cursor: pointer; }
+        .tier-select { background: #0f172a; border: 1px solid var(--border); color: #cbd5e1; padding: 7px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; outline: none; cursor: pointer; }
+        .auto-chk { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: #151c2c; border: 1px solid var(--border); font-size: 12px; font-weight: 700; color: #6ee7b7; cursor: pointer; user-select: none; }
+        .auto-chk input { accent-color: #10b981; width: 14px; height: 14px; cursor: pointer; }
 
         .img-stage { position: relative; width: 100%; background: #04060a; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
         .img-stage img { width: 100%; height: auto; display: block; }
-        .img-stage.scanning { border-color: #a855f7; box-shadow: 0 0 26px rgba(168,85,247,0.38); }
-        .scan-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; background: rgba(147,51,234,0.08); }
+        .img-stage.scanning { border-color: #34d399; box-shadow: 0 0 26px rgba(52,211,153,0.35); }
+        .scan-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; background: rgba(16,185,129,0.08); }
         .img-stage.scanning .scan-overlay { opacity: 1; }
-        .scan-beam { position: absolute; top: 0; bottom: 0; width: 18%; background: linear-gradient(90deg, transparent, rgba(168,85,247,0.6), rgba(255,255,255,0.7), rgba(56,189,248,0.55), transparent); filter: blur(1px); transform: translateX(-120%); }
+        .scan-beam { position: absolute; top: 0; bottom: 0; width: 18%; background: linear-gradient(90deg, transparent, rgba(52,211,153,0.6), rgba(255,255,255,0.7), rgba(56,189,248,0.55), transparent); filter: blur(1px); transform: translateX(-120%); }
         .img-stage.scanning .scan-beam { animation: scanSweep 0.7s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
         @keyframes scanSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(700%); } }
-        .ocr-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); border-top-color: #c084fc; display: inline-block; animation: spin 0.55s linear infinite; }
+        .ocr-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); border-top-color: #34d399; display: inline-block; animation: spin 0.55s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         .ocr-status-line { font-size: 12px; color: #93c5fd; min-height: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -49,7 +59,7 @@
         .ocr-status-line.err { color: #fca5a5; }
         .ocr-debug-preview { display: none; padding: 10px; background: #06090f; border: 1px dashed #334155; border-radius: 8px; }
         .ocr-debug-preview.open { display: block; }
-        .ocr-debug-preview img { max-width: 100%; height: auto; display: block; border-radius: 4px; background: #fff; }
+        .ocr-debug-preview img { max-width: 100%; height: auto; display: block; border-radius: 4px; background: #000; }
 
         .editor-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
         .ocr-ta { width: 100%; min-height: 92px; background: #0a0d15; border: 2px solid #3b4760; border-radius: 10px; color: #fff; padding: 12px 14px; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.45; resize: vertical; outline: none; }
@@ -73,19 +83,17 @@
         .act-reject { background: #b91c1c; color: #fff; }
         .done-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 48px 20px; text-align: center; }
 
-        /* Modal klucza Gemini */
         .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
         .modal-bg.open { display: flex; }
         .modal-card { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--purple); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
         .modal-input { width: 100%; background: #0a0d15; border: 1px solid #3b4760; border-radius: 8px; color: #fff; padding: 10px 12px; font-size: 13.5px; outline: none; }
-        .modal-input:focus { border-color: #a855f7; }
     </style>
 </head>
 <body>
     <header class="topbar">
         <div style="font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;">
             <span>⚡ Szybka edycja pasków</span>
-            <span class="ver-pill">OCR Premium v5</span>
+            <span class="ver-pill">PaddleOCR v6</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" id="aiKeyBtn" class="btn btn-key-miss">🔑 Klucz Gemini AI</button>
@@ -105,16 +113,20 @@
             <textarea id="ocrInput" class="ocr-ta" rows="2" placeholder="Wpisz lub popraw tekst OCR..."></textarea>
             <div class="ocr-status-line" id="ocrStatusLine"></div>
             <div class="ocr-debug-preview" id="ocrDebugPreview">
-                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Obraz przekazany do silnika OCR:</div>
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Obraz kolorowy wysłany do PaddleOCR v6 / Gemini:</div>
                 <img id="ocrDebugImg" alt="Podgląd OCR">
             </div>
             <div class="helper-row">
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                    <button type="button" class="btn btn-ai" id="aiOcrBtn">✨ OCR Premium (AI)</button>
-                    <label class="auto-ai-chk" title="Automatycznie uruchamia Gemini Vision po przejściu na nieedytowany slajd">
-                        <input type="checkbox" id="autoAiChk"> Auto-AI
+                    <button type="button" class="btn btn-paddle" id="paddleOcrBtn">🚀 PaddleOCR v6 (lokalnie)</button>
+                    <select id="paddleTierSel" class="tier-select" title="Wybierz rozmiar lokalnego modelu PaddleOCR">
+                        <option value="tiny">Tiny (~6 MB, najszybszy)</option>
+                        <option value="small">Small (pełny słownik)</option>
+                    </select>
+                    <label class="auto-chk" title="Automatycznie uruchamia lokalny PaddleOCR v6 na każdym nowym slajdzie">
+                        <input type="checkbox" id="autoPaddleChk"> Auto-Paddle
                     </label>
-                    <button type="button" class="btn btn-ocr" id="localOcrBtn" title="Awaryjny lokalny OCR w przeglądarce (pol+eng)">⚡ Lokalny (pol+eng)</button>
+                    <button type="button" class="btn btn-ai" id="aiOcrBtn" title="Opcjonalne wsparcie Gemini Vision (timeout 8s)">✨ AI (Turbo)</button>
                     <button type="button" class="btn" id="toggleDebugBtn" style="display:none;">👁️ Podgląd</button>
                     <button type="button" class="btn" id="revertOcrBtn" style="display:none;">↩ Cofnij skan</button>
                     <button type="button" class="btn" id="clearOcrBtn">🧹 Wyczyść</button>
@@ -144,10 +156,10 @@
 
     <div class="modal-bg" id="keyModal">
         <div class="modal-card">
-            <h3 style="font-size:17px;font-weight:800;">🔑 Klucz Google Gemini Vision (OCR Premium)</h3>
+            <h3 style="font-size:17px;font-weight:800;">🔑 Klucz Google Gemini (opcjonalnie)</h3>
             <p style="font-size:12.5px;color:var(--muted);line-height:1.5;">
-                Wklej swój klucz z <code>worker_config.py</code> (pole <code>GEMINI_API_KEY</code>).
-                Klucz zapisuje się <strong>wyłącznie lokalnie w Twojej przeglądarce</strong> (<code>localStorage</code>) i nie jest nigdzie wysyłany poza API Google.
+                <strong>PaddleOCR v6 działa w 100% bez klucza!</strong> Klucz jest potrzebny tylko do przycisku „✨ AI (Turbo)”.
+                Zapisuje się wyłącznie lokalnie w Twojej przeglądarce.
             </p>
             <input type="password" id="keyInput" class="modal-input" placeholder="Wklej GEMINI_API_KEY..." autocomplete="off">
             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -183,8 +195,7 @@
             const me = await rpc("rpc_me");
             if (!me || !me.ok || !me.user.is_admin) { location.replace("./index.html"); return; }
 
-            const deck = [];
-            const seenIds = new Set();
+            const deck = [], seenIds = new Set();
             let deckIndex = 0, totalRem = 0, currentType = "news", busy = false;
             let ocrTemplates = [], lastTemplatesFetch = 0, lastBeforeScanText = null;
 
@@ -198,9 +209,10 @@
             const approveBtn = document.getElementById("approveBtn");
             const modBtn = document.getElementById("modBtn");
             const rejectBtn = document.getElementById("rejectBtn");
+            const paddleOcrBtn = document.getElementById("paddleOcrBtn");
+            const paddleTierSel = document.getElementById("paddleTierSel");
+            const autoPaddleChk = document.getElementById("autoPaddleChk");
             const aiOcrBtn = document.getElementById("aiOcrBtn");
-            const autoAiChk = document.getElementById("autoAiChk");
-            const localOcrBtn = document.getElementById("localOcrBtn");
             const toggleDebugBtn = document.getElementById("toggleDebugBtn");
             const ocrDebugPreview = document.getElementById("ocrDebugPreview");
             const ocrDebugImg = document.getElementById("ocrDebugImg");
@@ -213,19 +225,22 @@
             const keyInput = document.getElementById("keyInput");
 
             const KEY_STORAGE = "paski_gemini_api_key";
-            const MODEL_STORAGE = "paski_gemini_vision_model";
-            const AUTO_AI_STORAGE = "paski_review_auto_ai";
+            const MODEL_STORAGE = "paski_gemini_vision_model_v2";
+            const TIER_STORAGE = "paski_paddle_tier";
+            const AUTO_PADDLE_STORAGE = "paski_review_auto_paddle";
+            const deadGeminiModels = new Set();
+
+            paddleTierSel.value = localStorage.getItem(TIER_STORAGE) || "tiny";
+            autoPaddleChk.checked = localStorage.getItem(AUTO_PADDLE_STORAGE) === "1";
+            autoPaddleChk.onchange = () => { localStorage.setItem(AUTO_PADDLE_STORAGE, autoPaddleChk.checked ? "1" : "0"); };
 
             function getGeminiKey() { return (localStorage.getItem(KEY_STORAGE) || "").trim(); }
             function updateKeyBtnUI() {
                 const has = Boolean(getGeminiKey());
                 aiKeyBtn.className = "btn " + (has ? "btn-key-ok" : "btn-key-miss");
-                aiKeyBtn.textContent = has ? "🔑 Gemini AI: gotowy" : "🔑 Ustaw klucz AI";
+                aiKeyBtn.textContent = has ? "🔑 AI: gotowy" : "🔑 Klucz AI";
             }
             updateKeyBtnUI();
-
-            autoAiChk.checked = localStorage.getItem(AUTO_AI_STORAGE) === "1";
-            autoAiChk.onchange = () => { localStorage.setItem(AUTO_AI_STORAGE, autoAiChk.checked ? "1" : "0"); };
 
             aiKeyBtn.onclick = () => { keyInput.value = getGeminiKey(); keyModal.classList.add("open"); keyInput.focus(); };
             document.getElementById("closeKeyBtn").onclick = () => keyModal.classList.remove("open");
@@ -234,16 +249,14 @@
                 const val = keyInput.value.trim();
                 if (val) localStorage.setItem(KEY_STORAGE, val);
                 localStorage.removeItem(MODEL_STORAGE);
+                deadGeminiModels.clear();
                 updateKeyBtnUI();
                 keyModal.classList.remove("open");
-                setOcrStatus("✓ Zapisano klucz Gemini Vision w przeglądarce.", "ok", false);
+                setOcrStatus("✓ Zapisano klucz Gemini w przeglądarce.", "ok", false);
             };
             document.getElementById("clearKeyBtn").onclick = () => {
-                localStorage.removeItem(KEY_STORAGE);
-                localStorage.removeItem(MODEL_STORAGE);
-                keyInput.value = "";
-                updateKeyBtnUI();
-                keyModal.classList.remove("open");
+                localStorage.removeItem(KEY_STORAGE); localStorage.removeItem(MODEL_STORAGE);
+                deadGeminiModels.clear(); keyInput.value = ""; updateKeyBtnUI(); keyModal.classList.remove("open");
             };
 
             function autoResize() {
@@ -321,7 +334,6 @@
                 refMean /= 144; let refVar = 0;
                 for (let i = 0; i < 144; i++) refVar += (refLum[i] - refMean) ** 2;
                 const refStd = Math.sqrt(refVar / 144);
-
                 const tmp = document.createElement("canvas"); tmp.width = 12; tmp.height = 12;
                 const tctx = tmp.getContext("2d", { willReadFrequently: true });
                 let best = 0;
@@ -345,8 +357,7 @@
                             let cov = 0, cVar = 0;
                             for (let i = 0; i < 144; i++) { const cd = candLum[i] - candMean; cov += cd * (refLum[i] - refMean); cVar += cd * cd; }
                             const cStd = Math.sqrt(cVar / 144);
-                            const ncc = cStd < 4.0 ? 0 : (cov / 144) / (cStd * refStd);
-                            score = 0.55 * colorSim + 0.45 * Math.max(0, ncc);
+                            score = 0.55 * colorSim + 0.45 * Math.max(0, cStd < 4.0 ? 0 : (cov / 144) / (cStd * refStd));
                         }
                         if (score > best) best = score;
                     }
@@ -364,14 +375,13 @@
                     const matchedCount = scores.filter(s => s.score >= s.thr).length;
                     const isHit = mode === "any" ? matchedCount >= 1 : matchedCount === markers.length;
                     const summaryScore = mode === "any" ? Math.max(...scores.map(s => s.score)) : Math.min(...scores.map(s => s.score));
-                    const avgThr = Number(tpl.threshold || scores[0].thr || 0.72);
                     if (isHit) return { template: tpl, score: summaryScore, masksCount: markers.filter(m => m.mask_out !== false).length, bestMiss: null };
-                    if (!bestMiss || summaryScore > bestMiss.score) bestMiss = { name: tpl.name, score: summaryScore, thr: avgThr };
+                    if (!bestMiss || summaryScore > bestMiss.score) bestMiss = { name: tpl.name, score: summaryScore, thr: Number(tpl.threshold || 0.72) };
                 }
                 return { template: null, score: 0, masksCount: 0, bestMiss };
             }
 
-            // Zwraca kolorowy wycinek z zamaskowanymi elementami (idealny dla Gemini Vision!)
+            // Kolorowy wycinek z zamaskowanymi elementami (zero binaryzacji — idealny dla PaddleOCR v6 i Gemini!)
             function buildColorMaskedCanvas(srcCanvas, tpl) {
                 if (!tpl) return srcCanvas;
                 const fw = srcCanvas.width, fh = srcCanvas.height;
@@ -386,7 +396,6 @@
                 const wctx = work.getContext("2d", { willReadFrequently: true });
                 wctx.drawImage(srcCanvas, 0, 0);
 
-                // Pobierz medianę tła z krawędzi obszaru OCR
                 const rs = [], gs = [], bs = [];
                 [cy, Math.min(fh - 1, cy + ch - 1)].forEach(sy => {
                     const row = wctx.getImageData(cx, sy, cw, 1).data;
@@ -406,330 +415,12 @@
                 return out;
             }
 
-            // =========================================================================
-            // SILNIK 1 (PRIMARY): GEMINI FLASH VISION AI — PRAWDZIWE OCR PREMIUM
-            // =========================================================================
-            async function discoverGeminiVisionModels(apiKey) {
-                const cached = localStorage.getItem(MODEL_STORAGE);
-                const list = cached ? [cached] : [];
-                try {
-                    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-                    if (resp.ok) {
-                        const data = await resp.json();
-                        const avail = (data.models || [])
-                            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
-                            .map(m => m.name);
-                        for (const pref of ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest", "gemini-1.5-flash"]) {
-                            for (const m of avail) {
-                                if (m.includes(pref) && !list.includes(m) && !/lite|thinking|tts|image|audio|robotics/i.test(m)) {
-                                    list.push(m);
-                                }
-                            }
-                        }
-                    }
-                } catch (e) {}
-                for (const fb of ["models/gemini-2.5-flash", "models/gemini-2.0-flash", "models/gemini-flash-latest"]) {
-                    if (!list.includes(fb)) list.push(fb);
-                }
-                return list.slice(0, 4);
-            }
-
-            function extractJsonObj(raw) {
-                let s = String(raw || "").trim().replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "");
-                const m = s.match(/\{[\s\S]*\}/);
-                if (m) s = m[0];
-                return JSON.parse(s);
-            }
-
-            async function runGeminiVisionOcr() {
-                if (busy || !deck[deckIndex]) return;
-                const apiKey = getGeminiKey();
-                if (!apiKey) {
-                    keyInput.value = "";
-                    keyModal.classList.add("open");
-                    setOcrStatus("Wklej najpierw klucz GEMINI_API_KEY, aby włączyć OCR Premium.", "err", false);
-                    return;
-                }
-
-                const it = deck[deckIndex];
-                const t0 = performance.now();
-                aiOcrBtn.disabled = true;
-                imgStage.classList.add("scanning");
-                setOcrStatus("OCR Premium (Gemini Vision) odczytuje oryginalny pasek...", "", true);
-
-                try {
-                    await loadOcrTemplates(false);
-                    const rawCanvas = await loadImageCorsSafe(it.image_url);
-                    const matchInfo = matchTemplate(rawCanvas);
-                    const sendCanvas = buildColorMaskedCanvas(rawCanvas, matchInfo.template);
-
-                    ocrDebugImg.src = sendCanvas.toDataURL("image/jpeg", 0.9);
-                    toggleDebugBtn.style.display = "inline-flex";
-
-                    const b64 = sendCanvas.toDataURL("image/jpeg", 0.92).split(",")[1];
-                    const prompt =
-                        "Przepisz dokładnie słowo w słowo tekst widoczny na tym pasku telewizyjnym TV Republika.\n" +
-                        "ZASADY BEZWZGLĘDNE:\n" +
-                        "1. Przepisz WSZYSTKIE linijki (1 lub 2 lub 3) — absolutnie nic nie pomijaj i nic nie wymyślaj.\n" +
-                        "2. Zachowaj dokładnie wszystkie znaki specjalne: '#', '@', ':', '.', ',', '?', '!', '%', cudzysłowy, domeny (np. X.COM), liczby i polskie litery (Ą Ć Ę Ł Ń Ó Ś Ź Ż) oraz obce (np. Ü).\n" +
-                        "3. ZAKAZ: ABSOLUTNIE NIGDY nie zamieniaj myślnika '-', półpauzy '–' ani pauzy '—' na znak '|'! Jeśli na obrazku jest myślnik, zachowaj go.\n" +
-                        "4. Jeśli na pasku są dwie linijki:\n" +
-                        "   - Jeśli stanowią dwie osobne myśli, nagłówek + dopisek albo podpis osoby (IMIĘ I NAZWISKO | STANOWISKO/FUNKCJA), oddziel je dokładnie znakiem ' | ' (ze spacjami wokół '|').\n" +
-                        "   - Jeśli druga linijka jest płynną kontynuacją jednego zdania z pierwszej linijki (np. 'BEZ NIEZALEŻNEGO TRYBUNAŁU... POLACY TRACĄ OSTATNIĄ' + 'TARCZĘ PRZED SAMOWOLĄ...'), połącz je zwykłą spacją BEZ '|'.\n" +
-                        "5. Pomiń ewentualne loga programów po bokach (np. 'DZISIAJ', niebieskie kuleczki/kulki).\n" +
-                        "6. Określ także pole 'type':\n" +
-                        "   - 'person' = podpis osoby (imię i nazwisko + stanowisko/partia/funkcja)\n" +
-                        "   - 'author' = podpis autora/reportera materiału\n" +
-                        "   - 'news' = pasek informacyjny, cytat, hasztag, apel, komentarz.\n" +
-                        "Zwróć WYŁĄCZNIE czysty JSON: {\"text\": \"...\", \"type\": \"news|person|author\"}";
-
-                    const models = await discoverGeminiVisionModels(apiKey);
-                    const bodyStr = JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
-                        generationConfig: { temperature: 0.0, responseMimeType: "application/json", maxOutputTokens: 500 }
-                    });
-
-                    let parsed = null, usedModel = "", lastErr = "";
-                    for (const model of models) {
-                        const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-                        const resp = await fetch(url, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: bodyStr
-                        });
-                        const raw = await resp.text();
-                        if (!resp.ok) {
-                            lastErr = `HTTP ${resp.status}: ${raw.slice(0, 140)}`;
-                            if (resp.status === 429) break; // limit — przejdź od razu do lokalnego fallbacku
-                            continue;
-                        }
-                        try {
-                            const obj = JSON.parse(raw);
-                            const ans = obj.candidates[0].content.parts[0].text;
-                            parsed = extractJsonObj(ans);
-                            usedModel = model.replace("models/", "");
-                            localStorage.setItem(MODEL_STORAGE, model);
-                            break;
-                        } catch (pe) {
-                            lastErr = pe.message;
-                        }
-                    }
-
-                    if (!parsed || !String(parsed.text || "").trim()) {
-                        setOcrStatus(`Gemini niedostępny (${lastErr || "błąd"}) — uruchamiam lokalny pol+eng...`, "err", false);
-                        aiOcrBtn.disabled = false;
-                        imgStage.classList.remove("scanning");
-                        await runLocalTesseractFallback(rawCanvas, matchInfo);
-                        return;
-                    }
-
-                    const cleanTxt = String(parsed.text).replace(/\s+/g, " ").replace(/\s*\|\s*/g, " | ").trim();
-                    const elapsed = Math.round(performance.now() - t0);
-                    lastBeforeScanText = ocrInput.value;
-                    revertOcrBtn.style.display = "inline-flex";
-                    ocrInput.value = cleanTxt;
-                    it._draftText = cleanTxt;
-                    autoResize();
-
-                    if (["news", "person", "author"].includes(parsed.type)) {
-                        currentType = parsed.type;
-                        it._draftType = currentType;
-                        updateTypePills();
-                    }
-
-                    const tplInfo = matchInfo.template ? ` • 🎯 Szablon: „${matchInfo.template.name}”` : "";
-                    setOcrStatus(`✨ Gemini Vision (${usedModel}) • ${elapsed} ms • typ: ${currentType}${tplInfo}`, "ok", false);
-                } catch (err) {
-                    setOcrStatus("Błąd OCR Premium: " + (err.message || err), "err", false);
-                } finally {
-                    imgStage.classList.remove("scanning");
-                    aiOcrBtn.disabled = false;
-                }
-            }
-
-            // =========================================================================
-            // SILNIK 2 (CZYSTY FALLBACK): TESSERACT.JS (pol+eng), BEZ ŻADNYCH HACKÓW
-            // =========================================================================
-            let tessWorker = null, tessPromise = null;
-            async function ensureTessWorker() {
-                if (tessWorker) return tessWorker;
-                if (tessPromise) return tessPromise;
-                tessPromise = (async () => {
-                    for (let i = 0; i < 80 && !window.Tesseract; i++) await new Promise(r => setTimeout(r, 100));
-                    if (!window.Tesseract) throw new Error("Nie załadowano Tesseract.js");
-                    // Model pol+eng: znacznie lepiej czyta '#', '@', '.COM' i cyfry niż samo 'pol'!
-                    const w = await window.Tesseract.createWorker("pol+eng", 1, { cacheMethod: "write" });
-                    await w.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
-                    tessWorker = w;
-                    return w;
-                })();
-                try { return await tessPromise; }
-                catch (e) { tessPromise = null; throw e; }
-            }
-
-            function boxBlurSep(src, w, h, rx, ry) {
-                const tmp = new Float32Array(w * h); const dst = new Float32Array(w * h);
-                for (let y = 0; y < h; y++) {
-                    const row = y * w; let sum = 0, cnt = 0;
-                    for (let x = 0; x <= Math.min(rx, w - 1); x++) { sum += src[row + x]; cnt++; }
-                    for (let x = 0; x < w; x++) {
-                        tmp[row + x] = sum / cnt;
-                        if (x + rx + 1 < w) { sum += src[row + x + rx + 1]; cnt++; }
-                        if (x - rx >= 0) { sum -= src[row + x - rx]; cnt--; }
-                    }
-                }
-                for (let x = 0; x < w; x++) {
-                    let sum = 0, cnt = 0;
-                    for (let y = 0; y <= Math.min(ry, h - 1); y++) { sum += tmp[y * w + x]; cnt++; }
-                    for (let y = 0; y < h; y++) {
-                        dst[y * w + x] = sum / cnt;
-                        if (y + ry + 1 < h) { sum += tmp[(y + ry + 1) * w + x]; cnt++; }
-                        if (y - ry >= 0) { sum -= tmp[(y - ry) * w + x]; cnt--; }
-                    }
-                }
-                return dst;
-            }
-
-            function buildCleanBinaryLines(srcCanvas, tpl) {
-                const fw = srcCanvas.width, fh = srcCanvas.height;
-                const cb = (tpl && tpl.crop_box) ? tpl.crop_box : { x: 0, y: 0, w: 1, h: 1 };
-                const cx = Math.max(0, Math.min(fw - 4, Math.round(Number(cb.x || 0) * fw)));
-                const cy = Math.max(0, Math.min(fh - 4, Math.round(Number(cb.y || 0) * fh)));
-                const cw = Math.max(4, Math.min(fw - cx, Math.round(Number(cb.w || 1) * fw)));
-                const ch = Math.max(4, Math.min(fh - cy, Math.round(Number(cb.h || 1) * fh)));
-
-                const cropped = document.createElement("canvas");
-                cropped.width = cw; cropped.height = ch;
-                cropped.getContext("2d", { willReadFrequently: true }).drawImage(srcCanvas, cx, cy, cw, ch, 0, 0, cw, ch);
-
-                const scale = ch < 95 ? 2.5 : (ch < 130 ? 2 : 1.5);
-                const w = Math.max(24, Math.round(cw * scale));
-                const h = Math.max(24, Math.round(ch * scale));
-                const scaled = document.createElement("canvas");
-                scaled.width = w; scaled.height = h;
-                const sctx = scaled.getContext("2d", { willReadFrequently: true });
-                sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high";
-                sctx.drawImage(cropped, 0, 0, cw, ch, 0, 0, w, h);
-
-                const d = sctx.getImageData(0, 0, w, h).data;
-                const total = w * h;
-                const isMasked = new Uint8Array(total);
-                if (tpl && Array.isArray(tpl.markers)) {
-                    for (const m of tpl.markers) {
-                        if (m.mask_out === false) continue;
-                        const mx1 = Math.max(0, Math.round((Number(m.x || 0) * fw - cx) * scale));
-                        const my1 = Math.max(0, Math.round((Number(m.y || 0) * fh - cy) * scale));
-                        const mx2 = Math.min(w, Math.round(((Number(m.x || 0) + Number(m.w || 0)) * fw - cx) * scale));
-                        const my2 = Math.min(h, Math.round(((Number(m.y || 0) + Number(m.h || 0)) * fh - cy) * scale));
-                        for (let yy = my1; yy < my2; yy++) for (let xx = mx1; xx < mx2; xx++) isMasked[yy * w + xx] = 1;
-                    }
-                }
-
-                const whiteScore = new Float32Array(total);
-                const wHist = new Int32Array(256);
-                const lum = new Float32Array(total);
-                let unmasked = 0, veryWhiteCnt = 0;
-                for (let i = 0, p = 0; p < total; i += 4, p++) {
-                    const r = d[i], g = d[i + 1], b = d[i + 2];
-                    lum[p] = 0.299 * r + 0.587 * g + 0.114 * b;
-                    if (isMasked[p]) continue;
-                    unmasked++;
-                    const mn = Math.min(r, g, b), mx = Math.max(r, g, b);
-                    const ws = Math.max(0, Math.min(255, Math.round(mn - 0.55 * (mx - mn))));
-                    whiteScore[p] = ws; wHist[ws]++;
-                    if (ws >= 140) veryWhiteCnt++;
-                }
-                unmasked = Math.max(1, unmasked);
-                const pctDesc = (hist, q) => { const t = Math.max(1, Math.floor(unmasked * q)); let a = 0; for (let v = 255; v >= 0; v--) { a += hist[v]; if (a >= t) return v; } return 0; };
-                const pctAsc = (hist, q) => { const t = Math.max(1, Math.floor(unmasked * q)); let a = 0; for (let v = 0; v < 256; v++) { a += hist[v]; if (a >= t) return v; } return 0; };
-
-                const whiteRatio = veryWhiteCnt / unmasked;
-                const wPeak = pctDesc(wHist, 0.01);
-                const ink = new Uint8Array(total);
-                if (whiteRatio >= 0.025 && whiteRatio <= 0.58 && wPeak >= 175) {
-                    const bgMed = pctAsc(wHist, 0.45);
-                    const thr = Math.max(92, Math.min(148, bgMed + (wPeak - bgMed) * 0.44));
-                    for (let p = 0; p < total; p++) if (!isMasked[p] && whiteScore[p] >= thr) ink[p] = 1;
-                } else {
-                    const bg = boxBlurSep(lum, w, h, Math.max(20, Math.round(h * 0.42)), Math.max(18, Math.round(h * 0.35)));
-                    const darkDiff = new Float32Array(total); const dHist = new Int32Array(256);
-                    for (let p = 0; p < total; p++) { if (!isMasked[p]) { const df = Math.max(0, Math.min(255, Math.round(bg[p] - lum[p]))); darkDiff[p] = df; dHist[df]++; } }
-                    const thr = Math.max(36, Math.min(110, pctDesc(dHist, 0.01) * 0.44));
-                    for (let p = 0; p < total; p++) if (!isMasked[p] && darkDiff[p] >= thr) ink[p] = 1;
-                }
-
-                // Usuń TYLKO prawdziwe ciągłe poziome ramki (nigdy nie przecina liter!)
-                for (let y = 0; y < h; y++) {
-                    const row = y * w; let best = 0, cur = 0;
-                    for (let x = 0; x < w; x++) { if (ink[row + x]) { cur++; if (cur > best) best = cur; } else cur = 0; }
-                    const isEdge = y < Math.round(h * 0.06) || y > Math.round(h * 0.94);
-                    if (best > w * 0.42 || (isEdge && best > w * 0.22)) for (let x = 0; x < w; x++) ink[row + x] = 0;
-                }
-                // Usuń TYLKO prawdziwe pełnowysokościowe pionowe ramki na samym brzegu (max 0.8%, wysokość > 80%) — NIE ucina liter!
-                const edgeX = Math.max(2, Math.min(8, Math.round(w * 0.008)));
-                for (let x = 0; x < w; x++) {
-                    if (x >= edgeX && x < w - edgeX) continue;
-                    let cnt = 0; for (let y = 0; y < h; y++) cnt += ink[y * w + x];
-                    if (cnt > h * 0.80) for (let y = 0; y < h; y++) ink[y * w + x] = 0;
-                }
-
-                // Projekcja pozioma → linie tekstu (z zachowaniem Ü Ó Ć Ś Ń Ż Ź Ą Ę)
-                const rowInk = new Int32Array(h); let maxRowInk = 0;
-                for (let y = 0; y < h; y++) { let c = 0; for (let x = 0; x < w; x++) c += ink[y * w + x]; rowInk[y] = c; if (c > maxRowInk) maxRowInk = c; }
-                const rowThr = Math.max(8, Math.round(maxRowInk * 0.05));
-                const rawBands = []; let y = 0;
-                while (y < h) {
-                    if (rowInk[y] < rowThr) { y++; continue; }
-                    let y2 = y; while (y2 < h && rowInk[y2] >= rowThr) y2++;
-                    rawBands.push({ y1: y, y2: y2 - 1, h: y2 - y }); y = y2;
-                }
-                const maxBandH = rawBands.reduce((a, b) => Math.max(a, b.h), 0);
-                const maxDiacGap = Math.max(10, Math.round(h * 0.09));
-                let bands = [];
-                for (const b of rawBands) {
-                    if (bands.length > 0) {
-                        const prev = bands[bands.length - 1], gap = b.y1 - prev.y2 - 1;
-                        const tiny = Math.max(10, Math.round(maxBandH * 0.42));
-                        if (gap <= 2 || ((prev.h <= tiny || b.h <= tiny) && gap <= maxDiacGap)) {
-                            prev.y2 = b.y2; prev.h = prev.y2 - prev.y1 + 1; continue;
-                        }
-                    }
-                    bands.push(Object.assign({}, b));
-                }
-                bands = bands.filter(b => {
-                    let s = 0; for (let yy = b.y1; yy <= b.y2; yy++) s += rowInk[yy];
-                    return b.h >= Math.max(10, Math.round(h * 0.09)) && s >= Math.max(140, Math.round(maxRowInk * 1.4));
-                });
-
-                const pad = 18;
-                const makeCanvas = (rx1, ry1, rx2, ry2) => {
-                    const rw = Math.max(6, rx2 - rx1 + 1), rh = Math.max(6, ry2 - ry1 + 1);
-                    const c = document.createElement("canvas"); c.width = rw + pad * 2; c.height = rh + pad * 2;
-                    const cctx = c.getContext("2d"); cctx.fillStyle = "#fff"; cctx.fillRect(0, 0, c.width, c.height);
-                    const id = cctx.createImageData(rw, rh); const out = id.data;
-                    for (let yy = 0; yy < rh; yy++) {
-                        const sRow = (ry1 + yy) * w;
-                        for (let xx = 0; xx < rw; xx++) { const v = ink[sRow + rx1 + xx] ? 0 : 255; const o = (yy * rw + xx) * 4; out[o] = out[o + 1] = out[o + 2] = v; out[o + 3] = 255; }
-                    }
-                    cctx.putImageData(id, pad, pad);
-                    return c;
-                };
-
-                const lineCanvases = [];
-                for (const b of bands) {
-                    let minX = w, maxX = 0;
-                    for (let yy = b.y1; yy <= b.y2; yy++) for (let xx = 0; xx < w; xx++) if (ink[yy * w + xx]) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; }
-                    if (maxX <= minX + 4) continue;
-                    const ex = Math.max(8, Math.round(b.h * 0.25)), ey = Math.max(5, Math.round(b.h * 0.16));
-                    lineCanvases.push(makeCanvas(Math.max(0, minX - ex), Math.max(0, b.y1 - ey), Math.min(w - 1, maxX + ex), Math.min(h - 1, b.y2 + ey)));
-                }
-                const fullCanvas = makeCanvas(0, 0, w - 1, h - 1);
-                return { fullCanvas, lineCanvases };
-            }
-
+            // Ścisłe łączenie linii: ZAWSZE zachowuje myślniki '-', '–', '—' (nigdy nie zamienia na '|')
             function joinLinesStrict(rawLines) {
                 const cont = new Set(["W", "Z", "NA", "O", "DO", "OD", "ZE", "PRZEZ", "PO", "DLA", "I", "ORAZ", "A", "ALE", "ŻE", "BY", "JAK"]);
-                const lines = rawLines.map(l => String(l || "").replace(/\s+/g, " ").trim()).filter(l => (l.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length >= 2);
+                const lines = rawLines
+                    .map(l => String(l || "").replace(/\s+/g, " ").trim())
+                    .filter(l => (l.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9#@]/g) || []).length >= 2);
                 if (!lines.length) return "";
                 const merged = [lines[0]];
                 for (let i = 1; i < lines.length; i++) {
@@ -742,63 +433,256 @@
                 return merged.join(" | ").replace(/\s*\|\s*/g, " | ").trim();
             }
 
-            async function runLocalTesseractFallback(preloadedCanvas, preloadedMatch) {
-                if (!deck[deckIndex]) return;
+            // =========================================================================
+            // SILNIK 1 (GŁÓWNY, 100% DARMOWY, LOKALNY): PADDLEOCR PP-OCRv6 (ONNX WEB)
+            // =========================================================================
+            const HF_BASE = "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/main";
+            let paddleService = null;
+            let paddleLoadedTier = null;
+            let paddleInitPromise = null;
+
+            async function ensurePaddleService(tier) {
+                if (paddleService && paddleLoadedTier === tier) return paddleService;
+                if (paddleInitPromise) return paddleInitPromise;
+                paddleInitPromise = (async () => {
+                    if (paddleService && typeof paddleService.destroy === "function") {
+                        try { await paddleService.destroy(); } catch (e) {}
+                        paddleService = null;
+                    }
+                    setOcrStatus(`Ładowanie lokalnego PaddleOCR v6 (${tier}) — przy pierwszym razie pobiera model i zapisuje na stałe w przeglądarce...`, "", true);
+
+                    let mod;
+                    try {
+                        mod = await import("ppu-paddle-ocr/web");
+                    } catch (e1) {
+                        mod = await import("https://cdn.jsdelivr.net/npm/ppu-paddle-ocr@6.12.0/+esm");
+                    }
+                    const PaddleOcrService = mod.PaddleOcrService || (mod.default && mod.default.PaddleOcrService);
+                    if (!PaddleOcrService) throw new Error("Nie znaleziono PaddleOcrService w module ppu-paddle-ocr");
+
+                    const detName = tier === "small" ? "PP-OCRv6_small_det.ort" : "PP-OCRv6_tiny_det.ort";
+                    const recName = tier === "small" ? "PP-OCRv6_small_rec.ort" : "PP-OCRv6_tiny_rec.ort";
+                    const svc = new PaddleOcrService({
+                        model: {
+                            detection: `${HF_BASE}/detection/ort/${detName}`,
+                            recognition: `${HF_BASE}/recognition/ort/${recName}`,
+                            charactersDictionary: `${HF_BASE}/recognition/ppocrv6_dict.txt`
+                        },
+                        session: {
+                            graphOptimizationLevel: "disabled"
+                        },
+                        recognition: {
+                            mainThreadYieldMs: 4
+                        }
+                    });
+                    await svc.initialize();
+                    paddleService = svc;
+                    paddleLoadedTier = tier;
+                    return svc;
+                })();
+                try { return await paddleInitPromise; }
+                finally { paddleInitPromise = null; }
+            }
+
+            paddleTierSel.onchange = () => {
+                localStorage.setItem(TIER_STORAGE, paddleTierSel.value);
+                if (paddleService && paddleLoadedTier !== paddleTierSel.value) {
+                    setOcrStatus(`Przełączono na model ${paddleTierSel.value} — załaduje się przy kolejnym skanie.`, "", false);
+                }
+            };
+
+            async function runPaddleOcr() {
+                if (busy || !deck[deckIndex]) return;
                 const it = deck[deckIndex];
                 const t0 = performance.now();
-                localOcrBtn.disabled = true;
+                const tier = paddleTierSel.value || "tiny";
+                paddleOcrBtn.disabled = true;
                 imgStage.classList.add("scanning");
-                setOcrStatus("Lokalny Tesseract (pol+eng)...", "", true);
+                setOcrStatus(`PaddleOCR v6 (${tier}) — skanowanie kolorowego paska...`, "", true);
+
                 try {
                     await loadOcrTemplates(false);
-                    const [worker, rawCanvas] = await Promise.all([
-                        ensureTessWorker(),
-                        preloadedCanvas ? Promise.resolve(preloadedCanvas) : loadImageCorsSafe(it.image_url)
+                    const [svc, rawCanvas] = await Promise.all([
+                        ensurePaddleService(tier),
+                        loadImageCorsSafe(it.image_url)
                     ]);
-                    const matchInfo = preloadedMatch || matchTemplate(rawCanvas);
-                    const { fullCanvas, lineCanvases } = buildCleanBinaryLines(rawCanvas, matchInfo.template);
+                    const matchInfo = matchTemplate(rawCanvas);
+                    const colorCanvas = buildColorMaskedCanvas(rawCanvas, matchInfo.template);
 
-                    const preview = lineCanvases.length ? (() => {
-                        const maxW = Math.max(...lineCanvases.map(c => c.width)), sep = 6;
-                        const pc = document.createElement("canvas");
-                        pc.width = maxW; pc.height = lineCanvases.reduce((a, c) => a + c.height, 0) + sep * (lineCanvases.length - 1);
-                        const px = pc.getContext("2d"); px.fillStyle = "#fff"; px.fillRect(0, 0, pc.width, pc.height);
-                        let py = 0; lineCanvases.forEach((lc, i) => { px.drawImage(lc, 0, py); py += lc.height + sep; });
-                        return pc;
-                    })() : fullCanvas;
-                    ocrDebugImg.src = preview.toDataURL("image/png");
+                    // Lekkie powiększenie tylko gdy pasek jest bardzo niski (PP-OCR lubi ≥ 64px wysokości linii)
+                    let sendCanvas = colorCanvas;
+                    if (colorCanvas.height < 96) {
+                        const sc = 2;
+                        sendCanvas = document.createElement("canvas");
+                        sendCanvas.width = colorCanvas.width * sc;
+                        sendCanvas.height = colorCanvas.height * sc;
+                        const sctx = sendCanvas.getContext("2d");
+                        sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high";
+                        sctx.drawImage(colorCanvas, 0, 0, sendCanvas.width, sendCanvas.height);
+                    }
+
+                    ocrDebugImg.src = sendCanvas.toDataURL("image/jpeg", 0.9);
                     toggleDebugBtn.style.display = "inline-flex";
 
-                    const lines = [];
-                    if (lineCanvases.length >= 1) {
-                        await worker.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" });
-                        for (const lc of lineCanvases) {
-                            const { data } = await worker.recognize(lc);
-                            const t = String(data.text || "").replace(/\s+/g, " ").trim();
-                            if (t) lines.push(t);
-                        }
-                    } else {
-                        await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
-                        const { data } = await worker.recognize(fullCanvas);
-                        String(data.text || "").split(/\r?\n/).forEach(l => { const t = l.trim(); if (t) lines.push(t); });
+                    const res = await svc.recognize(sendCanvas);
+                    let rawLines = [];
+                    if (Array.isArray(res && res.lines) && res.lines.length) {
+                        rawLines = res.lines.map(l => typeof l === "string" ? l : (l.text || "")).filter(Boolean);
+                    } else if (typeof (res && res.text) === "string" && res.text.trim()) {
+                        rawLines = res.text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
                     }
-                    const formatted = joinLinesStrict(lines);
+                    const formatted = joinLinesStrict(rawLines);
                     const elapsed = Math.round(performance.now() - t0);
-                    if (!formatted) { setOcrStatus(`Brak tekstu (${elapsed} ms).`, "err", false); return; }
-                    lastBeforeScanText = ocrInput.value; revertOcrBtn.style.display = "inline-flex";
-                    ocrInput.value = formatted; it._draftText = formatted; autoResize();
                     const tplInfo = matchInfo.template ? ` • 🎯 ${matchInfo.template.name}` : "";
-                    setOcrStatus(`✓ Lokalny pol+eng • ${elapsed} ms • ${Math.max(1, lineCanvases.length)} lin.${tplInfo}`, "ok", false);
+
+                    if (!formatted) {
+                        setOcrStatus(`PaddleOCR nie wykrył tekstu (${elapsed} ms)${tplInfo}`, "err", false);
+                        return;
+                    }
+                    lastBeforeScanText = ocrInput.value;
+                    revertOcrBtn.style.display = "inline-flex";
+                    ocrInput.value = formatted;
+                    it._draftText = formatted;
+                    autoResize();
+                    setOcrStatus(`🚀 PaddleOCR v6 (${tier}) • ${elapsed} ms • ${Math.max(1, rawLines.length)} lin.${tplInfo}`, "ok", false);
                 } catch (err) {
-                    setOcrStatus("Błąd lokalnego OCR: " + (err.message || err), "err", false);
+                    setOcrStatus(`Błąd PaddleOCR (${err.message || err}) — kliknij ✨ AI (Turbo) lub sprawdź konsolę.`, "err", false);
                 } finally {
                     imgStage.classList.remove("scanning");
-                    localOcrBtn.disabled = false;
+                    paddleOcrBtn.disabled = false;
                 }
             }
 
-            aiOcrBtn.onclick = runGeminiVisionOcr;
-            localOcrBtn.onclick = () => runLocalTesseractFallback(null, null);
+            // =========================================================================
+            // SILNIK 2 (OPCJONALNY): TURBO GEMINI VISION (timeout 8s, zero 404/50s hang!)
+            // =========================================================================
+            async function fetchWithTimeout(url, opts, ms) {
+                const ac = new AbortController();
+                const timer = setTimeout(() => ac.abort(), ms);
+                try { return await fetch(url, Object.assign({}, opts, { signal: ac.signal })); }
+                finally { clearTimeout(timer); }
+            }
+
+            async function getLiveGeminiModels(apiKey) {
+                const cached = localStorage.getItem(MODEL_STORAGE);
+                const list = (cached && !deadGeminiModels.has(cached)) ? [cached] : [];
+                try {
+                    const resp = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {}, 5000);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const avail = (data.models || [])
+                            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+                            .map(m => m.name)
+                            .filter(n => !deadGeminiModels.has(n));
+                        // Priorytet dla najszybszych aktualnych modeli Lite / Flash
+                        const prefs = ["3.5-flash-lite", "3.1-flash-lite", "3.6-flash", "3.5-flash", "3.7-flash", "3.8-flash", "flash-latest", "flash"];
+                        for (const p of prefs) {
+                            for (const m of avail) {
+                                if (m.includes(p) && !list.includes(m) && !/tts|image|audio|live|robotics|computer|preview-tts/i.test(m)) {
+                                    list.push(m);
+                                }
+                            }
+                        }
+                    }
+                } catch (e) {}
+                for (const fb of ["models/gemini-3.5-flash-lite", "models/gemini-flash-latest"]) {
+                    if (!deadGeminiModels.has(fb) && !list.includes(fb)) list.push(fb);
+                }
+                return list.slice(0, 3);
+            }
+
+            function extractJsonObj(raw) {
+                let s = String(raw || "").trim().replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "");
+                const m = s.match(/\{[\s\S]*\}/);
+                return JSON.parse(m ? m[0] : s);
+            }
+
+            async function runGeminiTurbo() {
+                if (busy || !deck[deckIndex]) return;
+                const apiKey = getGeminiKey();
+                if (!apiKey) {
+                    keyInput.value = ""; keyModal.classList.add("open");
+                    setOcrStatus("Wklej klucz GEMINI_API_KEY albo użyj darmowego lokalnego 🚀 PaddleOCR v6!", "err", false);
+                    return;
+                }
+                const it = deck[deckIndex];
+                const t0 = performance.now();
+                aiOcrBtn.disabled = true;
+                imgStage.classList.add("scanning");
+                setOcrStatus("Gemini AI (Turbo, max 8s/model)...", "", true);
+
+                try {
+                    await loadOcrTemplates(false);
+                    const rawCanvas = await loadImageCorsSafe(it.image_url);
+                    const matchInfo = matchTemplate(rawCanvas);
+                    const sendCanvas = buildColorMaskedCanvas(rawCanvas, matchInfo.template);
+                    const b64 = sendCanvas.toDataURL("image/jpeg", 0.90).split(",")[1];
+                    const prompt =
+                        "Przepisz dokładnie słowo w słowo tekst z tego paska TV Republika.\n" +
+                        "Zasady: przepisz WSZYSTKIE linijki; zachowaj '#', '@', ':', '.', ',', '?', '!', X.COM, polskie i obce litery (Ü); " +
+                        "NIGDY nie zamieniaj myślnika '-', '–', '—' na '|'; oddziel ' | ' TYLKO dwie osobne myśli lub IMIĘ I NAZWISKO | STANOWISKO " +
+                        "(płynną kontynuację zdania łącz spacją); pomiń loga po bokach.\n" +
+                        "Pole type: 'person' (podpis osoby), 'author' (autor/reporter), 'news' (wiadomość/hasztag/komentarz).\n" +
+                        "Zwróć wyłącznie JSON: {\"text\":\"...\",\"type\":\"news|person|author\"}";
+
+                    const models = await getLiveGeminiModels(apiKey);
+                    let parsed = null, usedModel = "", lastErr = "";
+
+                    for (const model of models) {
+                        const genCfg = { responseMimeType: "application/json", maxOutputTokens: 350 };
+                        // Wyłącz lub zminimalizuj thinking dla szybkości
+                        if (model.includes("gemini-2.5")) genCfg.thinkingConfig = { thinkingBudget: 0 };
+                        else if (model.includes("gemini-3") && !model.includes("3.7")) genCfg.thinkingConfig = { thinkingLevel: "minimal" };
+                        else if (model.includes("3.7") || model.includes("3.8")) genCfg.thinkingConfig = { thinkingLevel: "low" };
+
+                        const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                        try {
+                            const resp = await fetchWithTimeout(url, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                    contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+                                    generationConfig: genCfg
+                                })
+                            }, 8000);
+
+                            const raw = await resp.text();
+                            if (!resp.ok) {
+                                lastErr = `${model.replace("models/", "")} → HTTP ${resp.status}`;
+                                if (resp.status === 404) deadGeminiModels.add(model);
+                                continue;
+                            }
+                            const obj = JSON.parse(raw);
+                            const ans = obj.candidates[0].content.parts.map(p => p.text || "").join("");
+                            parsed = extractJsonObj(ans);
+                            usedModel = model.replace("models/", "");
+                            localStorage.setItem(MODEL_STORAGE, model);
+                            break;
+                        } catch (fe) {
+                            lastErr = fe.name === "AbortError" ? `${model.replace("models/", "")} → timeout 8s` : fe.message;
+                        }
+                    }
+
+                    if (!parsed || !String(parsed.text || "").trim()) {
+                        setOcrStatus(`Gemini przeciążone (${lastErr || "błąd"}) — użyj lokalnego 🚀 PaddleOCR v6!`, "err", false);
+                        return;
+                    }
+                    const cleanTxt = String(parsed.text).replace(/\s+/g, " ").replace(/\s*\|\s*/g, " | ").trim();
+                    const elapsed = Math.round(performance.now() - t0);
+                    lastBeforeScanText = ocrInput.value; revertOcrBtn.style.display = "inline-flex";
+                    ocrInput.value = cleanTxt; it._draftText = cleanTxt; autoResize();
+                    if (["news", "person", "author"].includes(parsed.type)) {
+                        currentType = parsed.type; it._draftType = currentType; updateTypePills();
+                    }
+                    setOcrStatus(`✨ Gemini Turbo (${usedModel}) • ${elapsed} ms • typ: ${currentType}`, "ok", false);
+                } finally {
+                    imgStage.classList.remove("scanning");
+                    aiOcrBtn.disabled = false;
+                }
+            }
+
+            paddleOcrBtn.onclick = runPaddleOcr;
+            aiOcrBtn.onclick = runGeminiTurbo;
             toggleDebugBtn.onclick = () => { ocrDebugPreview.classList.toggle("open"); };
             revertOcrBtn.onclick = () => {
                 if (lastBeforeScanText !== null) {
@@ -852,10 +736,9 @@
                 if (document.activeElement === ocrInput) ocrInput.blur();
                 if (deck[deckIndex + 1]) { const pre = new Image(); pre.src = deck[deckIndex + 1].image_url; }
 
-                // Opcjonalne Auto-AI: dla nowych slajdów samo czyta obrazek w ~0.8s!
-                if (autoAiChk.checked && getGeminiKey() && it._slideState === "new" && !it._autoAiRan) {
-                    it._autoAiRan = true;
-                    setTimeout(() => { if (deck[deckIndex] === it) runGeminiVisionOcr(); }, 80);
+                if (autoPaddleChk.checked && it._slideState === "new" && !it._autoPaddleRan) {
+                    it._autoPaddleRan = true;
+                    setTimeout(() => { if (deck[deckIndex] === it) runPaddleOcr(); }, 60);
                 }
             }
 
@@ -870,7 +753,6 @@
                     else setOcrStatus("To ostatni załadowany slajd w kolejce. Możesz kliknąć Cofnij (←).", "ok", false);
                 }
             }
-
             function goPrevSlide() { if (busy || deckIndex <= 0) return; deckIndex--; renderCurrent(); }
             function setDockBusy(isBusy) {
                 approveBtn.disabled = isBusy; modBtn.disabled = isBusy; rejectBtn.disabled = isBusy;
