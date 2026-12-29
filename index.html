@@ -1094,6 +1094,7 @@
                                 for (let j = i + 1; j < n; j++) {
                                     const b = prepared[j];
                                     if (a.gh === b.gh) continue;
+                                    if (String(a.gh).startsWith("det_") || String(b.gh).startsWith("det_")) continue;
                                     const key = a.gh < b.gh ? `${a.gh}|${b.gh}` : `${b.gh}|${a.gh}`;
                                     if (rejSet.has(key)) continue;
 
