@@ -85,6 +85,8 @@ th {color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
 <h1>Panel Administratora — Paski Republiki</h1>
 <div class="actions">
 <a class="btn" href="./index.html">← Wróć do pasków</a>
+<a class="btn" href="./review.html">⚡ Szybka edycja</a>
+<a class="btn btn-blue" href="./ocr-templates.html">🎯 Szablony OCR</a>
 <a class="btn" href="./news.html">📰 Aktualności</a>
 <button class="btn" id="logoutBtn">Wyloguj</button>
 </div>
@@ -126,7 +128,16 @@ th {color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
 </div>
 </div>
 </div>
-
+<div class="section" style="border-top:3px solid #0ea5e9">
+<div class="section-head">
+<h2>🎯 Szablony wycinania OCR (elementy graficzne)</h2>
+<a class="btn btn-blue btn-sm" href="./ocr-templates.html">+ Otwórz edytor szablonów</a>
+</div>
+<div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+Rozpoznaje powtarzalne ikonki/logo programów po bokach paska i wycina je przed automatycznym OCR (archiwizowany obrazek pozostaje oryginalny).
+</div>
+<div id="ocrTemplatesSummary" style="display:flex;flex-direction:column;gap:8px;">Ładowanie szablonów...</div>
+</div>
 <div class="section">
 <div class="section-head">
 <h2>🚫 Baza słów zakazanych (bezwzględna moderacja)</h2>
@@ -721,7 +732,55 @@ async function refreshAll() {
 
         ltb.appendChild(tr);
     });
-
+ /* SZABLONY WYCINANIA OCR */
+    const tplBox = document.getElementById("ocrTemplatesSummary");
+    try {
+        const tr = await rpc("rpc_admin_get_ocr_templates");
+        const tpls = (tr && tr.ok && Array.isArray(tr.templates)) ? tr.templates : [];
+        tplBox.innerHTML = "";
+        if (!tpls.length) {
+            tplBox.textContent = "Brak zapisanych szablonów OCR.";
+        } else {
+            tpls.forEach(t => {
+                const row = document.createElement("div");
+                row.className = "stream-row";
+                const left = document.createElement("div");
+                const nm = document.createElement("strong");
+                nm.textContent = t.name;
+                const sub = document.createElement("div");
+                sub.style.cssText = "font-size:12px;color:#94a3b8;";
+                sub.textContent = `Znaczników: ${(t.markers || []).length} • Tryb: ${t.match_mode === "any" ? "KTÓRYKOLWIEK" : "WSZYSTKIE"} • Czułość: ${Math.round((t.threshold || 0.72) * 100)}%`;
+                left.append(nm, sub);
+                const acts = document.createElement("div");
+                acts.className = "inline-forms";
+                const pill = document.createElement("span");
+                pill.className = "pill " + (t.enabled !== false ? "pill-ok" : "pill-err");
+                pill.textContent = t.enabled !== false ? "Aktywny" : "Wyłączony";
+                const tog = document.createElement("button");
+                tog.className = "btn btn-sm";
+                tog.textContent = t.enabled !== false ? "Wyłącz" : "Włącz";
+                tog.onclick = async () => {
+                    const next = tpls.map(x => x.id === t.id ? Object.assign({}, x, { enabled: t.enabled === false }) : x);
+                    await rpc("rpc_admin_set_ocr_templates", { p_templates: next });
+                    await refreshAll();
+                };
+                const del = document.createElement("button");
+                del.className = "btn btn-danger btn-sm";
+                del.textContent = "Usuń";
+                del.onclick = async () => {
+                    if (!confirm(`Usunąć szablon „${t.name}”?`)) return;
+                    const next = tpls.filter(x => x.id !== t.id);
+                    await rpc("rpc_admin_set_ocr_templates", { p_templates: next });
+                    await refreshAll();
+                };
+                acts.append(pill, tog, del);
+                row.append(left, acts);
+                tplBox.appendChild(row);
+            });
+        }
+    } catch (e) {
+        tplBox.textContent = "Uruchom supabase_migration.sql, aby aktywować szablony OCR.";
+    }
     } catch (err) {
         console.error("refreshAll error:",err);
         showMsg("Błąd odświeżania panelu: " + err.message,true);
