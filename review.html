@@ -6,55 +6,114 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Szybka Edycja OCR — Paski Republiki</title>
     <script src="./config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
     <style>
         :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
         .topbar { background: #0f131c; border-bottom: 2px solid var(--red); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-        .btn { background: #1b2232; border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; cursor: pointer; }
-        .main { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 18px 16px 110px; display: flex; flex-direction: column; gap: 14px; }
+        .btn { background: #1b2232; border: 1px solid var(--border); color: var(--text); padding: 8px 13px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
+        .btn:hover:not(:disabled) { border-color: #475569; background: #242e42; }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-ocr { background: linear-gradient(135deg, rgba(37,99,235,0.28), rgba(14,165,233,0.24)); border-color: #38bdf8; color: #e0f2fe; }
+        .btn-ocr:hover:not(:disabled) { background: linear-gradient(135deg, rgba(37,99,235,0.45), rgba(14,165,233,0.4)); }
+        .main { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 18px 16px 130px; display: flex; flex-direction: column; gap: 14px; }
         .meta-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
         .meta-bar strong { color: var(--text); }
-        .img-stage { width: 100%; background: #04060a; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .slide-status-pill { padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #1e293b; color: #cbd5e1; }
+        .slide-status-pill.approved { background: rgba(34,197,94,0.2); color: #86efac; }
+        .slide-status-pill.pending { background: rgba(59,130,246,0.2); color: #93c5fd; }
+        .slide-status-pill.rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
+        .slide-status-pill.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
+
+        /* ELEGANCKA ANIMACJA SKANOWANIA NA OBRAZKU */
+        .img-stage { position: relative; width: 100%; background: #04060a; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
         .img-stage img { width: 100%; height: auto; display: block; }
+        .img-stage.scanning { border-color: #38bdf8; box-shadow: 0 0 24px rgba(56,189,248,0.35); }
+        .scan-overlay {
+            position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s;
+            background: rgba(14,165,233,0.08);
+        }
+        .img-stage.scanning .scan-overlay { opacity: 1; }
+        .scan-beam {
+            position: absolute; top: 0; bottom: 0; width: 16%;
+            background: linear-gradient(90deg, transparent, rgba(56,189,248,0.55), rgba(255,255,255,0.6), rgba(56,189,248,0.55), transparent);
+            filter: blur(1px);
+            transform: translateX(-120%);
+        }
+        .img-stage.scanning .scan-beam {
+            animation: scanSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        @keyframes scanSweep {
+            0% { transform: translateX(-120%); }
+            100% { transform: translateX(720%); }
+        }
+        .ocr-spinner {
+            width: 14px; height: 14px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.28);
+            border-top-color: #38bdf8;
+            display: inline-block;
+            animation: spin 0.55s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .ocr-status-line {
+            font-size: 12px; color: #93c5fd; min-height: 18px;
+            display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+        }
+        .ocr-status-line.ok { color: #86efac; }
+        .ocr-status-line.err { color: #fca5a5; }
+
         .editor-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
         .ocr-ta { width: 100%; min-height: 92px; background: #0a0d15; border: 2px solid #3b4760; border-radius: 10px; color: #fff; padding: 12px 14px; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.45; resize: vertical; outline: none; }
-        .ocr-ta:focus { border-color: #3b82f6; }
+        .ocr-ta:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.18); }
         .helper-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
         .type-pills { display: flex; gap: 6px; flex-wrap: wrap; }
         .pill-btn { background: #1b2232; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .pill-btn.active-news { background: rgba(37,99,235,0.28); border-color: #3b82f6; color: #bfdbfe; }
         .pill-btn.active-person { background: rgba(245,158,11,0.28); border-color: var(--amber); color: #fde68a; }
         .pill-btn.active-author { background: rgba(168,85,247,0.28); border-color: #a855f7; color: #e9d5ff; }
-        .action-dock { position: fixed; bottom: 0; left: 0; right: 0; background: #0f131c; border-top: 2px solid var(--border); padding: 12px 16px; z-index: 40; }
-        .dock-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-        .act-lg { flex: 1 1 160px; max-width: 280px; padding: 13px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; }
-        .act-approve { background: #16a34a; color: #fff; }
+        .hint-inline { font-size: 11.5px; color: var(--muted); }
+
+        .action-dock { position: fixed; bottom: 0; left: 0; right: 0; background: #0f131c; border-top: 2px solid var(--border); padding: 12px 16px; z-index: 40; box-shadow: 0 -8px 26px rgba(0,0,0,0.45); }
+        .dock-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+        .act-lg { flex: 1 1 140px; max-width: 250px; padding: 12px 14px; border: none; border-radius: 10px; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: opacity 0.15s, transform 0.08s; }
+        .act-lg:active:not(:disabled) { transform: scale(0.98); }
+        .act-lg:disabled { opacity: 0.4; cursor: not-allowed; }
+        .act-nav { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; flex: 0 1 120px; }
+        .act-approve { background: #16a34a; color: #fff; flex: 1 1 220px; max-width: 300px; }
         .act-mod { background: #1d4ed8; color: #fff; }
         .act-reject { background: #b91c1c; color: #fff; }
-        .act-skip { background: #1e293b; color: #cbd5e1; border: 1px solid var(--border); }
         .done-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 48px 20px; text-align: center; }
     </style>
 </head>
 <body>
     <header class="topbar">
         <div style="font-size:17px;font-weight:800;">⚡ Szybka edycja nieedytowanych pasków</div>
-        <div style="display:flex;align-items:center;gap:12px;">
-            <span id="remBadge" style="font-size:13px;color:#fcd34d;font-weight:700;">Ładowanie...</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="remBadge" style="font-size:13px;color:#fcd34d;font-weight:700;margin-right:6px;">Ładowanie...</span>
+            <a href="./ocr-templates.html" class="btn">🎯 Szablony OCR</a>
             <a href="./index.html" class="btn">← Wróć do pasków</a>
         </div>
     </header>
 
     <main class="main" id="mainArea">
         <div class="meta-bar" id="metaBar"></div>
-        <div class="img-stage"><img id="bannerImg" src="" alt=""></div>
+        <div class="img-stage" id="imgStage">
+            <img id="bannerImg" src="" alt="" crossorigin="anonymous">
+            <div class="scan-overlay"><div class="scan-beam"></div></div>
+        </div>
         <div class="editor-box">
             <textarea id="ocrInput" class="ocr-ta" rows="2" placeholder="Wpisz lub popraw tekst OCR..."></textarea>
+            <div class="ocr-status-line" id="ocrStatusLine"></div>
             <div class="helper-row">
-                <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                    <button type="button" class="btn" id="clearOcrBtn">🧹 Wyczyść OCR</button>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                    <button type="button" class="btn btn-ocr" id="localOcrBtn">⚡ Skanuj lokalnie (OCR)</button>
+                    <button type="button" class="btn" id="revertOcrBtn" style="display:none;">↩ Cofnij skan</button>
+                    <button type="button" class="btn" id="clearOcrBtn">🧹 Wyczyść</button>
                     <button type="button" class="btn" id="pipeBtn">➕ Wstaw |</button>
                     <button type="button" class="btn" id="upperBtn">🔠 WIELKIE</button>
+                    <a class="btn" id="openTplBtn" href="./ocr-templates.html" title="Utwórz szablon wycinania z tego paska">🎯 Ustaw wzorzec</a>
                 </div>
                 <div class="type-pills" id="typePills">
                     <button type="button" class="pill-btn" data-t="news">Wiadomość</button>
@@ -62,15 +121,17 @@
                     <button type="button" class="pill-btn" data-t="author">🎬 Autor</button>
                 </div>
             </div>
+            <div class="hint-inline">Skróty: <strong>Enter</strong> = Zatwierdź i dalej &bull; <strong>Shift+Enter</strong> = Nowa linia &bull; <strong>Alt+← / Alt+→</strong> = Cofnij / Dalej</div>
         </div>
     </main>
 
     <div class="action-dock" id="actionDock">
         <div class="dock-inner">
-            <button type="button" class="act-lg act-approve" id="approveBtn">✅ Zatwierdź i zapisz (Ctrl+Enter)</button>
+            <button type="button" class="act-lg act-nav" id="prevBtn" disabled>⬅️ Cofnij</button>
+            <button type="button" class="act-lg act-approve" id="approveBtn">✅ Zatwierdź i zapisz (Enter)</button>
             <button type="button" class="act-lg act-mod" id="modBtn">↩ Do moderacji</button>
             <button type="button" class="act-lg act-reject" id="rejectBtn">❌ Odrzuć</button>
-            <button type="button" class="act-lg act-skip" id="skipBtn">⏭️ Pomiń</button>
+            <button type="button" class="act-lg act-nav" id="nextBtn">Dalej ➡️</button>
         </div>
     </div>
 
@@ -94,21 +155,36 @@
             const me = await rpc("rpc_me");
             if (!me || !me.ok || !me.user.is_admin) { location.replace("./index.html"); return; }
 
-            let queue = [];
+            // Model slajdów (jak PowerPoint): można się cofać i przechodzić dalej bez tracenia pasków
+            const deck = [];
+            const seenIds = new Set();
+            let deckIndex = 0;
             let totalRem = 0;
             let currentType = "news";
             let busy = false;
+            let ocrTemplates = [];
+            let lastBeforeScanText = null;
 
             const ocrInput = document.getElementById("ocrInput");
             const bannerImg = document.getElementById("bannerImg");
+            const imgStage = document.getElementById("imgStage");
             const metaBar = document.getElementById("metaBar");
             const remBadge = document.getElementById("remBadge");
+            const prevBtn = document.getElementById("prevBtn");
+            const nextBtn = document.getElementById("nextBtn");
+            const localOcrBtn = document.getElementById("localOcrBtn");
+            const revertOcrBtn = document.getElementById("revertOcrBtn");
+            const ocrStatusLine = document.getElementById("ocrStatusLine");
+            const openTplBtn = document.getElementById("openTplBtn");
 
             function autoResize() {
                 ocrInput.style.height = "auto";
                 ocrInput.style.height = Math.max(92, ocrInput.scrollHeight + 6) + "px";
             }
-            ocrInput.oninput = autoResize;
+            ocrInput.oninput = () => {
+                autoResize();
+                if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value;
+            };
 
             function updateTypePills() {
                 document.querySelectorAll("#typePills button").forEach(b => {
@@ -116,42 +192,436 @@
                 });
             }
             document.querySelectorAll("#typePills button").forEach(b => {
-                b.onclick = () => { currentType = b.dataset.t; updateTypePills(); };
+                b.onclick = () => {
+                    currentType = b.dataset.t;
+                    if (deck[deckIndex]) deck[deckIndex]._draftType = currentType;
+                    updateTypePills();
+                };
             });
+
+            function setOcrStatus(text, cls, showSpinner) {
+                ocrStatusLine.className = "ocr-status-line" + (cls ? " " + cls : "");
+                ocrStatusLine.innerHTML = "";
+                if (showSpinner) {
+                    const sp = document.createElement("span");
+                    sp.className = "ocr-spinner";
+                    ocrStatusLine.appendChild(sp);
+                }
+                if (text) ocrStatusLine.appendChild(document.createTextNode(text));
+            }
+
+            // Załaduj szablony wycinania OCR (jeśli migracja SQL została uruchomiona)
+            try {
+                const tr = await rpc("rpc_admin_get_ocr_templates");
+                if (tr && tr.ok && Array.isArray(tr.templates)) {
+                    ocrTemplates = tr.templates.filter(t => t && t.enabled !== false);
+                }
+            } catch (e) {}
+
+            // ==========================================
+            // LOKALNY SILNIK TESSERACT.JS (PRE-WARM + SZABLONY + REGUŁA |)
+            // ==========================================
+            let tessWorker = null;
+            let tessPromise = null;
+
+            async function ensureTessWorker() {
+                if (tessWorker) return tessWorker;
+                if (tessPromise) return tessPromise;
+                tessPromise = (async () => {
+                    // Poczekaj aż defer script załaduje window.Tesseract
+                    for (let i = 0; i < 60 && !window.Tesseract; i++) {
+                        await new Promise(r => setTimeout(r, 100));
+                    }
+                    if (!window.Tesseract) throw new Error("Nie udało się załadować silnika Tesseract.js");
+                    const w = await window.Tesseract.createWorker("pol", 1, {
+                        cacheMethod: "write"
+                    });
+                    await w.setParameters({
+                        tessedit_pageseg_mode: "6",
+                        preserve_interword_spaces: "1"
+                    });
+                    tessWorker = w;
+                    return w;
+                })();
+                try {
+                    return await tessPromise;
+                } catch (e) {
+                    tessPromise = null;
+                    throw e;
+                }
+            }
+
+            // Ciche uruchomienie w tle, żeby pierwszy klik był natychmiastowy
+            setTimeout(() => { ensureTessWorker().catch(() => {}); }, 600);
+
+            function decodeSig(b64) {
+                try {
+                    const bin = atob(b64);
+                    if (bin.length !== 12 * 12 * 3) return null;
+                    const arr = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                    return arr;
+                } catch (e) { return null; }
+            }
+
+            function markerSimilarity(imgCanvas, marker) {
+                const ref = decodeSig(marker.signature || "");
+                if (!ref) return 0;
+                const fw = imgCanvas.width, fh = imgCanvas.height;
+                const mx = Number(marker.x || 0), my = Number(marker.y || 0);
+                const mw = Math.max(0.005, Number(marker.w || 0.05)), mh = Math.max(0.005, Number(marker.h || 0.1));
+
+                const refLum = new Float32Array(144);
+                let refMean = 0;
+                for (let i = 0; i < 144; i++) {
+                    const l = 0.299 * ref[i * 3] + 0.587 * ref[i * 3 + 1] + 0.114 * ref[i * 3 + 2];
+                    refLum[i] = l;
+                    refMean += l;
+                }
+                refMean /= 144;
+                let refVar = 0;
+                for (let i = 0; i < 144; i++) refVar += (refLum[i] - refMean) ** 2;
+                const refStd = Math.sqrt(refVar / 144);
+
+                const tmp = document.createElement("canvas");
+                tmp.width = 12; tmp.height = 12;
+                const tctx = tmp.getContext("2d", { willReadFrequently: true });
+
+                let best = 0;
+                for (const dx of [0, -0.012, 0.012]) {
+                    for (const dy of [0, -0.02, 0.02]) {
+                        const x1 = Math.max(0, Math.min(fw - 2, Math.round((mx + dx) * fw)));
+                        const y1 = Math.max(0, Math.min(fh - 2, Math.round((my + dy) * fh)));
+                        const x2 = Math.max(x1 + 1, Math.min(fw, Math.round((mx + dx + mw) * fw)));
+                        const y2 = Math.max(y1 + 1, Math.min(fh, Math.round((my + dy + mh) * fh)));
+                        tctx.drawImage(imgCanvas, x1, y1, x2 - x1, y2 - y1, 0, 0, 12, 12);
+                        const data = tctx.getImageData(0, 0, 12, 12).data;
+
+                        let absSum = 0, candMean = 0;
+                        const candLum = new Float32Array(144);
+                        for (let i = 0; i < 144; i++) {
+                            const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+                            absSum += Math.abs(r - ref[i * 3]) + Math.abs(g - ref[i * 3 + 1]) + Math.abs(b - ref[i * 3 + 2]);
+                            const l = 0.299 * r + 0.587 * g + 0.114 * b;
+                            candLum[i] = l;
+                            candMean += l;
+                        }
+                        candMean /= 144;
+                        const colorSim = 1 - absSum / (144 * 3 * 255);
+                        let score = colorSim;
+                        if (refStd >= 8.0) {
+                            let cov = 0, cVar = 0;
+                            for (let i = 0; i < 144; i++) {
+                                const cd = candLum[i] - candMean;
+                                cov += cd * (refLum[i] - refMean);
+                                cVar += cd * cd;
+                            }
+                            const cStd = Math.sqrt(cVar / 144);
+                            const ncc = cStd < 4.0 ? 0 : (cov / 144) / (cStd * refStd);
+                            score = 0.55 * colorSim + 0.45 * Math.max(0, ncc);
+                        }
+                        if (score > best) best = score;
+                    }
+                }
+                return best;
+            }
+
+            function findAndApplyTemplate(srcCanvas) {
+                if (!ocrTemplates.length) return { canvas: srcCanvas, template: null };
+                for (const tpl of ocrTemplates) {
+                    const markers = Array.isArray(tpl.markers) ? tpl.markers : [];
+                    if (!markers.length) continue;
+                    const mode = tpl.match_mode === "any" ? "any" : "all";
+                    let matchedCount = 0;
+                    for (const m of markers) {
+                        const thr = Number(m.threshold || tpl.threshold || 0.72);
+                        if (markerSimilarity(srcCanvas, m) >= thr) matchedCount++;
+                    }
+                    const isHit = mode === "any" ? matchedCount >= 1 : matchedCount === markers.length;
+                    if (!isHit) continue;
+
+                    // Zastosuj maski oraz przycięcie wyłącznie dla OCR
+                    const work = document.createElement("canvas");
+                    work.width = srcCanvas.width; work.height = srcCanvas.height;
+                    const wctx = work.getContext("2d", { willReadFrequently: true });
+                    wctx.drawImage(srcCanvas, 0, 0);
+
+                    // Mediana koloru tła z górnej i dolnej krawędzi obszaru OCR
+                    const cb = tpl.crop_box || { x: 0, y: 0, w: 1, h: 1 };
+                    const cx = Math.max(0, Math.round(cb.x * work.width));
+                    const cy = Math.max(0, Math.round(cb.y * work.height));
+                    const cw = Math.max(4, Math.min(work.width - cx, Math.round(cb.w * work.width)));
+                    const ch = Math.max(4, Math.min(work.height - cy, Math.round(cb.h * work.height)));
+                    const rs = [], gs = [], bs = [];
+                    const sampleRows = [cy, Math.min(work.height - 1, cy + ch - 1)];
+                    sampleRows.forEach(sy => {
+                        const row = wctx.getImageData(cx, sy, cw, 1).data;
+                        for (let i = 0; i < row.length; i += 16) { rs.push(row[i]); gs.push(row[i + 1]); bs.push(row[i + 2]); }
+                    });
+                    const med = arr => { if (!arr.length) return 128; const s = [...arr].sort((a, b) => a - b); return s[s.length >> 1]; };
+                    wctx.fillStyle = `rgb(${med(rs)},${med(gs)},${med(bs)})`;
+
+                    markers.forEach(m => {
+                        if (m.mask_out === false) return;
+                        wctx.fillRect(
+                            Math.round(m.x * work.width),
+                            Math.round(m.y * work.height),
+                            Math.round(m.w * work.width),
+                            Math.round(m.h * work.height)
+                        );
+                    });
+
+                    const cropped = document.createElement("canvas");
+                    cropped.width = cw; cropped.height = ch;
+                    cropped.getContext("2d").drawImage(work, cx, cy, cw, ch, 0, 0, cw, ch);
+                    return { canvas: cropped, template: tpl };
+                }
+                return { canvas: srcCanvas, template: null };
+            }
+
+            function preprocessForOcr(srcCanvas) {
+                const scale = srcCanvas.height < 110 ? 2 : 1.5;
+                const pad = 14;
+                const w = Math.max(20, Math.round(srcCanvas.width * scale));
+                const h = Math.max(20, Math.round(srcCanvas.height * scale));
+                const out = document.createElement("canvas");
+                out.width = w + pad * 2;
+                out.height = h + pad * 2;
+                const ctx = out.getContext("2d", { willReadFrequently: true });
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, out.width, out.height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = "high";
+                ctx.drawImage(srcCanvas, 0, 0, srcCanvas.width, srcCanvas.height, pad, pad, w, h);
+
+                const imgData = ctx.getImageData(pad, pad, w, h);
+                const d = imgData.data;
+                const gray = new Uint8Array(w * h);
+                const hist = new Int32Array(256);
+                for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+                    const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+                    gray[p] = g;
+                    hist[g]++;
+                }
+                // Progowanie Otsu
+                const total = w * h;
+                let sum = 0;
+                for (let t = 0; t < 256; t++) sum += t * hist[t];
+                let sumB = 0, wB = 0, maxVar = 0, thresh = 128;
+                for (let t = 0; t < 256; t++) {
+                    wB += hist[t];
+                    if (wB === 0) continue;
+                    const wF = total - wB;
+                    if (wF === 0) break;
+                    sumB += t * hist[t];
+                    const mB = sumB / wB;
+                    const mF = (sum - sumB) / wF;
+                    const between = wB * wF * (mB - mF) * (mB - mF);
+                    if (between > maxVar) { maxVar = between; thresh = t; }
+                }
+                let whiteCount = 0;
+                for (let p = 0; p < total; p++) if (gray[p] > thresh) whiteCount++;
+                const invert = whiteCount < total / 2; // jeśli białe litery na ciemnym tle -> odwróć
+                for (let i = 0, p = 0; p < total; i += 4, p++) {
+                    const isInk = invert ? (gray[p] > thresh) : (gray[p] <= thresh);
+                    const v = isInk ? 0 : 255;
+                    d[i] = d[i + 1] = d[i + 2] = v;
+                    d[i + 3] = 255;
+                }
+                ctx.putImageData(imgData, pad, pad);
+                return out;
+            }
+
+            function formatOcrWithPipeRule(rawText) {
+                const contEndings = new Set([
+                    "W", "Z", "NA", "O", "DO", "OD", "ZE", "PRZEZ", "PO", "DLA",
+                    "I", "ORAZ", "A", "ALE", "ŻE", "BY", "JAK"
+                ]);
+                const lines = String(rawText || "")
+                    .split(/\r?\n/)
+                    .map(l => l.replace(/\s+/g, " ").replace(/^[\s|_~`•·\-/]+|[\s|_~`•·\-/]+$/g, "").trim())
+                    .filter(l => (l.match(/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]/g) || []).length >= 2);
+
+                if (!lines.length) return "";
+                const merged = [lines[0]];
+                for (let i = 1; i < lines.length; i++) {
+                    const nxt = lines[i];
+                    const prevU = merged[merged.length - 1].toUpperCase().trimEnd();
+                    const prevWords = prevU.split(/\s+/);
+                    const lw = (prevWords[prevWords.length - 1] || "").replace(/[.,:;!?\"']/g, "");
+                    if (prevU.endsWith("-") || prevU.endsWith(",") || contEndings.has(lw)) {
+                        merged[merged.length - 1] = merged[merged.length - 1].replace(/-$/, "") + " " + nxt;
+                    } else {
+                        merged.push(nxt);
+                    }
+                }
+                return merged.join(" | ").replace(/\s*\|\s*/g, " | ").replace(/\s+/g, " ").trim();
+            }
+
+            async function runLocalOcrScan() {
+                if (busy || !deck[deckIndex]) return;
+                const it = deck[deckIndex];
+                const t0 = performance.now();
+                localOcrBtn.disabled = true;
+                imgStage.classList.add("scanning");
+                setOcrStatus(tessWorker ? "Błyskawiczne skanowanie lokalne..." : "Uruchamianie lokalnego silnika OCR (tylko pierwszy raz)...", "", true);
+
+                try {
+                    const worker = await ensureTessWorker();
+                    // Pobierz świeży obraz z CORS
+                    const im = await new Promise((resolve, reject) => {
+                        const el = new Image();
+                        el.crossOrigin = "anonymous";
+                        el.onload = () => resolve(el);
+                        el.onerror = () => reject(new Error("Nie udało się odczytać pikseli obrazka (CORS)."));
+                        el.src = it.image_url;
+                    });
+                    const rawCanvas = document.createElement("canvas");
+                    rawCanvas.width = im.naturalWidth;
+                    rawCanvas.height = im.naturalHeight;
+                    rawCanvas.getContext("2d").drawImage(im, 0, 0);
+
+                    const { canvas: tplCanvas, template } = findAndApplyTemplate(rawCanvas);
+                    const prepCanvas = preprocessForOcr(tplCanvas);
+                    const { data } = await worker.recognize(prepCanvas);
+                    const formatted = formatOcrWithPipeRule(data.text);
+                    const elapsed = Math.round(performance.now() - t0);
+
+                    if (!formatted) {
+                        setOcrStatus(`Nie wykryto tekstu (${elapsed} ms).`, "err", false);
+                        return;
+                    }
+                    lastBeforeScanText = ocrInput.value;
+                    revertOcrBtn.style.display = "inline-flex";
+                    ocrInput.value = formatted;
+                    it._draftText = formatted;
+                    autoResize();
+                    ocrInput.focus();
+                    const tplInfo = template ? ` • 🎯 Szablon: „${template.name}”` : "";
+                    setOcrStatus(`✓ Zeskanowano lokalnie w ${elapsed} ms${tplInfo}`, "ok", false);
+                } catch (err) {
+                    setOcrStatus("Błąd lokalnego OCR: " + (err.message || err), "err", false);
+                } finally {
+                    imgStage.classList.remove("scanning");
+                    localOcrBtn.disabled = false;
+                }
+            }
+
+            localOcrBtn.onclick = runLocalOcrScan;
+            revertOcrBtn.onclick = () => {
+                if (lastBeforeScanText !== null) {
+                    ocrInput.value = lastBeforeScanText;
+                    if (deck[deckIndex]) deck[deckIndex]._draftText = lastBeforeScanText;
+                    autoResize();
+                    revertOcrBtn.style.display = "none";
+                    setOcrStatus("Przywrócono tekst sprzed skanu.", "", false);
+                    ocrInput.focus();
+                }
+            };
 
             async function fetchMore() {
                 const r = await rpc("rpc_admin_get_unedited_groups", { p_limit: 40 });
                 totalRem = r.remaining || 0;
-                queue = r.items || [];
+                const incoming = r.items || [];
+                let added = 0;
+                for (const item of incoming) {
+                    if (!seenIds.has(item.id)) {
+                        seenIds.add(item.id);
+                        item._draftText = item.ocr_text || "";
+                        item._draftType = item.banner_type || "news";
+                        item._slideState = "new"; // new | skipped | approved | pending | rejected
+                        deck.push(item);
+                        added++;
+                    }
+                }
+                return added;
             }
 
             function renderCurrent() {
-                remBadge.textContent = `Pozostało grup do edycji: ${totalRem}`;
-                if (!queue.length) {
+                const unreviewedInDeck = deck.filter(x => x._slideState === "new" || x._slideState === "skipped").length;
+                remBadge.textContent = `Slajd ${deck.length ? deckIndex + 1 : 0} / ${deck.length} • Pozostało w bazie: ${Math.max(totalRem, unreviewedInDeck)}`;
+
+                prevBtn.disabled = deckIndex <= 0;
+                nextBtn.disabled = false;
+
+                if (!deck.length) {
                     document.getElementById("actionDock").style.display = "none";
                     document.getElementById("mainArea").innerHTML = `<div class="done-box"><h2 style="margin-bottom:10px;">🎉 Wszystkie paski przejrzane!</h2><p style="color:#94a3b8;margin-bottom:18px;">Nie ma już żadnych nieedytowanych grup pasków.</p><a class="btn" href="./index.html">← Wróć do pasków</a></div>`;
                     return;
                 }
-                const it = queue[0];
-                currentType = it.banner_type || "news";
+
+                const it = deck[deckIndex];
+                currentType = it._draftType || it.banner_type || "news";
                 updateTypePills();
                 bannerImg.src = it.image_url;
-                ocrInput.value = it.ocr_text || "";
+                ocrInput.value = it._draftText !== undefined ? it._draftText : (it.ocr_text || "");
+                lastBeforeScanText = null;
+                revertOcrBtn.style.display = "none";
+                setOcrStatus("", "", false);
                 autoResize();
+                openTplBtn.href = `./ocr-templates.html?pasek_id=${it.id}`;
+
                 metaBar.innerHTML = "";
                 const l = document.createElement("span");
                 l.innerHTML = `ID <strong>#${it.id}</strong> &bull; <strong>${it.created_at}</strong> &bull; Wystąpień w grupie: <strong>${it.occurrence_count}x</strong>`;
+
                 const r = document.createElement("span");
-                r.textContent = `Obecny status: ${it.status === "pending" ? "Oczekuje w moderacji" : "Opublikowany"}`;
+                r.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;";
+                const statePill = document.createElement("span");
+                const mapLabel = {
+                    new: ["Nieedytowany", ""],
+                    skipped: ["Pominięty (do powrotu)", "skipped"],
+                    approved: ["Zapisano: Zatwierdzony", "approved"],
+                    pending: ["Zapisano: Moderacja", "pending"],
+                    rejected: ["Zapisano: Odrzucony", "rejected"]
+                };
+                const [lbl, cls] = mapLabel[it._slideState] || mapLabel.new;
+                statePill.className = "slide-status-pill" + (cls ? " " + cls : "");
+                statePill.textContent = lbl;
+                r.appendChild(statePill);
                 metaBar.append(l, r);
 
-                if (queue[1]) { const pre = new Image(); pre.src = queue[1].image_url; }
+                // Preload kolejnego slajdu
+                if (deck[deckIndex + 1]) {
+                    const pre = new Image();
+                    pre.crossOrigin = "anonymous";
+                    pre.src = deck[deckIndex + 1].image_url;
+                }
+            }
+
+            async function goNextSlide(markSkipped) {
+                if (busy || !deck.length) return;
+                const cur = deck[deckIndex];
+                if (markSkipped && cur && cur._slideState === "new") {
+                    cur._slideState = "skipped";
+                }
+                if (deckIndex + 1 < deck.length) {
+                    deckIndex++;
+                    renderCurrent();
+                } else {
+                    const added = await fetchMore();
+                    if (added > 0 && deckIndex + 1 < deck.length) {
+                        deckIndex++;
+                        renderCurrent();
+                    } else {
+                        // Opcjonalnie pokaż informację, ale nie niszcz decka, żeby można było się cofać!
+                        setOcrStatus("To ostatni załadowany slajd w kolejce. Możesz kliknąć Cofnij, aby wrócić do pominiętych.", "ok", false);
+                        renderCurrent();
+                    }
+                }
+            }
+
+            function goPrevSlide() {
+                if (busy || deckIndex <= 0) return;
+                deckIndex--;
+                renderCurrent();
             }
 
             async function submitAction(status) {
-                if (busy || !queue.length) return;
+                if (busy || !deck.length) return;
                 busy = true;
-                const it = queue[0];
+                const it = deck[deckIndex];
+                const wasAlreadySaved = ["approved", "pending", "rejected"].includes(it._slideState);
                 try {
                     const res = await rpc("rpc_admin_review_action", {
                         p_pasek_id: it.id,
@@ -160,30 +630,61 @@
                         p_banner_type: currentType
                     });
                     if (!res || !res.ok) { alert((res && res.error) || "Błąd zapisu"); return; }
-                    queue.shift();
-                    totalRem = Math.max(0, totalRem - 1);
-                    if (queue.length === 0 && totalRem > 0) await fetchMore();
-                    renderCurrent();
-                } finally { busy = false; }
+
+                    it.ocr_text = ocrInput.value;
+                    it._draftText = ocrInput.value;
+                    it.banner_type = currentType;
+                    it._draftType = currentType;
+                    it.status = status;
+                    it._slideState = status;
+                    if (!wasAlreadySaved) totalRem = Math.max(0, totalRem - 1);
+
+                    // Automatycznie przejdź do kolejnego slajdu (z zachowaniem obecnego pod "Cofnij"!)
+                    busy = false;
+                    await goNextSlide(false);
+                } finally {
+                    busy = false;
+                }
             }
 
-            document.getElementById("clearOcrBtn").onclick = () => { ocrInput.value = ""; autoResize(); ocrInput.focus(); };
-            document.getElementById("upperBtn").onclick = () => { ocrInput.value = ocrInput.value.toUpperCase(); ocrInput.focus(); };
+            document.getElementById("clearOcrBtn").onclick = () => {
+                ocrInput.value = "";
+                if (deck[deckIndex]) deck[deckIndex]._draftText = "";
+                autoResize();
+                ocrInput.focus();
+            };
+            document.getElementById("upperBtn").onclick = () => {
+                ocrInput.value = ocrInput.value.toUpperCase();
+                if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value;
+                ocrInput.focus();
+            };
             document.getElementById("pipeBtn").onclick = () => {
                 const start = ocrInput.selectionStart || 0, end = ocrInput.selectionEnd || 0;
                 ocrInput.value = ocrInput.value.slice(0, start) + " | " + ocrInput.value.slice(end);
+                if (deck[deckIndex]) deck[deckIndex]._draftText = ocrInput.value;
                 ocrInput.focus();
                 ocrInput.selectionStart = ocrInput.selectionEnd = start + 3;
                 autoResize();
             };
 
+            prevBtn.onclick = goPrevSlide;
+            nextBtn.onclick = () => goNextSlide(true);
             document.getElementById("approveBtn").onclick = () => submitAction("approved");
             document.getElementById("modBtn").onclick = () => submitAction("pending");
             document.getElementById("rejectBtn").onclick = () => submitAction("rejected");
-            document.getElementById("skipBtn").onclick = () => { queue.shift(); renderCurrent(); };
 
+            // Sam ENTER zatwierdza (Shift+Enter wstawia nową linię)
             ocrInput.addEventListener("keydown", (e) => {
-                if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); submitAction("approved"); }
+                if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+                    e.preventDefault();
+                    submitAction("approved");
+                }
+            });
+
+            // Skróty slajdów Alt+Left / Alt+Right (nie kolidują z kursorem w polu tekstowym)
+            document.addEventListener("keydown", (e) => {
+                if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); goPrevSlide(); }
+                else if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); goNextSlide(true); }
             });
 
             await fetchMore();
