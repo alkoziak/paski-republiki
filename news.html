@@ -798,55 +798,198 @@
             };
 
             // EDYCJA INLINE POSTA (zero prompt())
-            function openInlinePostEditor(card, body, post, titleEl, textEl, tmEl, edBtn) {
+           function openInlinePostEditor(card, body, post, titleEl, textEl, tmEl, edBtn) {
                 if (card.classList.contains("editing")) return;
                 card.classList.add("editing"); edBtn.disabled = true;
                 if (titleEl) titleEl.style.display = "none";
                 if (textEl) textEl.style.display = "none";
 
                 const editor = document.createElement("div"); editor.className = "post-inline-editor";
-                const tIn = document.createElement("input"); tIn.type = "text"; tIn.className = "input post-inline-title"; tIn.placeholder = "Tytuł posta (opcjonalnie)"; tIn.value = post.title || "";
-                const cIn = document.createElement("textarea"); cIn.className = "textarea"; cIn.placeholder = "Treść posta..."; cIn.value = post.content || "";
-                const resizeTa = () => { cIn.style.height = "auto"; cIn.style.height = Math.max(90, cIn.scrollHeight + 6) + "px"; };
-                cIn.oninput = resizeTa;
-                const errDiv = document.createElement("div"); errDiv.className = "post-inline-err";
-                const actRow = document.createElement("div"); actRow.className = "post-inline-actions";
-                const hint = document.createElement("span"); hint.className = "post-inline-hint"; hint.textContent = "Ctrl+Enter = Zapisz • Esc = Anuluj";
-                const btns = document.createElement("div"); btns.className = "post-inline-btns";
-                const cancelBtn = document.createElement("button"); cancelBtn.type = "button"; cancelBtn.className = "btn-sm"; cancelBtn.textContent = "Anuluj";
-                const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn-save-inline"; saveBtn.textContent = "💾 Zapisz zmiany";
+                editor.innerHTML = `<div style="font-size:12px;color:#94a3b8;">⏳ Ładowanie danych posta i załącznika...</div>`;
+                body.appendChild(editor);
 
-                const closeEditor = () => {
-                    editor.remove();
-                    if (titleEl) titleEl.style.display = "";
-                    if (textEl) textEl.style.display = "";
-                    card.classList.remove("editing"); edBtn.disabled = false;
-                };
-                const doSave = async () => {
-                    const nt = tIn.value.trim(), nc = cIn.value.trim();
-                    errDiv.style.display = "none";
-                    saveBtn.disabled = true; cancelBtn.disabled = true; saveBtn.textContent = "Zapisywanie...";
-                    try {
-                        const r = await rpc("rpc_admin_update_post", { p_post_id: post.id, p_title: nt, p_content: nc });
-                        if (r && r.error) { errDiv.textContent = "Błąd: " + r.error; errDiv.style.display = "block"; saveBtn.disabled = false; cancelBtn.disabled = false; saveBtn.textContent = "💾 Zapisz zmiany"; return; }
-                        post.title = nt; post.content = nc;
-                        if (nt) { if (!titleEl) { titleEl = document.createElement("div"); titleEl.className = "post-title"; body.prepend(titleEl); } titleEl.textContent = nt; }
-                        else if (titleEl) { titleEl.remove(); titleEl = null; }
-                        if (textEl) textEl.textContent = nc;
-                        else if (nc) { textEl = document.createElement("div"); textEl.className = "post-text"; textEl.textContent = nc; body.appendChild(textEl); }
-                        const nowLabel = new Date().toISOString().slice(0, 16).replace("T", " ");
-                        post.updated_at = nowLabel; tmEl.textContent = `${post.created_at} • edytowano ${nowLabel}`;
-                        closeEditor();
-                    } catch (err) {
-                        errDiv.textContent = "Błąd połączenia: " + (err.message || err); errDiv.style.display = "block";
-                        saveBtn.disabled = false; cancelBtn.disabled = false; saveBtn.textContent = "💾 Zapisz zmiany";
+                (async () => {
+                    const edRes = await rpc("rpc_admin_get_post_edit_data", { p_post_id: post.id });
+                    const pdata = (edRes && edRes.ok && edRes.post) ? edRes.post : {
+                        id: post.id, title: post.title || "", content: post.content || "",
+                        attachment_type: post.attachment_type || "none", pasek_id: post.pasek?.id || null,
+                        pasek: post.pasek || null, chart_config: {}, chart_mode: post.chart_mode || "live"
+                    };
+                    const curCfg = pdata.chart_config || {};
+                    let edForms = Array.isArray(curCfg.extra_forms) ? [...curCfg.extra_forms] : [];
+                    let edPasek = pdata.pasek || (pdata.pasek_id ? { id: pdata.pasek_id, ocr_text: "Obecny pasek #" + pdata.pasek_id } : null);
+
+                    editor.innerHTML = "";
+                    const tIn = document.createElement("input"); tIn.type = "text"; tIn.className = "input post-inline-title"; tIn.placeholder = "Tytuł posta (opcjonalnie)"; tIn.value = pdata.title || "";
+                    const cIn = document.createElement("textarea"); cIn.className = "textarea"; cIn.placeholder = "Treść posta..."; cIn.value = pdata.content || "";
+                    const resizeTa = () => { cIn.style.height = "auto"; cIn.style.height = Math.max(84, cIn.scrollHeight + 6) + "px"; };
+                    cIn.oninput = resizeTa;
+
+                    // SEKJA EDYCJI ZAŁĄCZNIKA INTERAKTYWNEGO
+                    const attBox = document.createElement("div");
+                    attBox.style.cssText = "background:#080b12;border:1px solid #232b3d;border-radius:9px;padding:11px;display:flex;flex-direction:column;gap:9px;";
+                    const attTitle = document.createElement("div");
+                    attTitle.style.cssText = "font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#a855f7;";
+                    attTitle.textContent = "Załącznik interaktywny";
+
+                    const topRow = document.createElement("div"); topRow.className = "row-2";
+                    const typeSel = document.createElement("select"); typeSel.className = "select";
+                    typeSel.innerHTML = `
+                        <option value="none">Brak załącznika</option>
+                        <option value="word_frequency">📊 Częstotliwość występowania słów</option>
+                        <option value="pasek">📺 Konkretny pasek z bazy</option>
+                        <option value="pasek_curve">📈 Wykres występowania paska</option>
+                        <option value="types_breakdown">🍩 Udział typów pasków</option>
+                        <option value="uniqueness_breakdown">🔁 Unikalne vs powtarzające się</option>`;
+                    typeSel.value = pdata.attachment_type || "none";
+
+                    const modeSel = document.createElement("select"); modeSel.className = "select";
+                    modeSel.innerHTML = `<option value="live">🟢 Aktualizowany na żywo (Live)</option><option value="frozen">📌 Zatrzymany (snapshot)</option>`;
+                    modeSel.value = pdata.chart_mode === "frozen" ? "frozen" : "live";
+                    topRow.append(typeSel, modeSel);
+
+                    const dyn = document.createElement("div"); dyn.style.cssText = "display:flex;flex-direction:column;gap:8px;";
+                    attBox.append(attTitle, topRow, dyn);
+
+                    // Wspólne pola dla załączników
+                    let edMainW, edFrom, edTo, edShowF, edShowP, edDedup, edPctChecks = [];
+
+                    function renderDyn() {
+                        const t = typeSel.value;
+                        modeSel.style.display = (t === "none" || t === "pasek") ? "none" : "block";
+                        dyn.innerHTML = "";
+                        if (t === "word_frequency") {
+                            const row = document.createElement("div"); row.className = "row-2";
+                            edMainW = document.createElement("input"); edMainW.className = "input"; edMainW.placeholder = "Słowo główne (np. Tusk)"; edMainW.value = curCfg.main_word || "";
+                            const addW = document.createElement("div"); addW.style.cssText = "display:flex;gap:6px;";
+                            const exIn = document.createElement("input"); exIn.className = "input"; exIn.placeholder = "Dodaj formy (przecinek / Enter)";
+                            const exBtn = document.createElement("button"); exBtn.type = "button"; exBtn.className = "btn-sm"; exBtn.textContent = "+ Dodaj";
+                            addW.append(exIn, exBtn); row.append(edMainW, addW);
+
+                            const tagsWrap = document.createElement("div"); tagsWrap.className = "wf-tags";
+                            const drawTags = () => {
+                                tagsWrap.innerHTML = "";
+                                edForms.forEach((f, i) => {
+                                    const tg = document.createElement("span"); tg.className = "wf-tag"; tg.appendChild(document.createTextNode(f));
+                                    const xb = document.createElement("button"); xb.type = "button"; xb.textContent = "×";
+                                    xb.onclick = () => { edForms.splice(i, 1); drawTags(); };
+                                    tg.appendChild(xb); tagsWrap.appendChild(tg);
+                                });
+                            };
+                            const pushForms = () => {
+                                exIn.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(w => {
+                                    if (!edForms.some(x => x.toLowerCase() === w.toLowerCase())) edForms.push(w);
+                                });
+                                exIn.value = ""; drawTags();
+                            };
+                            exBtn.onclick = pushForms;
+                            exIn.onkeydown = e => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); pushForms(); } };
+                            drawTags();
+
+                            const dRow = document.createElement("div"); dRow.className = "row-2";
+                            edFrom = document.createElement("input"); edFrom.type = "date"; edFrom.className = "input"; edFrom.style.colorScheme = "dark"; edFrom.value = curCfg.date_from || "";
+                            edTo = document.createElement("input"); edTo.type = "date"; edTo.className = "input"; edTo.style.colorScheme = "dark"; edTo.value = curCfg.date_to || "";
+                            dRow.append(edFrom, edTo);
+
+                            const opts = document.createElement("div"); opts.className = "wf-opt-group";
+                            edShowF = document.createElement("input"); edShowF.type = "checkbox"; edShowF.checked = curCfg.show_form_counts !== false;
+                            edShowP = document.createElement("input"); edShowP.type = "checkbox"; edShowP.checked = curCfg.show_percentage !== false;
+                            edDedup = document.createElement("input"); edDedup.type = "checkbox"; edDedup.checked = Boolean(curCfg.deduplicate);
+                            const mkLbl = (cb, tx) => { const l = document.createElement("label"); l.className = "wf-chk"; l.append(cb, document.createTextNode(tx)); return l; };
+                            const typesSel = Array.isArray(curCfg.percentage_types) ? curCfg.percentage_types : ["news", "person", "author"];
+                            const tRow = document.createElement("div"); tRow.className = "wf-types-row";
+                            edPctChecks = [];
+                            [["news", "📰 Belka info"], ["person", "👤 Podpis"], ["author", "🎬 Autor"]].forEach(([val, lb]) => {
+                                const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = val; cb.checked = typesSel.includes(val);
+                                edPctChecks.push(cb);
+                                const pl = document.createElement("label"); pl.className = "wf-type-pill"; pl.append(cb, document.createTextNode(lb)); tRow.appendChild(pl);
+                            });
+                            opts.append(mkLbl(edShowF, "Pokazuj liczniki form"), mkLbl(edShowP, "Pokazuj udział procentowy"), tRow, mkLbl(edDedup, "Powtórki jednorazowo (1× na grupę)"));
+                            dyn.append(row, tagsWrap, dRow, opts);
+                        } else if (t === "types_breakdown" || t === "uniqueness_breakdown") {
+                            const dRow = document.createElement("div"); dRow.className = "row-2";
+                            edFrom = document.createElement("input"); edFrom.type = "date"; edFrom.className = "input"; edFrom.style.colorScheme = "dark"; edFrom.value = curCfg.date_from || "";
+                            edTo = document.createElement("input"); edTo.type = "date"; edTo.className = "input"; edTo.style.colorScheme = "dark"; edTo.value = curCfg.date_to || "";
+                            dRow.append(edFrom, edTo); dyn.appendChild(dRow);
+                        } else if (t === "pasek" || t === "pasek_curve") {
+                            const info = document.createElement("div"); info.style.cssText = "font-size:12px;color:#cbd5e1;";
+                            info.textContent = edPasek ? `Aktualnie: #${edPasek.id || "?"} — ${(edPasek.ocr_text || "").slice(0, 70)}` : (curCfg.group_hash ? `Grupa: ${curCfg.group_hash}` : "Nie wybrano paska");
+                            const sRow = document.createElement("div"); sRow.style.cssText = "display:flex;gap:6px;";
+                            const sIn = document.createElement("input"); sIn.className = "input"; sIn.placeholder = "Zmień pasek (szukaj tekstu lub ID)...";
+                            const sBtn = document.createElement("button"); sBtn.type = "button"; sBtn.className = "btn-sm"; sBtn.textContent = "Szukaj";
+                            const sRes = document.createElement("div"); sRes.className = "picker-results";
+                            sBtn.onclick = async () => {
+                                const q = sIn.value.trim();
+                                const r = await rpc("rpc_admin_search_paski_quick", { p_q: /^\d+$/.test(q) ? "" : q, p_pasek_id: /^\d+$/.test(q) ? parseInt(q, 10) : null });
+                                sRes.innerHTML = "";
+                                (r.items || []).forEach(it => {
+                                    const pr = document.createElement("div"); pr.className = "picker-item";
+                                    pr.textContent = `[#${it.id}] ${(it.ocr_text || "").slice(0, 70)}`;
+                                    pr.onclick = () => { edPasek = it; curCfg.group_hash = it.group_hash; info.textContent = `Wybrano: #${it.id} — ${(it.ocr_text || "").slice(0, 70)}`; sRes.innerHTML = ""; };
+                                    sRes.appendChild(pr);
+                                });
+                            };
+                            sRow.append(sIn, sBtn); dyn.append(info, sRow, sRes);
+                        }
                     }
-                };
-                cancelBtn.onclick = closeEditor; saveBtn.onclick = doSave;
-                const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); closeEditor(); } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); doSave(); } };
-                tIn.addEventListener("keydown", onKey); cIn.addEventListener("keydown", onKey);
-                btns.append(cancelBtn, saveBtn); actRow.append(hint, btns);
-                editor.append(tIn, cIn, errDiv, actRow); body.appendChild(editor); resizeTa(); cIn.focus();
+                    typeSel.onchange = renderDyn;
+                    renderDyn();
+
+                    const errDiv = document.createElement("div"); errDiv.className = "post-inline-err";
+                    const actRow = document.createElement("div"); actRow.className = "post-inline-actions";
+                    const hint = document.createElement("span"); hint.className = "post-inline-hint"; hint.textContent = "Esc = Anuluj";
+                    const btns = document.createElement("div"); btns.className = "post-inline-btns";
+                    const cancelBtn = document.createElement("button"); cancelBtn.type = "button"; cancelBtn.className = "btn-sm"; cancelBtn.textContent = "Anuluj";
+                    const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn-save-inline"; saveBtn.textContent = "💾 Zapisz post i załącznik";
+
+                    const closeEditor = () => {
+                        editor.remove();
+                        if (titleEl) titleEl.style.display = "";
+                        if (textEl) textEl.style.display = "";
+                        card.classList.remove("editing"); edBtn.disabled = false;
+                    };
+
+                    saveBtn.onclick = async () => {
+                        const attType = typeSel.value;
+                        let outCfg = {};
+                        if (attType === "word_frequency") {
+                            const mw = edMainW ? edMainW.value.trim() : "";
+                            if (!mw) { errDiv.textContent = "Podaj słowo główne."; errDiv.style.display = "block"; return; }
+                            const ptypes = edPctChecks.filter(c => c.checked).map(c => c.value);
+                            outCfg = {
+                                main_word: mw, extra_forms: edForms,
+                                show_form_counts: edShowF.checked, show_percentage: edShowP.checked,
+                                percentage_types: ptypes.length ? ptypes : ["news", "person", "author"],
+                                deduplicate: edDedup.checked,
+                                date_from: edFrom.value || "", date_to: edTo.value || ""
+                            };
+                        } else if (attType === "types_breakdown" || attType === "uniqueness_breakdown") {
+                            outCfg = { date_from: edFrom.value || "", date_to: edTo.value || "" };
+                        } else if (attType === "pasek_curve") {
+                            outCfg = { group_hash: edPasek?.group_hash || curCfg.group_hash || "" };
+                        }
+                        saveBtn.disabled = true; saveBtn.textContent = "Zapisywanie...";
+                        const r = await rpc("rpc_admin_update_post_full", {
+                            p_post_id: post.id, p_title: tIn.value.trim(), p_content: cIn.value.trim(),
+                            p_attachment_type: attType,
+                            p_pasek_id: attType === "pasek" ? (edPasek?.id || null) : null,
+                            p_chart_config: outCfg, p_chart_mode: modeSel.value
+                        });
+                        if (r && r.ok) { await loadPosts(); }
+                        else {
+                            errDiv.textContent = "Błąd zapisu: " + ((r && r.error) || "nieznany");
+                            errDiv.style.display = "block";
+                            saveBtn.disabled = false; saveBtn.textContent = "💾 Zapisz post i załącznik";
+                        }
+                    };
+                    cancelBtn.onclick = closeEditor;
+                    tIn.addEventListener("keydown", e => { if (e.key === "Escape") closeEditor(); });
+                    cIn.addEventListener("keydown", e => { if (e.key === "Escape") closeEditor(); });
+
+                    btns.append(cancelBtn, saveBtn); actRow.append(hint, btns);
+                    editor.append(tIn, cIn, attBox, errDiv, actRow);
+                    resizeTa();
+                })();
             }
 
             async function hydrateWordFreqPosts(wfPostIds) {
