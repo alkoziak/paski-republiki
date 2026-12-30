@@ -310,7 +310,7 @@
                                 addDetachedEditorCard(it, r.new_group_hash);
                             } else {
                                 detachBtn.disabled = false;
-                                alert((r && r.error) || "Błąd wypinania");
+                                alert((r && (r.error || r.message)) || ("Błąd wypinania: " + JSON.stringify(r)));
                             }
                         };
                         rightInfo.appendChild(detachBtn);
