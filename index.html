@@ -303,6 +303,7 @@
                     <button type="button" class="tab-btn" id="tabRejected">Odrzucone (<span id="rejectedTabCount">0</span>)</button>
                     <button type="button" class="tab-btn" id="tabSuggestions">🔗 Sugestie (<span id="suggTabCount">0</span>)</button>
                     <a href="./programs.html" class="admin-tool-btn tool-templates">📺 Programy TV</a>
+                    <button type="button" id="forceScanProgramsBtn" class="admin-tool-btn tool-templates" title="Wymuś ponowne skanowanie i przypisanie pasków do programów dla wybranego okresu">🔄 Skanuj okres (programy)</button>
                     <a href="./graphics-studio.html" class="admin-tool-btn tool-merge">🎨 Projektant grafik</a>
                 </div>
                 <button type="button" id="modToggleBtn" class="admin-tool-btn mod-off">Moderacja: ...</button>
@@ -432,6 +433,60 @@
                     <button type="submit" class="c-submit">Dodaj komentarz</button>
                 </form>
                 <div id="commentsTree" class="c-tree"></div>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL: RĘCZNE PRZYPISANIE PASKA DO PROGRAMÓW -->
+    <div class="modal-backdrop" id="progAssignModal">
+        <div class="modal-box" style="max-width:500px;border-top-color:#3b82f6;">
+            <div class="modal-head">
+                <strong id="progAssignTitle">🏷️ Przypisz pasek do programu</strong>
+                <button type="button" class="modal-close" id="progAssignCloseBtn">✕</button>
+            </div>
+            <div class="modal-body" style="gap:10px;">
+                <img id="progAssignImg" class="modal-preview-img" src="" alt="" style="display:none;">
+                <div id="progAssignList" style="display:flex;flex-direction:column;gap:8px;">Ładowanie...</div>
+                <div id="progAssignStatus" style="font-size:12px;color:#86efac;min-height:16px;font-weight:700;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: WYMUSZENIE SKANU PROGRAMÓW DLA OKRESU -->
+    <div class="modal-backdrop" id="forceScanModal">
+        <div class="modal-box" style="max-width:520px;border-top-color:#0ea5e9;">
+            <div class="modal-head">
+                <strong>🔄 Wymuś przypisanie pasków do programów</strong>
+                <button type="button" class="modal-close" id="forceScanCloseBtn">✕</button>
+            </div>
+            <div class="modal-body" style="gap:12px;">
+                <p style="font-size:13px;color:#cbd5e1;">
+                    Wybierz zakres dat (puste <strong>Data do</strong> = do teraz). Skan uruchomi się od razu w Twojej przeglądarce i zaktualizuje tagi na żywo. Ręczne przypisania oraz wykluczenia pozostają nienaruszone.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <button type="button" class="filter-btn" data-fs-days="0">Dzisiaj</button>
+                    <button type="button" class="filter-btn" data-fs-days="3">Ostatnie 3 dni</button>
+                    <button type="button" class="filter-btn" data-fs-days="7">Ostatnie 7 dni</button>
+                    <button type="button" class="filter-btn" data-fs-days="30">Ostatnie 30 dni</button>
+                    <button type="button" class="filter-btn" data-fs-days="all">Cały okres</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div>
+                        <label style="display:block;font-size:11.5px;color:#94a3b8;font-weight:700;margin-bottom:4px;">Data od</label>
+                        <input type="date" id="fsDateFrom" class="date-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:11.5px;color:#94a3b8;font-weight:700;margin-bottom:4px;">Data do (puste = do teraz)</label>
+                        <input type="date" id="fsDateTo" class="date-input" style="width:100%;">
+                    </div>
+                </div>
+                <label class="chk-filter" style="width:fit-content;">
+                    <input type="checkbox" id="fsOnlyUntagged" checked> Tylko paski bez przypisanego jeszcze programu
+                </label>
+                <div id="fsStatus" style="font-size:12.5px;color:#93c5fd;min-height:18px;font-weight:700;"></div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button type="button" class="action-btn" id="fsCancelBtn">Anuluj</button>
+                    <button type="button" class="action-btn action-btn-approve" id="fsStartBtn" style="padding:8px 16px;font-size:13px;">🚀 Uruchom skanowanie</button>
+                </div>
             </div>
         </div>
     </div>
@@ -995,7 +1050,14 @@ programFilterSelect.onchange = () => {
                     tplBtn.textContent = "🎯 Wzorzec";
                     tplBtn.title = "Użyj tego paska jako wzór do wycinania elementów graficznych przy OCR";
 
-                    toolsCluster.append(toolsLbl, ocrBtn, postBtn, tplBtn);
+                    const progBtn = document.createElement("button");
+                    progBtn.type = "button";
+                    progBtn.className = "action-btn";
+                    progBtn.textContent = "🏷️ Program";
+                    progBtn.title = "Ręcznie przypisz lub usuń ten pasek z programu TV";
+                    progBtn.onclick = () => openProgAssignModal(item);
+
+                    toolsCluster.append(toolsLbl, ocrBtn, postBtn, tplBtn, progBtn);
 
                     // Sekcja C: Moderacja
                     const modCluster = document.createElement("div");
@@ -1702,6 +1764,174 @@ if (currentProgramId) {
             }
             saveSelection(); saveMergeSelection(); updateQuickButtons(); updateAdminTabs(); loadProgramsFilter(); refreshStats(); loadPage(1);
         })();
+        // ==========================================
+            // MODAL: RĘCZNE PRZYPISANIE PASKA DO PROGRAMU
+            // ==========================================
+            const progAssignModal = document.getElementById("progAssignModal");
+            const progAssignTitle = document.getElementById("progAssignTitle");
+            const progAssignImg = document.getElementById("progAssignImg");
+            const progAssignList = document.getElementById("progAssignList");
+            const progAssignStatus = document.getElementById("progAssignStatus");
+
+            const closeProgAssignModal = () => progAssignModal.classList.remove("open");
+            document.getElementById("progAssignCloseBtn").onclick = closeProgAssignModal;
+            progAssignModal.addEventListener("click", (e) => { if (e.target === progAssignModal) closeProgAssignModal(); });
+
+            async function openProgAssignModal(item) {
+                if (!IS_ADMIN) return;
+                progAssignTitle.textContent = `🏷️ Programy dla paska #${item.id}`;
+                if (item.image_url) { progAssignImg.src = item.image_url; progAssignImg.style.display = "block"; }
+                else progAssignImg.style.display = "none";
+                progAssignStatus.textContent = "";
+                progAssignList.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Ładowanie listy programów...</div>`;
+                progAssignModal.classList.add("open");
+
+                const [pr, tr] = await Promise.all([
+                    rpc("rpc_list_programs"),
+                    rpc("rpc_get_paski_program_tags", { p_pasek_ids: [item.id] })
+                ]);
+                const allProgs = (pr && pr.ok && Array.isArray(pr.items)) ? pr.items : [];
+                const currentTags = (tr && tr.ok && tr.tags && tr.tags[String(item.id)]) ? tr.tags[String(item.id)] : [];
+                const assignedMap = new Map(currentTags.map(t => [Number(t.id), t]));
+
+                progAssignList.innerHTML = "";
+                if (!allProgs.length) {
+                    progAssignList.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Brak zdefiniowanych programów. Utwórz je najpierw w <a href="./programs.html" style="color:#93c5fd;">Studiu Programów TV</a>.</div>`;
+                    return;
+                }
+
+                allProgs.forEach(p => {
+                    const row = document.createElement("div");
+                    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;background:#0b0e16;border:1px solid #232b3d;";
+
+                    const left = document.createElement("div");
+                    left.style.cssText = "display:flex;align-items:center;gap:8px;min-width:0;";
+                    const dot = document.createElement("span");
+                    dot.style.cssText = `width:11px;height:11px;border-radius:50%;background:${p.color || "#3b82f6"};flex-shrink:0;`;
+                    const nm = document.createElement("strong");
+                    nm.style.cssText = "font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+                    nm.textContent = p.name;
+                    left.append(dot, nm);
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    const syncBtn = () => {
+                        const existing = assignedMap.get(Number(p.id));
+                        if (existing) {
+                            btn.className = "action-btn action-btn-del";
+                            btn.textContent = existing.assigned_by === "manual" ? "✕ Usuń (ręcznie)" : "✕ Usuń (auto)";
+                            row.style.borderColor = (p.color || "#3b82f6") + "88";
+                        } else {
+                            btn.className = "action-btn action-btn-approve";
+                            btn.textContent = "+ Dodaj";
+                            row.style.borderColor = "#232b3d";
+                        }
+                    };
+                    syncBtn();
+
+                    btn.onclick = async () => {
+                        btn.disabled = true;
+                        const existing = assignedMap.get(Number(p.id));
+                        if (existing) {
+                            const r = await rpc("rpc_admin_exclude_program_pasek", { p_program_id: p.id, p_pasek_id: item.id });
+                            if (r && r.ok) {
+                                assignedMap.delete(Number(p.id));
+                                progAssignStatus.style.color = "#fcd34d";
+                                progAssignStatus.textContent = `Usunięto z programu „${p.name}”.`;
+                            }
+                        } else {
+                            const r = await rpc("rpc_admin_assign_program_paski", {
+                                p_program_id: p.id,
+                                p_items: [{ pasek_id: item.id, score: 1.0 }],
+                                p_mode: "manual"
+                            });
+                            if (r && r.ok) {
+                                assignedMap.set(Number(p.id), { id: p.id, name: p.name, color: p.color, assigned_by: "manual" });
+                                progAssignStatus.style.color = "#86efac";
+                                progAssignStatus.textContent = `✓ Przypisano do programu „${p.name}”.`;
+                            }
+                        }
+                        syncBtn();
+                        btn.disabled = false;
+                        // Natychmiast odśwież tagi na widocznej karcie i liczniki w filtrze
+                        if (typeof hydrateProgramTagsForCards === "function") hydrateProgramTagsForCards([item]);
+                        if (typeof loadProgramsFilter === "function") loadProgramsFilter();
+                    };
+
+                    row.append(left, btn);
+                    progAssignList.appendChild(row);
+                });
+            }
+
+            // ==========================================
+            // MODAL: WYMUSZENIE SKANU PROGRAMÓW DLA OKRESU
+            // ==========================================
+            const forceScanModal = document.getElementById("forceScanModal");
+            const forceScanBtn = document.getElementById("forceScanProgramsBtn");
+            const fsDateFrom = document.getElementById("fsDateFrom");
+            const fsDateTo = document.getElementById("fsDateTo");
+            const fsOnlyUntagged = document.getElementById("fsOnlyUntagged");
+            const fsStatus = document.getElementById("fsStatus");
+            const fsStartBtn = document.getElementById("fsStartBtn");
+
+            const closeForceScan = () => forceScanModal.classList.remove("open");
+            if (forceScanBtn) forceScanBtn.onclick = () => {
+                if (!fsDateFrom.value) fsDateFrom.value = formatLocalDate(-3);
+                fsStatus.textContent = "";
+                forceScanModal.classList.add("open");
+            };
+            document.getElementById("forceScanCloseBtn").onclick = closeForceScan;
+            document.getElementById("fsCancelBtn").onclick = closeForceScan;
+            forceScanModal.addEventListener("click", (e) => { if (e.target === forceScanModal) closeForceScan(); });
+
+            forceScanModal.querySelectorAll("[data-fs-days]").forEach(b => {
+                b.onclick = () => {
+                    const v = b.dataset.fsDays;
+                    if (v === "all") { fsDateFrom.value = ""; fsDateTo.value = ""; }
+                    else { fsDateFrom.value = formatLocalDate(-parseInt(v, 10)); fsDateTo.value = ""; }
+                };
+            });
+
+            fsStartBtn.onclick = async () => {
+                fsStartBtn.disabled = true;
+                fsStatus.style.color = "#93c5fd";
+                fsStatus.textContent = "⏳ Kolejkowanie pasków w wybranym okresie...";
+                try {
+                    const r = await rpc("rpc_admin_reset_programs_checked_range", {
+                        p_date_from: fsDateFrom.value || "",
+                        p_date_to: fsDateTo.value || "",
+                        p_only_untagged: fsOnlyUntagged.checked
+                    });
+                    if (!r || !r.ok) {
+                        fsStatus.style.color = "#fca5a5";
+                        fsStatus.textContent = "Błąd: " + ((r && r.error) || "nieznany błąd");
+                        return;
+                    }
+                    if (!r.queued) {
+                        fsStatus.style.color = "#fcd34d";
+                        fsStatus.textContent = "Brak pasków do ponownego sprawdzenia w tym zakresie.";
+                        return;
+                    }
+                    fsStatus.style.color = "#86efac";
+                    fsStatus.textContent = `✓ Zakolejkowano ${r.queued} pasków — uruchamiam skanowanie w tle...`;
+                    if (window.runAutoProgramTagger) {
+                        setTimeout(() => window.runAutoProgramTagger({ forcePrograms: true }), 150);
+                    }
+                    setTimeout(closeForceScan, 1400);
+                } catch (err) {
+                    fsStatus.style.color = "#fca5a5";
+                    fsStatus.textContent = "Błąd połączenia: " + (err.message || err);
+                } finally {
+                    fsStartBtn.disabled = false;
+                }
+            };
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    progAssignModal.classList.remove("open");
+                    forceScanModal.classList.remove("open");
+                }
+            });
     </script>
 </body>
 </html>
