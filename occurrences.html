@@ -3,105 +3,310 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="./auto-tagger.js?v=2" defer></script>
     <meta name="robots" content="noindex, nofollow">
     <title>Wystąpienia paska — Paski Republiki</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <script src="./config.js"></script>
+    <script src="./auto-tagger.js?v=2" defer></script>
     <style>
-        :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; }
+        :root {
+            --bg: #080a0f; --surface: #0e1118; --surface-2: #141821; --surface-3: #1b212d;
+            --input: #0a0d13; --border: #202632; --border-strong: #323b4d;
+            --text: #eef2f6; --text-2: #b4becd; --muted: #7b8698;
+            --accent: #dc2626; --live: #22c55e; --warn: #d97706; --radius: 8px;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px 16px 60px; }
-        .container { max-width: 1040px; margin: 0 auto; }
-        .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 2px solid var(--red); }
-        .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .btn { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
-        .btn-sm { padding: 5px 10px; font-size: 12px; }
-        .btn-ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
-        .btn-blue { background: rgba(37,99,235,0.18); border-color: rgba(59,130,246,0.55); color: #93c5fd; }
-        .btn-detach { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.55); color: #fcd34d; }
-        .btn-detach:hover { background: #d97706; color: #fff; }
-        .manual-tag { background: rgba(34,197,94,0.18); border: 1px solid rgba(34,197,94,0.45); color: #86efac; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; margin-left: 8px; }
-        .summary-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
-        .summary-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+        html { background: var(--bg); color: var(--text); }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45;
+            padding-bottom: 60px; -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+
+        /* HEADER */
+        .site-header { background: rgba(10,12,18,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+        .header-inner { max-width: 1440px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+        .brand-mark { width: 3px; height: 18px; background: var(--accent); border-radius: 1px; flex-shrink: 0; }
+        .header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .status-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); font-size: 11.5px; font-weight: 600; color: var(--text-2); letter-spacing: 0.02em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+        .dot.online { background: var(--live); }
+        .h-nav { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s; white-space: nowrap; }
+        .h-nav:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+
+        /* 2-COLUMN SHELL */
+        .page-shell { max-width: 1440px; margin: 0 auto; padding: 22px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 24px; align-items: start; }
+        .main-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+        .tool-rail { position: sticky; top: 68px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 86px); overflow-y: auto; }
+        .rail-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .rail-box-admin { display: none; border-top: 2px solid var(--accent); }
+        .rail-box-admin.visible { display: flex; }
+        .rail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; }
+        .rail-title { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+        .rail-body { display: flex; flex-direction: column; gap: 10px; }
+        .rail-box.collapsed .rail-body { display: none; }
+        .rail-box.collapsed .chevron-btn { transform: rotate(-90deg); }
+        .rail-divider { height: 1px; background: var(--border); margin: 2px 0; }
+        .chevron-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-2); color: var(--text-2); font-size: 11px; cursor: pointer; transition: transform 0.18s; }
+
+        .field-input, .field-select { width: 100%; background: var(--input); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 13px; font-family: inherit; outline: none; }
+        .field-input:focus, .field-select:focus { border-color: var(--border-strong); }
+        .field-date { color-scheme: dark; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 500; font-family: inherit; text-decoration: none; cursor: pointer; transition: background 0.14s, border-color 0.14s, color 0.14s; white-space: nowrap; }
+        .btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); color: var(--text); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-center { width: 100%; justify-content: center; }
+        .btn-sm { padding: 5px 9px; font-size: 12px; }
+        .btn-active { background: var(--text); border-color: var(--text); color: #0b0e14; font-weight: 600; }
+        .btn-active:hover:not(:disabled) { background: #dbe3ee; border-color: #dbe3ee; color: #0b0e14; }
+        .btn-danger-hover:hover:not(:disabled) { border-color: rgba(220,38,38,0.65); color: #fca5a5; background: rgba(220,38,38,0.1); }
+        .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+
+        /* SUMMARY & CHART */
+        .summary-card { background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: var(--radius); padding: 16px 18px; }
+        .summary-kicker { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+        .summary-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .summary-title { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+        .summary-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
         .summary-stats strong { color: var(--text); }
 
-        .detached-section { display: none; flex-direction: column; gap: 12px; margin-bottom: 20px; }
-        .detached-section.visible { display: flex; }
-        .detached-card { background: #0d1613; border: 1px solid rgba(34,197,94,0.45); border-left: 4px solid var(--green); border-radius: 12px; overflow: hidden; }
-        .detached-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(34,197,94,0.25); font-size: 13px; color: #86efac; }
-        .detached-editor { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-
-        .chart-card { background: linear-gradient(135deg, rgba(220,38,38,0.08) 0%, rgba(19,24,36,0.98) 70%); border: 1px solid rgba(239,68,68,0.35); border-left: 4px solid var(--red); border-radius: 12px; padding: 15px 18px; margin-bottom: 20px; display: none; }
+        .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; display: none; }
         .chart-card.visible { display: block; }
         .chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
-        .chart-head-right { display: flex; align-items: center; gap: 8px; }
-        .chart-toggle-btn { background: rgba(220,38,38,0.2); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; width: 28px; height: 28px; border-radius: 6px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+        .chart-head-right { display: flex; align-items: center; gap: 10px; }
         .chart-card.collapsed .chart-body { display: none; }
-        .chart-card.collapsed .chart-toggle-btn { transform: rotate(-90deg); }
-        .chart-body { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .chart-card.collapsed .chevron-btn { transform: rotate(-90deg); }
+        .chart-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
         .chart-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
-        .chart-meta strong { color: var(--text); }
-        .chart-mode-pills { display: flex; gap: 6px; }
-        .chart-pill { background: #1b2232; border: 1px solid var(--border); color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
-        .chart-pill.active { background: var(--red); border-color: var(--red); color: #fff; }
-        .chart-svg-wrap { position: relative; width: 100%; background: #0a0d14; border: 1px solid var(--border); border-radius: 10px; padding: 10px; overflow-x: auto; }
-        .chart-tooltip { margin-top: 8px; font-size: 12px; color: #fca5a5; min-height: 18px; font-weight: 600; }
-        .occ-list { display: flex; flex-direction: column; gap: 14px; }
-        .occ-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-        .occ-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
-        .occ-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .occ-ocr { padding: 10px 14px; font-size: 14px; font-weight: 700; color: #e2e8f0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-        .occ-edit-box { display: none; padding: 12px 14px; background: #0b0e16; border-bottom: 1px solid var(--border); flex-direction: column; gap: 10px; }
-        .occ-edit-box.open { display: flex; }
-        .occ-textarea { width: 100%; min-height: 76px; background: #121723; border: 1px solid #3b4760; border-radius: 8px; color: #f8fafc; padding: 10px 12px; font-size: 16px; font-weight: 600; font-family: inherit; line-height: 1.45; resize: vertical; outline: none; }
-        .occ-textarea:focus { border-color: #3b82f6; }
-        .occ-edit-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
-        .occ-img { width: 100%; height: auto; display: block; background: #05070b; }
+        .chart-mode-pills { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; background: var(--bg); }
+        .chart-pill { background: transparent; border: none; border-right: 1px solid var(--border); color: var(--muted); padding: 4px 10px; font-size: 11.5px; font-weight: 500; cursor: pointer; }
+        .chart-pill:last-child { border-right: none; }
+        .chart-pill.active { background: var(--surface-3); color: var(--text); font-weight: 600; }
+        .chart-svg-wrap { width: 100%; background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; }
+        .chart-tooltip { margin-top: 8px; font-size: 12px; color: var(--text-2); min-height: 16px; font-variant-numeric: tabular-nums; }
+
+        /* DETACHED CARD */
+        .detached-section { display: none; flex-direction: column; gap: 12px; }
+        .detached-section.visible { display: flex; }
+        .detached-card { background: var(--surface); border: 1px solid rgba(34,197,94,0.4); border-left: 2px solid var(--live); border-radius: var(--radius); overflow: hidden; }
+        .detached-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: #a7d7b8; }
+        .detached-editor { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+
+        /* FEED CARDS (IDENTYCZNE JAK W index.html) */
+        .feed { display: flex; flex-direction: column; gap: 14px; }
+        .pasek-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: border-color 0.15s; }
+        .pasek-card:hover { border-color: var(--border-strong); }
+        .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.01); }
+        .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .card-time { font-size: 12.5px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+        .meta-tag { font-size: 11px; color: var(--muted); border: 1px solid var(--border); padding: 2px 7px; border-radius: 4px; }
+        .meta-tag-manual { color: #a7d7b8; border-color: rgba(34,197,94,0.32); }
+        .prog-tag-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-2); text-decoration: none; border: 1px solid var(--border); background: var(--surface-2); padding: 2px 8px; border-radius: 4px; }
+        .prog-tag-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+        .admin-ocr-editor { display: none; padding: 12px 14px; background: var(--input); border-bottom: 1px solid var(--border); flex-direction: column; gap: 10px; }
+        .admin-ocr-editor.open { display: flex; }
+        .ocr-edit-textarea { width: 100%; min-height: 76px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; color: var(--text); padding: 10px 12px; font-size: 15px; font-weight: 500; font-family: inherit; line-height: 1.45; resize: vertical; outline: none; }
+        .ocr-edit-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+        .card-img-wrap { background: #040508; }
+        .card-img-wrap img { width: 100%; height: auto; display: block; }
+        .card-user-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--border); }
+        .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .act-btn { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--border); color: var(--text-2); padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: 500; font-family: inherit; text-decoration: none; cursor: pointer; font-variant-numeric: tabular-nums; transition: background 0.14s, color 0.14s, border-color 0.14s; }
+        .act-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+        .act-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+        .act-btn.liked { border-color: rgba(220,38,38,0.65); color: #f5b5b5; background: rgba(220,38,38,0.1); }
+        .act-btn.liked svg { fill: currentColor; }
+        .act-btn.copied { border-color: var(--border-strong); color: var(--text); background: var(--surface-3); }
+
+        .card-admin-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #0a0d13; border-top: 1px solid var(--border); }
+        .adm-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13.5px; }
+
+        /* MODALS */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { width: 100%; max-width: 720px; max-height: 90vh; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .modal-close { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .modal-preview-img { width: 100%; border-radius: 6px; border: 1px solid var(--border); }
+        .comment-form { display: flex; flex-direction: column; gap: 8px; background: var(--input); padding: 12px; border-radius: 6px; border: 1px solid var(--border); }
+        .c-input, .c-textarea { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 5px; font-size: 13.5px; font-family: inherit; outline: none; }
+        .c-input { width: 220px; max-width: 100%; }
+        .c-textarea { width: 100%; min-height: 66px; resize: vertical; }
+        .c-tree { display: flex; flex-direction: column; gap: 8px; }
+        .c-node { background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+        .c-children { margin-top: 8px; margin-left: 14px; padding-left: 12px; border-left: 1px solid var(--border-strong); display: flex; flex-direction: column; gap: 8px; }
+        .c-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; margin-bottom: 5px; }
+        .c-nick { font-weight: 700; color: var(--text); }
+        .c-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+        .c-text { font-size: 13.5px; color: var(--text-2); margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+        .c-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .c-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 500; }
+        .c-btn.liked { border-color: rgba(220,38,38,0.65); color: #f5b5b5; }
+        .c-likes-box { margin-top: 8px; padding: 7px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; color: var(--muted); display: none; }
+        .c-likes-box.open { display: block; }
+        .c-reply-box { margin-top: 8px; display: none; flex-direction: column; gap: 7px; }
+        .c-reply-box.open { display: flex; }
+
+        .site-footer { margin-top: 16px; padding: 18px 0 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); line-height: 1.7; }
+        .site-footer strong { color: var(--text-2); }
+        .site-footer a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+
+        @media (max-width: 1180px) {
+            .page-shell { grid-template-columns: 1fr; padding: 16px 16px 40px; gap: 16px; }
+            .tool-rail { order: -1; position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+        }
+        @media (max-width: 680px) {
+            .header-inner { padding: 10px 12px; }
+            .page-shell { padding: 10px 10px 36px; gap: 10px; }
+            .tool-rail { grid-template-columns: 1fr; gap: 8px; }
+            .rail-box { padding: 10px 12px; }
+            .feed { gap: 10px; }
+            .card-header { padding: 6px 9px; gap: 5px; }
+            .card-meta, .card-badges { gap: 5px; }
+            .card-time { font-size: 11.5px; }
+            .meta-tag, .prog-tag-pill { font-size: 10.5px; padding: 1.5px 6px; }
+            .card-user-bar { padding: 5px 8px; gap: 4px; }
+            .card-admin-bar { padding: 5px 8px; gap: 4px; flex-direction: row; align-items: center; justify-content: flex-start; }
+            .action-group, .adm-cluster { gap: 3px; }
+            .act-btn { padding: 4px 6px; font-size: 11px; gap: 3px; border-radius: 4px; }
+            .act-btn svg { width: 14px; height: 14px; }
+            .act-lbl-hide-sm { display: none; }
+            .act-icon-only-sm { padding: 4px 6px; min-width: 28px; justify-content: center; }
+            .c-children { margin-left: 8px; padding-left: 8px; }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="topbar">
-            <h1>Analiza wystąpień paska</h1>
-            <div class="top-actions">
-                <a href="./news.html" class="btn">📰 Aktualności</a>
-                <a href="./index.html" class="btn">← Wróć do osi czasu</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="./index.html" class="brand-link"><span class="brand-mark"></span><span>Paski Republiki</span></a>
+            <div class="header-meta">
+                <div class="status-chip"><span class="dot" id="liveDot"></span><span id="liveText">Sprawdzanie</span></div>
+                <a href="./index.html" class="h-nav">Archiwum</a>
+                <a href="./news.html" class="h-nav">Aktualności</a>
+                <a href="./admin.html" id="adminNavLink" class="h-nav" style="display:none;">Panel Admina</a>
+                <button type="button" id="logoutBtn" class="h-nav">Wyloguj</button>
             </div>
         </div>
+    </header>
 
-        <section class="detached-section" id="detachedSection"></section>
+    <div class="page-shell">
+        <main class="main-col">
+            <section class="detached-section" id="detachedSection"></section>
 
-        <div class="summary-card">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                <span id="repText" style="font-size:17px;font-weight:800;">Ładowanie...</span>
-                <span id="repManualBadge" class="manual-tag" style="display:none;">✏️ OCR poprawiony ręcznie</span>
-            </div>
-            <div class="summary-stats" id="repStats"></div>
-        </div>
-
-        <section class="chart-card collapsed" id="chartCard">
-            <div class="chart-head" id="chartHead" title="Kliknij, aby rozwinąć lub zwinąć wykres">
-                <div style="font-size:15px;font-weight:800;">📈 Wykres występowania paska w czasie</div>
-                <div class="chart-head-right">
-                    <span id="chartPeakBadge" style="font-size:12px;color:#fca5a5;font-weight:700;"></span>
-                    <button type="button" class="chart-toggle-btn" aria-label="Rozwiń wykres">▼</button>
+            <section class="summary-card">
+                <div class="summary-kicker">Analiza wystąpień paska</div>
+                <div class="summary-title-row">
+                    <div class="summary-title" id="repText">Ładowanie...</div>
+                    <span id="repManualBadge" class="meta-tag meta-tag-manual" style="display:none;">Ręczny OCR</span>
                 </div>
-            </div>
-            <div class="chart-body">
-                <div class="chart-meta">
-                    <div id="chartStatsLine">-</div>
-                    <div class="chart-mode-pills">
-                        <button type="button" class="chart-pill active" id="modeDaysBtn">Wg dni</button>
-                        <button type="button" class="chart-pill" id="modeHoursBtn">Wg godzin (0–23)</button>
+                <div class="summary-stats" id="repStats"></div>
+            </section>
+
+            <section class="chart-card collapsed" id="chartCard">
+                <div class="chart-head" id="chartHead" title="Rozwiń lub zwiń wykres">
+                    <div style="font-size:13.5px;font-weight:700;">Wykres występowania w czasie</div>
+                    <div class="chart-head-right">
+                        <span id="chartPeakBadge" style="font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums;"></span>
+                        <button type="button" class="chevron-btn" aria-label="Rozwiń wykres">&#9662;</button>
                     </div>
                 </div>
-                <div class="chart-svg-wrap" id="chartSvgWrap"></div>
-                <div class="chart-tooltip" id="chartTooltip">Najedź lub kliknij punkt na krzywej, aby zobaczyć dokładną liczbę wystąpień.</div>
-            </div>
-        </section>
+                <div class="chart-body">
+                    <div class="chart-meta">
+                        <div id="chartStatsLine">-</div>
+                        <div class="chart-mode-pills">
+                            <button type="button" class="chart-pill active" id="modeDaysBtn">Wg dni</button>
+                            <button type="button" class="chart-pill" id="modeHoursBtn">Wg godzin (0–23)</button>
+                        </div>
+                    </div>
+                    <div class="chart-svg-wrap" id="chartSvgWrap"></div>
+                    <div class="chart-tooltip" id="chartTooltip">Najedź lub kliknij punkt na krzywej, aby zobaczyć liczbę wystąpień.</div>
+                </div>
+            </section>
 
-        <div class="occ-list" id="occList"></div>
+            <section id="occList" class="feed"></section>
+
+            <footer class="site-footer">
+                <p><strong>Niezależny prywatny projekt dokumentacyjno-archiwalny.</strong> Strona nie jest powiązana z Telewizją Republika S.A.</p>
+                <p>Autor: <strong>Aleksander Koziak</strong> &middot; <a href="mailto:koziak.aleksander.10@gmail.com">koziak.aleksander.10@gmail.com</a></p>
+            </footer>
+        </main>
+
+        <!-- PRAWA KOLUMNA NARZĘDZI -->
+        <aside class="tool-rail">
+            <section class="rail-box rail-box-admin" id="adminRailBox">
+                <div class="rail-head" id="adminRailHead" title="Rozwiń lub zwiń">
+                    <div class="rail-title">Administracja</div>
+                    <button type="button" class="chevron-btn" aria-label="Zwiń lub rozwiń">&#9662;</button>
+                </div>
+                <div class="rail-body">
+                    <a class="btn btn-center" id="postChartBtn" href="./news.html" style="display:none;">Użyj wykres jako post</a>
+                    <a class="btn btn-center" href="./review.html">Szybka edycja OCR</a>
+                </div>
+            </section>
+
+            <section class="rail-box" id="filterRailBox">
+                <div class="rail-head" id="filterRailHead" title="Rozwiń lub zwiń">
+                    <div class="rail-title">Filtrowanie i sortowanie</div>
+                    <button type="button" class="chevron-btn" aria-label="Zwiń lub rozwiń">&#9662;</button>
+                </div>
+                <div class="rail-body">
+                    <div class="rail-title">Data wystąpienia</div>
+                    <input type="date" id="dateIn" class="field-input field-date" aria-label="Wybierz dzień">
+                    <div class="seg-row">
+                        <button type="button" class="btn btn-sm" id="btnToday">Dzisiaj</button>
+                        <button type="button" class="btn btn-sm" id="btnYesterday">Wczoraj</button>
+                        <button type="button" class="btn btn-sm btn-active" id="btnAllDays">Wszystkie</button>
+                    </div>
+                    <div class="rail-divider"></div>
+                    <div class="rail-title">Sortowanie</div>
+                    <select id="sortSelect" class="field-select" aria-label="Sortowanie">
+                        <option value="newest">Data: od najnowszych</option>
+                        <option value="oldest">Data: od najstarszych</option>
+                        <option value="likes_desc">Najwięcej polubień</option>
+                        <option value="comments_desc">Najwięcej komentarzy</option>
+                    </select>
+                </div>
+            </section>
+        </aside>
     </div>
+
+    <!-- MODAL KOMENTARZY -->
+    <div class="modal-backdrop" id="commentsModal">
+        <div class="modal-box">
+            <div class="modal-head"><strong id="modalTitle">Komentarze</strong><button type="button" class="modal-close" id="modalCloseBtn">Zamknij</button></div>
+            <div class="modal-body">
+                <img id="modalImg" class="modal-preview-img" src="" alt="">
+                <form class="comment-form" id="rootCommentForm">
+                    <input type="text" id="rootNick" class="c-input" placeholder="Twój nick" maxlength="40" required>
+                    <textarea id="rootContent" class="c-textarea" placeholder="Napisz komentarz do paska..." maxlength="800" required></textarea>
+                    <button type="submit" class="btn btn-active" style="align-self:flex-start;">Dodaj komentarz</button>
+                </form>
+                <div id="commentsTree" class="c-tree"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PRZYPISANIA PROGRAMU (ADMIN) -->
+    <div class="modal-backdrop" id="progAssignModal">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-head"><strong id="progAssignTitle">Przypisz do programu</strong><button type="button" class="modal-close" id="progAssignCloseBtn">Zamknij</button></div>
+            <div class="modal-body">
+                <div id="progAssignList" style="display:flex;flex-direction:column;gap:7px;">Ładowanie...</div>
+                <div id="progAssignStatus" style="font-size:12px;color:var(--muted);min-height:16px;"></div>
+            </div>
+        </div>
+    </div>
+
     <script>
         (async function () {
             const cfg = window.PASKI_CONFIG;
@@ -127,79 +332,102 @@
 
             const me = await rpc("rpc_me");
             if (!me || !me.ok) { location.replace("./login.html"); return; }
+            const CURRENT_USER = me.user.username;
             const IS_ADMIN = Boolean(me.user.is_admin);
+
+            const SVG = {
+                heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+                comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+                download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+            };
+
+            const logoutBtn = document.getElementById("logoutBtn");
+            logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
+            logoutBtn.onclick = async () => {
+                await rpc("rpc_logout");
+                sessionStorage.removeItem("paski_session_token");
+                localStorage.removeItem("paski_session_token");
+                location.replace("./login.html");
+            };
+
+            const adminRailBox = document.getElementById("adminRailBox");
+            const filterRailBox = document.getElementById("filterRailBox");
+            if (IS_ADMIN) {
+                document.getElementById("adminNavLink").style.display = "inline-flex";
+                adminRailBox.classList.add("visible");
+                const pcb = document.getElementById("postChartBtn");
+                pcb.style.display = "inline-flex";
+                pcb.href = `./news.html?attach_chart=pasek_curve&g=${encodeURIComponent(gh)}`;
+            }
+            if (localStorage.getItem("paski_occ_admin_rail_collapsed") === "1") adminRailBox.classList.add("collapsed");
+            if (localStorage.getItem("paski_occ_rail_collapsed") === "1") filterRailBox.classList.add("collapsed");
+            document.getElementById("adminRailHead").onclick = () => localStorage.setItem("paski_occ_admin_rail_collapsed", adminRailBox.classList.toggle("collapsed") ? "1" : "0");
+            document.getElementById("filterRailHead").onclick = () => localStorage.setItem("paski_occ_rail_collapsed", filterRailBox.classList.toggle("collapsed") ? "1" : "0");
+
+            async function refreshStatus() {
+                try {
+                    const s = await rpc("rpc_get_stats");
+                    document.getElementById("liveDot").classList.toggle("online", Boolean(s.worker_alive));
+                    document.getElementById("liveText").textContent = s.worker_alive ? "Na żywo" : "Offline";
+                } catch (e) {}
+            }
+            refreshStatus();
 
             const data = await rpc("rpc_get_group_occurrences", { p_group_hash: gh });
             let items = data.items || [];
-            if (!items.length) { document.getElementById("repText").textContent = "Nie znaleziono wystąpień."; return; }
-
-            if (IS_ADMIN) {
-                const postChBtn = document.createElement("a");
-                postChBtn.className = "btn btn-sm";
-                postChBtn.href = `./news.html?attach_chart=pasek_curve&g=${encodeURIComponent(gh)}`;
-                postChBtn.textContent = "📰 Użyj wykres jako post";
-                postChBtn.onclick = (e) => e.stopPropagation();
-                document.querySelector(".chart-head-right").prepend(postChBtn);
+            if (!items.length) {
+                document.getElementById("repText").textContent = "Nie znaleziono wystąpień.";
+                document.getElementById("occList").innerHTML = `<div class="empty-state">Brak wystąpień dla tego paska.</div>`;
+                return;
             }
 
+            const dateIn = document.getElementById("dateIn");
+            const sortSelect = document.getElementById("sortSelect");
+            const btnToday = document.getElementById("btnToday");
+            const btnYesterday = document.getElementById("btnYesterday");
+            const btnAllDays = document.getElementById("btnAllDays");
+            let currentDate = "", currentSort = "newest";
+
+            function fmtDate(off) {
+                const d = new Date(); d.setDate(d.getDate() + off);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            }
+            function updateQuickDates() {
+                btnToday.classList.toggle("btn-active", currentDate === fmtDate(0));
+                btnYesterday.classList.toggle("btn-active", currentDate === fmtDate(-1));
+                btnAllDays.classList.toggle("btn-active", currentDate === "");
+            }
+
+            // WYPIĘTY PASEK
             const detachedSection = document.getElementById("detachedSection");
             function addDetachedEditorCard(item, newGroupHash) {
                 detachedSection.classList.add("visible");
-                const box = document.createElement("div");
-                box.className = "detached-card";
-
-                const head = document.createElement("div");
-                head.className = "detached-head";
-                const info = document.createElement("strong");
-                info.textContent = `✓ Wypięto pasek #${item.id} do nowej osobnej grupy (${newGroupHash})`;
-                const link = document.createElement("a");
-                link.className = "btn btn-sm btn-blue";
-                link.href = `./occurrences.html?g=${encodeURIComponent(newGroupHash)}`;
-                link.textContent = "Otwórz jego nową grupę →";
+                const box = document.createElement("div"); box.className = "detached-card";
+                const head = document.createElement("div"); head.className = "detached-head";
+                const info = document.createElement("strong"); info.textContent = `Wypięto pasek #${item.id} do osobnej grupy (${newGroupHash})`;
+                const link = document.createElement("a"); link.className = "btn btn-sm"; link.href = `./occurrences.html?g=${encodeURIComponent(newGroupHash)}`; link.textContent = "Otwórz nową grupę";
                 head.append(info, link);
 
-                const im = document.createElement("img");
-                im.className = "occ-img";
-                im.src = item.image_url;
-                im.alt = item.ocr_text || "";
-
-                const ed = document.createElement("div");
-                ed.className = "detached-editor";
-                const lbl = document.createElement("div");
-                lbl.style.cssText = "font-size:12px;color:#cbd5e1;font-weight:700;";
-                lbl.textContent = "Popraw OCR tylko dla tego wypiętego paska (stara grupa pozostanie nietknięta):";
-                const ta = document.createElement("textarea");
-                ta.className = "occ-textarea";
-                ta.rows = 2;
-                ta.value = item.ocr_text || "";
-                const ctrl = document.createElement("div");
-                ctrl.className = "occ-edit-controls";
-                const status = document.createElement("span");
-                status.style.cssText = "font-size:12px;color:#86efac;font-weight:700;";
-                const saveBtn = document.createElement("button");
-                saveBtn.type = "button";
-                saveBtn.className = "btn btn-sm btn-ok";
-                saveBtn.textContent = "💾 Zapisz OCR tylko dla tego paska";
+                const im = document.createElement("img"); im.style.cssText = "width:100%;height:auto;display:block;background:#040508;"; im.src = item.image_url; im.alt = item.ocr_text || "";
+                const ed = document.createElement("div"); ed.className = "detached-editor";
+                const lbl = document.createElement("div"); lbl.style.cssText = "font-size:12px;color:var(--text-2);font-weight:600;"; lbl.textContent = "Popraw OCR wyłącznie dla tego paska (stara grupa pozostanie nietknięta):";
+                const ta = document.createElement("textarea"); ta.className = "ocr-edit-textarea"; ta.rows = 2; ta.value = item.ocr_text || "";
+                const ctrl = document.createElement("div"); ctrl.className = "ocr-edit-controls";
+                const st = document.createElement("span"); st.style.cssText = "font-size:12px;color:#a7d7b8;";
+                const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-active"; saveBtn.textContent = "Zapisz OCR tylko dla tego paska";
                 saveBtn.onclick = async () => {
                     saveBtn.disabled = true;
                     const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: item.id, p_ocr_text: ta.value });
                     saveBtn.disabled = false;
-                    if (r && r.ok) {
-                        status.style.color = "#86efac";
-                        status.textContent = `✓ Zapisano wyłącznie dla grupy ${r.group_hash} (zmieniono: ${r.updated}x). Stara grupa nietknięta!`;
-                    } else {
-                        status.style.color = "#fca5a5";
-                        status.textContent = "Błąd: " + ((r && r.error) || "nieznany");
-                    }
+                    if (r && r.ok) { st.style.color = "#a7d7b8"; st.textContent = `Zapisano dla grupy ${r.group_hash}.`; }
+                    else { st.style.color = "#e8a8a8"; st.textContent = "Błąd: " + ((r && r.error) || "nieznany"); }
                 };
-                ctrl.append(status, saveBtn);
-                ed.append(lbl, ta, ctrl);
-                box.append(head, im, ed);
-                detachedSection.prepend(box);
-                ta.focus();
-                box.scrollIntoView({ behavior: "smooth", block: "center" });
+                ctrl.append(st, saveBtn); ed.append(lbl, ta, ctrl); box.append(head, im, ed);
+                detachedSection.prepend(box); ta.focus(); box.scrollIntoView({ behavior: "smooth", block: "center" });
             }
 
+            // WYKRES WYSTĘPOWANIA
             const chartCard = document.getElementById("chartCard");
             const chartHead = document.getElementById("chartHead");
             const chartPeakBadge = document.getElementById("chartPeakBadge");
@@ -217,28 +445,24 @@
                     list.forEach(it => { const hh = parseInt((it.created_at || "").slice(11, 13), 10); if (!isNaN(hh) && hh >= 0 && hh < 24) counts[hh]++; });
                     return counts.map((v, h) => ({ label: String(h).padStart(2, "0") + ":00", short: String(h).padStart(2, "0"), value: v }));
                 }
-                const map = {};
-                list.forEach(it => { const d = (it.created_at || "").slice(0, 10); if (d) map[d] = (map[d] || 0) + 1; });
-                const dates = Object.keys(map).sort();
-                if (!dates.length) return [];
+                const map = {}; list.forEach(it => { const d = (it.created_at || "").slice(0, 10); if (d) map[d] = (map[d] || 0) + 1; });
+                const dates = Object.keys(map).sort(); if (!dates.length) return [];
                 const start = new Date(dates[0] + "T00:00:00"), end = new Date(dates[dates.length - 1] + "T00:00:00"), out = [];
                 for (let dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
-                    const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+                    const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
                     out.push({ label: iso, short: iso.slice(5), value: map[iso] || 0 });
                 }
                 return out.length === 1 ? buildSeries(list, "hours") : out;
             }
-
             function renderCurveChart() {
                 if (items.length <= 20) { chartCard.classList.remove("visible"); return; }
                 chartCard.classList.add("visible");
-                const series = buildSeries(items, chartMode);
-                if (!series.length) return;
+                const series = buildSeries(items, chartMode); if (!series.length) return;
                 let maxPt = series[0], minPt = series[0];
                 series.forEach(pt => { if (pt.value > maxPt.value) maxPt = pt; if (pt.value < minPt.value) minPt = pt; });
                 chartPeakBadge.textContent = `Szczyt: ${maxPt.label} (${maxPt.value}x)`;
-                chartStatsLine.textContent = `Najczęściej: ${maxPt.label} (${maxPt.value}x) • Najrzadziej: ${minPt.label} (${minPt.value}x)`;
-                const W = 760, H = 230, padL = 42, padR = 20, padT = 20, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB, maxVal = Math.max(1, maxPt.value);
+                chartStatsLine.textContent = `Najczęściej: ${maxPt.label} (${maxPt.value}x) · Najrzadziej: ${minPt.label} (${minPt.value}x)`;
+                const W = 760, H = 210, padL = 40, padR = 16, padT = 16, padB = 30, plotW = W - padL - padR, plotH = H - padT - padB, maxVal = Math.max(1, maxPt.value);
                 const pts = series.map((d, i) => ({ x: series.length === 1 ? padL + plotW / 2 : padL + (i * plotW) / (series.length - 1), y: padT + plotH - (d.value / maxVal) * plotH, label: d.label, short: d.short, value: d.value }));
                 let linePath = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
                 for (let i = 0; i < pts.length - 1; i++) {
@@ -247,118 +471,296 @@
                 }
                 const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
                 let gridHtml = "", xLbls = "", dotsHtml = "";
-                for (let g = 0; g <= 4; g++) { const gy = padT + (plotH * g) / 4; gridHtml += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#1e293b" stroke-dasharray="3,3" /><text x="${padL - 8}" y="${gy + 4}" text-anchor="end" fill="#64748b" font-size="11">${Math.round(maxVal * (4 - g) / 4)}</text>`; }
+                for (let g = 0; g <= 3; g++) { const gy = padT + (plotH * g) / 3; gridHtml += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#202632"/><text x="${padL - 8}" y="${gy + 4}" text-anchor="end" fill="#7b8698" font-size="11">${Math.round(maxVal * (3 - g) / 3)}</text>`; }
                 const stepLbl = Math.max(1, Math.ceil(pts.length / 8));
                 pts.forEach((p, idx) => {
-                    if (idx % stepLbl === 0 || idx === pts.length - 1) xLbls += `<text x="${p.x}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">${p.short}</text>`;
-                    dotsHtml += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#ef4444" stroke="#0a0d14" stroke-width="2" style="cursor:pointer;" data-idx="${idx}" />`;
+                    if (idx % stepLbl === 0 || idx === pts.length - 1) xLbls += `<text x="${p.x}" y="${H - 8}" text-anchor="middle" fill="#7b8698" font-size="11">${p.short}</text>`;
+                    dotsHtml += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#dc2626" stroke="#0a0d13" stroke-width="1.5" style="cursor:pointer;" data-idx="${idx}" />`;
                 });
-                chartSvgWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:auto;display:block;"><defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.45"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/></linearGradient></defs>${gridHtml}<path d="${areaPath}" fill="url(#areaGrad)" /><path d="${linePath}" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" />${xLbls}${dotsHtml}</svg>`;
-                chartSvgWrap.querySelectorAll("circle").forEach(c => {
-                    const showPt = () => { const pt = pts[parseInt(c.dataset.idx, 10)]; chartTooltip.textContent = `${pt.label} — ${pt.value} wystąpień`; };
-                    c.onmouseenter = showPt; c.onclick = showPt;
-                });
+                chartSvgWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:500px;height:auto;display:block;">${gridHtml}<path d="${areaPath}" fill="rgba(220,38,38,0.12)"/><path d="${linePath}" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>${xLbls}${dotsHtml}</svg>`;
+                chartSvgWrap.querySelectorAll("circle").forEach(c => { const fn = () => { const pt = pts[parseInt(c.dataset.idx, 10)]; chartTooltip.textContent = `${pt.label} — ${pt.value} wystąpień`; }; c.onmouseenter = fn; c.onclick = fn; });
             }
-
             modeDaysBtn.onclick = () => { chartMode = "days"; modeDaysBtn.classList.add("active"); modeHoursBtn.classList.remove("active"); renderCurveChart(); };
             modeHoursBtn.onclick = () => { chartMode = "hours"; modeHoursBtn.classList.add("active"); modeDaysBtn.classList.remove("active"); renderCurveChart(); };
 
+            // PROGRAMY TAGS + MODAL
+            async function hydrateTags(list) {
+                if (!list.length) return;
+                try {
+                    const tr = await rpc("rpc_get_paski_program_tags", { p_pasek_ids: list.map(x => x.id) });
+                    if (!tr || !tr.ok || !tr.tags) return;
+                    list.forEach(it => {
+                        const meta = document.querySelector(`.pasek-card[data-id="${it.id}"] .card-meta`);
+                        if (!meta) return;
+                        meta.querySelectorAll(".prog-tag-pill").forEach(el => el.remove());
+                        (tr.tags[String(it.id)] || []).forEach(t => {
+                            const a = document.createElement("a"); a.className = "prog-tag-pill"; a.href = `./program.html?id=${t.id}`;
+                            const dot = document.createElement("span"); dot.className = "prog-tag-dot"; dot.style.background = t.color || "#94a3b8";
+                            a.append(dot, document.createTextNode(t.name)); meta.appendChild(a);
+                        });
+                    });
+                } catch {}
+            }
+
+            const progAssignModal = document.getElementById("progAssignModal");
+            document.getElementById("progAssignCloseBtn").onclick = () => progAssignModal.classList.remove("open");
+            progAssignModal.addEventListener("click", (e) => { if (e.target === progAssignModal) progAssignModal.classList.remove("open"); });
+
+            async function openProgAssignModal(item) {
+                document.getElementById("progAssignTitle").textContent = `Programy — pasek #${item.id}`;
+                document.getElementById("progAssignStatus").textContent = "";
+                const box = document.getElementById("progAssignList"); box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Ładowanie...</div>`;
+                progAssignModal.classList.add("open");
+                const [pr, tr] = await Promise.all([rpc("rpc_list_programs"), rpc("rpc_get_paski_program_tags", { p_pasek_ids: [item.id] })]);
+                const allProgs = (pr && pr.ok && pr.items) || [];
+                const map = new Map(((tr && tr.ok && tr.tags && tr.tags[String(item.id)]) || []).map(t => [Number(t.id), t]));
+                box.innerHTML = "";
+                if (!allProgs.length) { box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak programów.</div>`; return; }
+                allProgs.forEach(p => {
+                    const row = document.createElement("div"); row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:6px;background:var(--input);border:1px solid var(--border);";
+                    const left = document.createElement("div"); left.style.cssText = "display:flex;align-items:center;gap:8px;";
+                    const dot = document.createElement("span"); dot.style.cssText = `width:8px;height:8px;border-radius:50%;background:${p.color || "#94a3b8"};`;
+                    const nm = document.createElement("strong"); nm.style.fontSize = "13px"; nm.textContent = p.name; left.append(dot, nm);
+                    const btn = document.createElement("button"); btn.type = "button";
+                    const sync = () => { const ex = map.get(Number(p.id)); btn.className = "btn btn-sm " + (ex ? "btn-danger-hover" : "btn-active"); btn.textContent = ex ? "Usuń" : "Dodaj"; };
+                    sync();
+                    btn.onclick = async () => {
+                        btn.disabled = true;
+                        if (map.has(Number(p.id))) { await rpc("rpc_admin_exclude_program_pasek", { p_program_id: p.id, p_pasek_id: item.id }); map.delete(Number(p.id)); }
+                        else { await rpc("rpc_admin_assign_program_paski", { p_program_id: p.id, p_items: [{ pasek_id: item.id, score: 1 }], p_mode: "manual" }); map.set(Number(p.id), { id: p.id, name: p.name, color: p.color }); }
+                        sync(); btn.disabled = false; hydrateTags([item]);
+                    };
+                    row.append(left, btn); box.appendChild(row);
+                });
+            }
+
+            // KOMENTARZE
+            const commentsModal = document.getElementById("commentsModal");
+            const commentsTree = document.getElementById("commentsTree");
+            const rootNick = document.getElementById("rootNick");
+            const rootContent = document.getElementById("rootContent");
+            let activeModalPasekId = null;
+
+            const closeComments = () => { commentsModal.classList.remove("open"); activeModalPasekId = null; };
+            document.getElementById("modalCloseBtn").onclick = closeComments;
+            commentsModal.addEventListener("click", (e) => { if (e.target === commentsModal) closeComments(); });
+            document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeComments(); progAssignModal.classList.remove("open"); } });
+
+            function syncCommCount(pid, cnt) {
+                const it = items.find(x => x.id === pid); if (it) it.comments_count = cnt;
+                const sp = document.querySelector(`[data-comm-btn-id="${pid}"] .comm-cnt`); if (sp) sp.textContent = String(cnt);
+            }
+            async function openCommentsModal(item) {
+                activeModalPasekId = item.id;
+                document.getElementById("modalTitle").textContent = `Komentarze — ${item.created_at}`;
+                document.getElementById("modalImg").src = item.image_url;
+                if (!rootNick.value) rootNick.value = CURRENT_USER;
+                rootContent.value = ""; commentsModal.classList.add("open");
+                await loadComments(item.id);
+            }
+            async function loadComments(pasekId) {
+                commentsTree.innerHTML = `<div style="color:var(--muted);font-size:13px;">Ładowanie...</div>`;
+                const d = await rpc("rpc_get_comments", { p_pasek_id: pasekId });
+                const list = d.comments || []; syncCommCount(pasekId, list.length); renderCommentTree(list);
+            }
+            function renderCommentTree(flatList) {
+                commentsTree.innerHTML = "";
+                if (!flatList.length) { commentsTree.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak komentarzy.</div>`; return; }
+                const byId = {}, roots = [];
+                flatList.forEach(c => { byId[c.id] = Object.assign({}, c, { children: [] }); });
+                flatList.forEach(c => { if (c.parent_id && byId[c.parent_id]) byId[c.parent_id].children.push(byId[c.id]); else roots.push(byId[c.id]); });
+                function buildNode(node) {
+                    const box = document.createElement("div"); box.className = "c-node";
+                    const top = document.createElement("div"); top.className = "c-top";
+                    const nk = document.createElement("span"); nk.className = "c-nick"; nk.textContent = node.nickname;
+                    const tm = document.createElement("span"); tm.className = "c-time"; tm.textContent = node.created_at;
+                    top.append(nk, tm);
+                    const body = document.createElement("div"); body.className = "c-text"; body.textContent = node.content;
+                    const acts = document.createElement("div"); acts.className = "c-actions";
+                    const likeBtn = document.createElement("button"); likeBtn.type = "button"; likeBtn.className = "c-btn" + (node.user_liked ? " liked" : ""); likeBtn.textContent = `Lubię (${node.likes_count || 0})`;
+                    const listBtn = document.createElement("button"); listBtn.type = "button"; listBtn.className = "c-btn"; listBtn.textContent = `Polubienia (${(node.likes_list || []).length})`;
+                    const likesBox = document.createElement("div"); likesBox.className = "c-likes-box";
+                    const fillLikes = (arr) => { likesBox.textContent = (!arr || !arr.length) ? "Brak polubień." : "Polubili: " + arr.map(x => `${x.nickname} (${x.created_at})`).join(", "); };
+                    fillLikes(node.likes_list);
+                    likeBtn.onclick = async () => { const r = await rpc("rpc_toggle_comment_like", { p_comment_id: node.id, p_nickname: rootNick.value.trim() || CURRENT_USER }); likeBtn.classList.toggle("liked", Boolean(r.liked)); likeBtn.textContent = `Lubię (${r.likes_count})`; listBtn.textContent = `Polubienia (${r.likes_count})`; fillLikes(r.likes_list); };
+                    listBtn.onclick = () => likesBox.classList.toggle("open");
+                    const replyBtn = document.createElement("button"); replyBtn.type = "button"; replyBtn.className = "c-btn"; replyBtn.textContent = "Odpowiedz";
+                    const replyBox = document.createElement("form"); replyBox.className = "c-reply-box";
+                    const rNick = document.createElement("input"); rNick.type = "text"; rNick.className = "c-input"; rNick.value = rootNick.value || CURRENT_USER; rNick.required = true;
+                    const rTxt = document.createElement("textarea"); rTxt.className = "c-textarea"; rTxt.placeholder = "Twoja odpowiedź..."; rTxt.required = true;
+                    const rSend = document.createElement("button"); rSend.type = "submit"; rSend.className = "btn btn-sm btn-active"; rSend.style.alignSelf = "flex-start"; rSend.textContent = "Wyślij";
+                    replyBox.append(rNick, rTxt, rSend); replyBtn.onclick = () => replyBox.classList.toggle("open");
+                    replyBox.onsubmit = async (e) => {
+                        e.preventDefault();
+                        const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rNick.value, p_content: rTxt.value, p_parent_id: node.id });
+                        if (res.error) { alert(res.error); return; }
+                        const c = res.comments || []; syncCommCount(activeModalPasekId, c.length); renderCommentTree(c);
+                    };
+                    acts.append(likeBtn, listBtn, replyBtn);
+                    if (IS_ADMIN) {
+                        const db = document.createElement("button"); db.type = "button"; db.className = "c-btn btn-danger-hover"; db.textContent = "Usuń";
+                        db.onclick = async () => { if (!confirm("Usunąć komentarz?")) return; await rpc("rpc_admin_delete_comment", { p_comment_id: node.id }); await loadComments(activeModalPasekId); };
+                        acts.appendChild(db);
+                    }
+                    box.append(top, body, acts, likesBox, replyBox);
+                    if (node.children.length > 0) { const cw = document.createElement("div"); cw.className = "c-children"; node.children.forEach(ch => cw.appendChild(buildNode(ch))); box.appendChild(cw); }
+                    return box;
+                }
+                roots.forEach(r => commentsTree.appendChild(buildNode(r)));
+            }
+            document.getElementById("rootCommentForm").onsubmit = async (e) => {
+                e.preventDefault(); if (!activeModalPasekId) return;
+                const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rootNick.value, p_content: rootContent.value });
+                if (res.error) { alert(res.error); return; }
+                rootContent.value = ""; const c = res.comments || []; syncCommCount(activeModalPasekId, c.length); renderCommentTree(c);
+            };
+
+            function copyTextWithFeedback(text, btnEl) {
+                navigator.clipboard?.writeText(text).then(() => {
+                    const lbl = btnEl.querySelector(".act-lbl-hide-sm"); const orig = lbl ? lbl.textContent : "";
+                    if (lbl) lbl.textContent = "Skopiowano"; btnEl.classList.add("copied");
+                    setTimeout(() => { if (lbl) lbl.textContent = orig; btnEl.classList.remove("copied"); }, 1400);
+                }).catch(() => {});
+            }
+
             function renderAll() {
-                const list = document.getElementById("occList");
-                list.innerHTML = "";
+                const listEl = document.getElementById("occList");
+                listEl.innerHTML = "";
                 if (!items.length) {
                     document.getElementById("repText").textContent = "Brak pasków w tym zestawie.";
                     document.getElementById("repManualBadge").style.display = "none";
                     document.getElementById("repStats").innerHTML = "";
                     renderCurveChart();
+                    listEl.innerHTML = `<div class="empty-state">Brak wystąpień w tym zestawie.</div>`;
                     return;
                 }
                 document.getElementById("repText").textContent = items[0].ocr_text;
-                document.getElementById("repManualBadge").style.display = (IS_ADMIN && items.some(x => x.ocr_edited_manually)) ? "inline-block" : "none";
-                const repStatsEl = document.getElementById("repStats");
-                repStatsEl.innerHTML = "";
-                [["Liczba wystąpień: ", String(items.length)], ["Pierwsze: ", items[items.length - 1].created_at], ["Ostatnie: ", items[0].created_at]].forEach(([lbl, val]) => {
-                    const sp = document.createElement("span"); sp.appendChild(document.createTextNode(lbl));
-                    const st = document.createElement("strong"); st.textContent = val; sp.appendChild(st); repStatsEl.appendChild(sp);
+                document.getElementById("repManualBadge").style.display = (IS_ADMIN && items.some(x => x.ocr_edited_manually)) ? "inline-flex" : "none";
+                const sortedChrono = [...items].sort((a, b) => a.id - b.id);
+                const repStatsEl = document.getElementById("repStats"); repStatsEl.innerHTML = "";
+                [["Liczba wystąpień: ", String(items.length)], ["Pierwsze: ", sortedChrono[0].created_at], ["Ostatnie: ", sortedChrono[sortedChrono.length - 1].created_at]].forEach(([l, v]) => {
+                    const sp = document.createElement("span"); sp.appendChild(document.createTextNode(l));
+                    const st = document.createElement("strong"); st.textContent = v; sp.appendChild(st); repStatsEl.appendChild(sp);
                 });
                 renderCurveChart();
 
-                items.forEach((it, idx) => {
-                    const c = document.createElement("div"); c.className = "occ-card";
-                    const head = document.createElement("div"); head.className = "occ-head";
-                    const leftInfo = document.createElement("div");
-                    const bNum = document.createElement("strong"); bNum.textContent = `#${items.length - idx} • ${it.created_at}`;
-                    leftInfo.appendChild(bNum);
+                // Filtrowanie po dacie + sortowanie
+                let shown = items.filter(it => !currentDate || (it.created_at || "").startsWith(currentDate));
+                shown = [...shown];
+                if (currentSort === "oldest") shown.sort((a, b) => a.id - b.id);
+                else if (currentSort === "likes_desc") shown.sort((a, b) => (Number(b.likes_count || 0) - Number(a.likes_count || 0)) || (b.id - a.id));
+                else if (currentSort === "comments_desc") shown.sort((a, b) => (Number(b.comments_count || 0) - Number(a.comments_count || 0)) || (b.id - a.id));
+                else shown.sort((a, b) => b.id - a.id);
+
+                if (!shown.length) {
+                    listEl.innerHTML = `<div class="empty-state">Brak wystąpień dla wybranej daty.</div>`;
+                    return;
+                }
+
+                shown.forEach(it => {
+                    const card = document.createElement("article"); card.className = "pasek-card"; card.dataset.id = it.id;
+                    const header = document.createElement("div"); header.className = "card-header";
+                    const meta = document.createElement("div"); meta.className = "card-meta";
+                    const dt = document.createElement("span"); dt.className = "card-time"; dt.textContent = it.created_at;
+                    const idTag = document.createElement("span"); idTag.className = "meta-tag"; idTag.textContent = `#${it.id}`;
+                    meta.append(dt, idTag);
+
+                    const badges = document.createElement("div"); badges.className = "card-badges";
                     if (IS_ADMIN && it.ocr_edited_manually) {
-                        const mb = document.createElement("span"); mb.className = "manual-tag"; mb.textContent = "✏️ OCR poprawiony ręcznie"; leftInfo.appendChild(mb);
+                        const mb = document.createElement("span"); mb.className = "meta-tag meta-tag-manual"; mb.textContent = "Ręczny OCR"; badges.appendChild(mb);
                     }
-                    const rightInfo = document.createElement("div"); rightInfo.className = "occ-head-actions";
-                    const statSpan = document.createElement("span"); statSpan.style.color = "#94a3b8";
-                    statSpan.textContent = `ID #${it.id} • ❤️ ${it.likes_count} • 💬 ${it.comments_count}`;
-                    rightInfo.appendChild(statSpan);
+                    header.append(meta, badges); card.appendChild(header);
 
+                    let ocrEditorBox = null;
                     if (IS_ADMIN) {
-                        const detachBtn = document.createElement("button");
-                        detachBtn.type = "button"; detachBtn.className = "btn btn-sm btn-detach";
-                        detachBtn.textContent = "✂️ Ten pasek nie należy do tego zestawu";
-                        detachBtn.onclick = async () => {
-                            if (!confirm("Wypiąć ten pasek do całkowicie osobnej, nowej grupy? Po wypięciu od razu poprawisz jego OCR bez dotykania starej grupy.")) return;
-                            detachBtn.disabled = true;
-                            const r = await rpc("rpc_admin_detach_pasek", { p_pasek_id: it.id });
-                            if (r && r.ok) {
-                                items = items.filter(x => x.id !== it.id);
-                                renderAll();
-                                addDetachedEditorCard(it, r.new_group_hash);
-                            } else {
-                                detachBtn.disabled = false;
-                                alert((r && (r.error || r.message)) || ("Błąd wypinania: " + JSON.stringify(r)));
-                            }
-                        };
-                        rightInfo.appendChild(detachBtn);
-                    }
-                    head.append(leftInfo, rightInfo);
-
-                    const ocrRow = document.createElement("div"); ocrRow.className = "occ-ocr";
-                    const txtSpan = document.createElement("span"); txtSpan.textContent = it.ocr_text;
-                    ocrRow.appendChild(txtSpan);
-                    c.append(head, ocrRow);
-
-                    if (IS_ADMIN) {
-                        const editBtn = document.createElement("button");
-                        editBtn.type = "button"; editBtn.className = "btn btn-sm"; editBtn.textContent = "✏️ Popraw OCR dla całej grupy";
-                        ocrRow.appendChild(editBtn);
-
-                        const editBox = document.createElement("div"); editBox.className = "occ-edit-box";
-                        const ta = document.createElement("textarea"); ta.className = "occ-textarea"; ta.rows = 2; ta.value = it.ocr_text;
+                        ocrEditorBox = document.createElement("div"); ocrEditorBox.className = "admin-ocr-editor";
+                        const ta = document.createElement("textarea"); ta.className = "ocr-edit-textarea"; ta.rows = 2; ta.value = it.ocr_text || "";
                         ta.oninput = () => { ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; };
-
-                        const ctrl = document.createElement("div"); ctrl.className = "occ-edit-controls";
-                        const lBtns = document.createElement("div"); lBtns.style.cssText = "display:flex;gap:6px;";
-                        const upBtn = document.createElement("button"); upBtn.type = "button"; upBtn.className = "btn btn-sm"; upBtn.textContent = "🔠 WIELKIE"; upBtn.onclick = () => { ta.value = ta.value.toUpperCase(); };
-                        const clBtn = document.createElement("button"); clBtn.type = "button"; clBtn.className = "btn btn-sm"; clBtn.textContent = "Zamknij"; clBtn.onclick = () => editBox.classList.remove("open");
-                        lBtns.append(upBtn, clBtn);
-
-                        const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-ok"; saveBtn.textContent = "💾 Zapisz dla całej tej grupy";
-                        ctrl.append(lBtns, saveBtn);
-                        editBox.append(ta, ctrl);
-                        editBtn.onclick = () => {
-                            const opened = editBox.classList.toggle("open");
-                            if (opened) { ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; }
-                        };
-                        saveBtn.onclick = async () => {
+                        const ctrl = document.createElement("div"); ctrl.className = "ocr-edit-controls";
+                        const lb = document.createElement("div"); lb.style.cssText = "display:flex;gap:6px;";
+                        const up = document.createElement("button"); up.type = "button"; up.className = "btn btn-sm"; up.textContent = "Wielkie litery"; up.onclick = () => { ta.value = ta.value.toUpperCase(); };
+                        const cl = document.createElement("button"); cl.type = "button"; cl.className = "btn btn-sm"; cl.textContent = "Zamknij"; cl.onclick = () => ocrEditorBox.classList.remove("open");
+                        lb.append(up, cl);
+                        const sv = document.createElement("button"); sv.type = "button"; sv.className = "btn btn-sm btn-active"; sv.textContent = "Zapisz OCR dla grupy";
+                        sv.onclick = async () => {
                             const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: it.id, p_ocr_text: ta.value });
-                            if (r && r.ok) {
-                                items.forEach(x => { x.ocr_text = r.ocr_text; x.ocr_edited_manually = true; });
-                                renderAll();
-                            } else alert((r && r.error) || "Błąd zapisu");
+                            if (r && r.ok) { items.forEach(x => { x.ocr_text = r.ocr_text; x.ocr_edited_manually = true; }); renderAll(); }
+                            else alert((r && r.error) || "Błąd zapisu");
                         };
-                        c.appendChild(editBox);
+                        ctrl.append(lb, sv); ocrEditorBox.append(ta, ctrl); card.appendChild(ocrEditorBox);
                     }
-                    const im = document.createElement("img"); im.className = "occ-img"; im.src = it.image_url; im.alt = it.ocr_text; im.loading = "lazy";
-                    c.appendChild(im);
-                    list.appendChild(c);
+
+                    const imgWrap = document.createElement("div"); imgWrap.className = "card-img-wrap";
+                    const im = document.createElement("img"); im.src = it.image_url; im.alt = it.ocr_text || ""; im.loading = "lazy";
+                    imgWrap.appendChild(im); card.appendChild(imgWrap);
+
+                    const userBar = document.createElement("div"); userBar.className = "card-user-bar";
+                    const leftActs = document.createElement("div"); leftActs.className = "action-group";
+                    const likeBtn = document.createElement("button"); likeBtn.type = "button"; likeBtn.className = "act-btn" + (it.user_liked ? " liked" : "");
+                    likeBtn.innerHTML = `${SVG.heart}<span>${it.likes_count || 0}</span>`;
+                    likeBtn.onclick = async () => {
+                        const r = await rpc("rpc_toggle_pasek_like", { p_pasek_id: it.id });
+                        if (r && !r.error) { it.user_liked = Boolean(r.liked); it.likes_count = Number(r.likes_count || 0); likeBtn.classList.toggle("liked", it.user_liked); likeBtn.querySelector("span").textContent = it.likes_count; }
+                    };
+                    const commBtn = document.createElement("button"); commBtn.type = "button"; commBtn.className = "act-btn"; commBtn.dataset.commBtnId = it.id;
+                    commBtn.title = "Komentarze"; commBtn.setAttribute("aria-label", "Komentarze");
+                    commBtn.innerHTML = `${SVG.comment}<span class="act-lbl-hide-sm">Komentarze</span><span class="comm-cnt">${it.comments_count || 0}</span>`;
+                    commBtn.onclick = () => openCommentsModal(it);
+                    leftActs.append(likeBtn, commBtn);
+
+                    const rightActs = document.createElement("div"); rightActs.className = "action-group";
+                    const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "act-btn act-icon-only-sm";
+                    copyBtn.title = "Kopiuj tekst"; copyBtn.setAttribute("aria-label", "Kopiuj tekst");
+                    copyBtn.innerHTML = `${SVG.copy}<span class="act-lbl-hide-sm">Kopiuj tekst</span>`;
+                    copyBtn.onclick = () => copyTextWithFeedback(it.ocr_text || "", copyBtn);
+
+                    const dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "act-btn act-icon-only-sm";
+                    dlBtn.title = "Pobierz"; dlBtn.setAttribute("aria-label", "Pobierz");
+                    dlBtn.innerHTML = `${SVG.download}<span class="act-lbl-hide-sm">Pobierz</span>`;
+                    dlBtn.onclick = async () => {
+                        const b = await fetch(it.image_url).then(r => r.blob());
+                        const u = URL.createObjectURL(b); const a = document.createElement("a");
+                        a.href = u; a.download = it.image_filename || `pasek_${it.id}.webp`;
+                        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+                    };
+                    rightActs.append(copyBtn, dlBtn);
+                    userBar.append(leftActs, rightActs); card.appendChild(userBar);
+
+                    if (IS_ADMIN) {
+                        const admBar = document.createElement("div"); admBar.className = "card-admin-bar";
+                        const c1 = document.createElement("div"); c1.className = "adm-cluster";
+                        const ocrB = document.createElement("button"); ocrB.type = "button"; ocrB.className = "act-btn"; ocrB.textContent = "Edytuj OCR";
+                        ocrB.onclick = () => { const op = ocrEditorBox.classList.toggle("open"); if (op) { const t = ocrEditorBox.querySelector("textarea"); t.style.height = "auto"; t.style.height = Math.max(76, t.scrollHeight + 6) + "px"; t.focus(); } };
+                        const postB = document.createElement("a"); postB.className = "act-btn"; postB.href = `./news.html?attach_pasek=${it.id}`; postB.textContent = "Post";
+                        const tplB = document.createElement("a"); tplB.className = "act-btn"; tplB.href = `./ocr-templates.html?pasek_id=${it.id}`; tplB.textContent = "Wzorzec";
+                        const prgB = document.createElement("button"); prgB.type = "button"; prgB.className = "act-btn"; prgB.textContent = "Program"; prgB.onclick = () => openProgAssignModal(it);
+                        c1.append(ocrB, postB, tplB, prgB);
+
+                        const c2 = document.createElement("div"); c2.className = "adm-cluster";
+                        const detB = document.createElement("button"); detB.type = "button"; detB.className = "act-btn btn-danger-hover"; detB.textContent = "Nie należy do zestawu";
+                        detB.onclick = async () => {
+                            if (!confirm("Wypiąć ten pasek do nowej osobnej grupy?")) return;
+                            detB.disabled = true;
+                            const r = await rpc("rpc_admin_detach_pasek", { p_pasek_id: it.id });
+                            if (r && r.ok) { items = items.filter(x => x.id !== it.id); renderAll(); addDetachedEditorCard(it, r.new_group_hash); }
+                            else { detB.disabled = false; alert((r && (r.error || r.message)) || ("Błąd wypinania: " + JSON.stringify(r))); }
+                        };
+                        c2.appendChild(detB);
+                        admBar.append(c1, c2); card.appendChild(admBar);
+                    }
+                    listEl.appendChild(card);
                 });
+
+                hydrateTags(shown);
             }
+
+            dateIn.onchange = () => { currentDate = dateIn.value; updateQuickDates(); renderAll(); };
+            sortSelect.onchange = () => { currentSort = sortSelect.value; renderAll(); };
+            btnToday.onclick = () => { currentDate = fmtDate(0); dateIn.value = currentDate; updateQuickDates(); renderAll(); };
+            btnYesterday.onclick = () => { currentDate = fmtDate(-1); dateIn.value = currentDate; updateQuickDates(); renderAll(); };
+            btnAllDays.onclick = () => { currentDate = ""; dateIn.value = ""; updateQuickDates(); renderAll(); };
+
+            updateQuickDates();
             renderAll();
         })();
     </script>
