@@ -177,6 +177,21 @@
             color: var(--muted);
         }
         .rail-divider { height: 1px; background: var(--border); margin: 2px 0; }
+        .rail-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .rail-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .rail-box.collapsed .rail-body { display: none; }
+        .rail-box.collapsed .summary-chevron { transform: rotate(-90deg); }
 
         /* UNIFIED FORM CONTROLS & BUTTONS */
         .field-input, .field-select {
@@ -586,12 +601,35 @@
             }
         }
         @media (max-width: 680px) {
-            .header-inner { padding: 10px 14px; }
-            .page-shell { padding: 12px 12px 40px; }
-            .tool-rail { grid-template-columns: 1fr; }
-            .pagination-wrap { justify-content: center; }
+            .header-inner { padding: 10px 12px; }
+            .page-shell { padding: 10px 10px 36px; gap: 10px; }
+            .tool-rail { grid-template-columns: 1fr; gap: 8px; }
+            .rail-box { padding: 10px 12px; }
+            .feed { gap: 10px; }
+            .card-header { padding: 6px 9px; gap: 5px; }
+            .card-meta, .card-badges { gap: 5px; }
+            .card-time { font-size: 11.5px; }
+            .meta-link, .prog-tag-pill, .meta-tag { font-size: 10.5px; padding: 1.5px 6px; }
+
+            /* Gęste, kompaktowe przyciski przy paskach na telefonie */
+            .card-user-bar { padding: 5px 8px; gap: 4px; }
+            .card-admin-bar {
+                padding: 5px 8px;
+                gap: 4px;
+                flex-direction: row;
+                align-items: center;
+                justify-content: flex-start;
+            }
+            .action-group, .adm-cluster { gap: 3px; }
+            .adm-lbl { display: none; }
+            .act-btn { padding: 4px 6px; font-size: 11px; gap: 3px; border-radius: 4px; }
+            .act-btn svg { width: 14px; height: 14px; }
+            .act-lbl-hide-sm { display: none; }
+            .act-icon-only-sm { padding: 4px 6px; min-width: 28px; justify-content: center; }
+            .type-opt-btn { padding: 3px 6px; font-size: 10.5px; }
+
+            .pagination-wrap { justify-content: center; padding: 10px; }
             .pg-jump { margin-left: 0; padding-left: 0; border-left: none; }
-            .card-admin-bar { flex-direction: column; align-items: flex-start; }
             .c-children { margin-left: 8px; padding-left: 8px; }
             .status-chip-hide-sm { display: none; }
         }
@@ -650,52 +688,63 @@
         </main>
 
         <!-- PRAWA KOLUMNA NARZĘDZI (STICKY NA KOMPUTERZE) -->
-        <aside class="tool-rail" id="toolRail">
+<aside class="tool-rail" id="toolRail">
             <section class="rail-box rail-box-admin" id="adminBar">
-                <div class="rail-title">Administracja</div>
-                <div class="admin-tabs-col">
-                    <button type="button" class="btn btn-full btn-active" id="tabApproved"><span>Opublikowane</span></button>
-                    <button type="button" class="btn btn-full" id="tabPending"><span>Oczekujące</span><span class="btn-count" id="pendingTabCount">0</span></button>
-                    <button type="button" class="btn btn-full" id="tabRejected"><span>Odrzucone</span><span class="btn-count" id="rejectedTabCount">0</span></button>
-                    <button type="button" class="btn btn-full" id="tabSuggestions"><span>Sugestie połączenia</span><span class="btn-count" id="suggTabCount">0</span></button>
+                <div class="rail-head" id="adminRailHead" title="Rozwiń lub zwiń panel administracji">
+                    <div class="rail-title">Administracja</div>
+                    <button type="button" class="summary-chevron" id="adminRailToggle" aria-label="Zwiń lub rozwiń administrację">&#9662;</button>
                 </div>
-                <div class="rail-divider"></div>
-                <button type="button" id="modToggleBtn" class="btn btn-center">Moderacja: ...</button>
-                <button type="button" id="mergeModeBtn" class="btn btn-center">Łącz paski</button>
+                <div class="rail-body">
+                    <div class="admin-tabs-col">
+                        <button type="button" class="btn btn-full btn-active" id="tabApproved"><span>Opublikowane</span></button>
+                        <button type="button" class="btn btn-full" id="tabPending"><span>Oczekujące</span><span class="btn-count" id="pendingTabCount">0</span></button>
+                        <button type="button" class="btn btn-full" id="tabRejected"><span>Odrzucone</span><span class="btn-count" id="rejectedTabCount">0</span></button>
+                        <button type="button" class="btn btn-full" id="tabSuggestions"><span>Sugestie połączenia</span><span class="btn-count" id="suggTabCount">0</span></button>
+                    </div>
+                    <div class="rail-divider"></div>
+                    <button type="button" id="modToggleBtn" class="btn btn-center">Moderacja: ...</button>
+                    <button type="button" id="mergeModeBtn" class="btn btn-center">Łącz paski</button>
+                    <a href="./review.html" class="btn btn-center">Szybka edycja OCR</a>
+                </div>
             </section>
 
             <section class="rail-box" id="mainToolbar">
-                <div class="rail-title">Wyszukiwanie</div>
-                <input type="search" id="searchInput" class="field-input" placeholder="Szukaj w treści pasków...">
-                <input type="date" id="dateInput" class="field-input field-date" aria-label="Wybierz dzień">
-                <div class="seg-row">
-                    <button type="button" class="btn btn-sm" id="btnToday">Dzisiaj</button>
-                    <button type="button" class="btn btn-sm" id="btnYesterday">Wczoraj</button>
-                    <button type="button" class="btn btn-sm btn-active" id="btnAllDays">Wszystkie</button>
+                <div class="rail-head" id="searchRailHead" title="Rozwiń lub zwiń wyszukiwanie i filtry">
+                    <div class="rail-title">Wyszukiwanie</div>
+                    <button type="button" class="summary-chevron" id="searchRailToggle" aria-label="Zwiń lub rozwiń wyszukiwanie">&#9662;</button>
                 </div>
-                <div class="rail-divider"></div>
-                <div class="rail-title">Sortowanie i program</div>
-                <select id="sortSelect" class="field-select" aria-label="Sortowanie">
-                    <option value="newest">Najnowsze</option>
-                    <option value="likes_desc">Najwięcej polubień</option>
-                    <option value="likes_asc">Najmniej polubień</option>
-                    <option value="occurrences_desc">Najczęściej powtarzane</option>
-                </select>
-                <select id="programFilterSelect" class="field-select" aria-label="Filtruj wg programu TV">
-                    <option value="">Wszystkie programy</option>
-                </select>
-                <div class="rail-divider"></div>
-                <div class="rail-title">Widoczność</div>
-                <label class="chk-row"><span>Ukryj podpisy osób</span><input type="checkbox" id="hidePersonChk"></label>
-                <label class="chk-row"><span>Ukryj autorów</span><input type="checkbox" id="hideAuthorChk"></label>
-                <label class="chk-row"><span>Ukryj wiadomości</span><input type="checkbox" id="hideNewsChk"></label>
-                <label class="chk-row" title="Pokazuje każdy pasek tylko raz"><span>Ukryj powtarzające się</span><input type="checkbox" id="hideDupChk"></label>
-                <div class="rail-divider"></div>
-                <button type="button" class="btn btn-center" id="compModeBtn">Generator kompilacji</button>
-                <label class="switch-row">
-                    <span>Auto-odświeżanie (15s)</span>
-                    <span class="switch"><input type="checkbox" id="liveToggle" checked><span class="slider"></span></span>
-                </label>
+                <div class="rail-body">
+                    <input type="search" id="searchInput" class="field-input" placeholder="Szukaj w treści pasków...">
+                    <input type="date" id="dateInput" class="field-input field-date" aria-label="Wybierz dzień">
+                    <div class="seg-row">
+                        <button type="button" class="btn btn-sm" id="btnToday">Dzisiaj</button>
+                        <button type="button" class="btn btn-sm" id="btnYesterday">Wczoraj</button>
+                        <button type="button" class="btn btn-sm btn-active" id="btnAllDays">Wszystkie</button>
+                    </div>
+                    <div class="rail-divider"></div>
+                    <div class="rail-title">Sortowanie i program</div>
+                    <select id="sortSelect" class="field-select" aria-label="Sortowanie">
+                        <option value="newest">Najnowsze</option>
+                        <option value="likes_desc">Najwięcej polubień</option>
+                        <option value="likes_asc">Najmniej polubień</option>
+                        <option value="occurrences_desc">Najczęściej powtarzane</option>
+                    </select>
+                    <select id="programFilterSelect" class="field-select" aria-label="Filtruj wg programu TV">
+                        <option value="">Wszystkie programy</option>
+                    </select>
+                    <div class="rail-divider"></div>
+                    <div class="rail-title">Widoczność</div>
+                    <label class="chk-row"><span>Ukryj podpisy osób</span><input type="checkbox" id="hidePersonChk"></label>
+                    <label class="chk-row"><span>Ukryj autorów</span><input type="checkbox" id="hideAuthorChk"></label>
+                    <label class="chk-row"><span>Ukryj wiadomości</span><input type="checkbox" id="hideNewsChk"></label>
+                    <label class="chk-row" title="Pokazuje każdy pasek tylko raz"><span>Ukryj powtarzające się</span><input type="checkbox" id="hideDupChk"></label>
+                    <div class="rail-divider"></div>
+                    <button type="button" class="btn btn-center" id="compModeBtn">Generator kompilacji</button>
+                    <label class="switch-row">
+                        <span>Auto-odświeżanie (15s)</span>
+                        <span class="switch"><input type="checkbox" id="liveToggle" checked><span class="slider"></span></span>
+                    </label>
+                </div>
             </section>
         </aside>
     </div>
@@ -862,6 +911,18 @@
                 const isC = summaryCard.classList.toggle("collapsed");
                 localStorage.setItem("paski_summary_collapsed", isC ? "1" : "0");
             };
+            const adminRailHead = document.getElementById("adminRailHead");
+            const searchRailHead = document.getElementById("searchRailHead");
+            if (localStorage.getItem("paski_admin_rail_collapsed") === "1") adminBar.classList.add("collapsed");
+            if (localStorage.getItem("paski_search_rail_collapsed") === "1") mainToolbar.classList.add("collapsed");
+            if (adminRailHead) adminRailHead.onclick = () => {
+                const c = adminBar.classList.toggle("collapsed");
+                localStorage.setItem("paski_admin_rail_collapsed", c ? "1" : "0");
+            };
+            if (searchRailHead) searchRailHead.onclick = () => {
+                const c = mainToolbar.classList.toggle("collapsed");
+                localStorage.setItem("paski_search_rail_collapsed", c ? "1" : "0");
+            };
 
             hidePersonChk.checked = localStorage.getItem("paski_hide_person") !== "0";
             hideAuthorChk.checked = localStorage.getItem("paski_hide_author") !== "0";
@@ -985,7 +1046,7 @@
                 tabRejected.classList.toggle("btn-active", currentStatus === "rejected");
                 tabSuggestions.classList.toggle("btn-active", currentStatus === "suggestions");
                 const isSugg = currentStatus === "suggestions";
-                mainToolbar.style.display = isSugg ? "none" : "flex";
+                mainToolbar.style.display = isSugg ? "none" : "";
                 paginationWrap.style.display = isSugg ? "none" : "flex";
             }
             function updateActiveProgramBar() {
@@ -1003,10 +1064,11 @@
 
             function copyTextWithFeedback(text, btnEl) {
                 navigator.clipboard?.writeText(text).then(() => {
-                    const orig = btnEl.innerHTML;
-                    btnEl.textContent = "Skopiowano";
+                    const lbl = btnEl.querySelector(".act-lbl-hide-sm");
+                    const orig = lbl ? lbl.textContent : "";
+                    if (lbl) lbl.textContent = "Skopiowano";
                     btnEl.classList.add("copied");
-                    setTimeout(() => { btnEl.innerHTML = orig; btnEl.classList.remove("copied"); }, 1400);
+                    setTimeout(() => { if (lbl) lbl.textContent = orig; btnEl.classList.remove("copied"); }, 1400);
                 }).catch(() => {});
             }
 
@@ -1252,17 +1314,20 @@
                     if (r && !r.error) { likeBtn.classList.toggle("liked", Boolean(r.liked)); likeBtn.querySelector("span").textContent = r.likes_count; }
                 };
                 const commBtn = document.createElement("button"); commBtn.type = "button"; commBtn.className = "act-btn"; commBtn.dataset.commBtnId = item.id;
-                commBtn.innerHTML = `${SVG.comment}<span>Komentarze (${item.comments_count || 0})</span>`;
+                commBtn.title = "Komentarze"; commBtn.setAttribute("aria-label", "Komentarze");
+                commBtn.innerHTML = `${SVG.comment}<span class="act-lbl-hide-sm">Komentarze</span><span class="comm-cnt">${item.comments_count || 0}</span>`;
                 commBtn.onclick = () => openCommentsModal(item);
                 leftActs.append(likeBtn, commBtn);
 
                 const rightActs = document.createElement("div"); rightActs.className = "action-group";
-                const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "act-btn";
-                copyBtn.innerHTML = `${SVG.copy}<span>Kopiuj tekst</span>`;
+                const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "act-btn act-icon-only-sm";
+                copyBtn.title = "Kopiuj tekst"; copyBtn.setAttribute("aria-label", "Kopiuj tekst");
+                copyBtn.innerHTML = `${SVG.copy}<span class="act-lbl-hide-sm">Kopiuj tekst</span>`;
                 copyBtn.onclick = () => copyTextWithFeedback(item.ocr_text, copyBtn);
 
-                const dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "act-btn";
-                dlBtn.innerHTML = `${SVG.download}<span>Pobierz</span>`;
+                const dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "act-btn act-icon-only-sm";
+                dlBtn.title = "Pobierz"; dlBtn.setAttribute("aria-label", "Pobierz");
+                dlBtn.innerHTML = `${SVG.download}<span class="act-lbl-hide-sm">Pobierz</span>`;
                 dlBtn.onclick = async () => {
                     const b = await fetch(item.image_url).then(r => r.blob());
                     const u = URL.createObjectURL(b);
@@ -1326,17 +1391,6 @@
                         rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); item.status = "rejected"; if (onMutate) onMutate("status", "rejected"); else card.remove(); refreshStats(); };
                         modCluster.appendChild(rb);
                     }
-                    const db = document.createElement("button"); db.type = "button"; db.className = "act-btn btn-danger-hover"; db.textContent = "Usuń";
-                    db.onclick = async () => {
-                        if (!confirm("Usunąć ten pasek trwale?")) return;
-                        await rpc("rpc_admin_delete_pasek", { p_pasek_id: item.id });
-                        selectedIds = selectedIds.filter(x => x !== item.id); saveSelection();
-                        mergeIds = mergeIds.filter(x => x !== item.id); saveMergeSelection();
-                        lastLoadedItems = lastLoadedItems.filter(x => x.id !== item.id);
-                        if (onMutate) onMutate("delete"); else card.remove();
-                        refreshStats();
-                    };
-                    modCluster.appendChild(db);
 
                     adminCardBar.append(typeCluster, toolsCluster, modCluster);
                     card.appendChild(adminCardBar);
