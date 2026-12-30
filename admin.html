@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Konsola Administratora — Paski Republiki</title>
+<script src="./auto-tagger.js?v=2" defer></script>
 <script src="./config.js"></script>
 <style>
 :root {
@@ -482,6 +483,38 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
                 <div class="card-head">
                     <div>
                         <div class="card-title">📺 Programy TV i automatyczne tagowanie</div>
+                        <div class="card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Wymuszone skanowanie okresu (przypisywanie do programów)</div>
+                        <div class="card-desc">Kolejkuje paski z wybranego zakresu dat i natychmiast uruchamia automatyczne dopasowanie w przeglądarce. Ręczne przypisania oraz wykluczenia pozostają nienaruszone.</div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                    <button type="button" class="btn btn-sm" data-adm-fs="0">Dzisiaj</button>
+                    <button type="button" class="btn btn-sm" data-adm-fs="3">Ostatnie 3 dni</button>
+                    <button type="button" class="btn btn-sm" data-adm-fs="7">Ostatnie 7 dni</button>
+                    <button type="button" class="btn btn-sm" data-adm-fs="30">Ostatnie 30 dni</button>
+                    <button type="button" class="btn btn-sm" data-adm-fs="all">Cały okres</button>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;">
+                    <div>
+                        <label style="display:block;font-size:11.5px;color:var(--muted-2);font-weight:600;margin-bottom:5px;">Data od</label>
+                        <input type="date" id="admFsFrom" class="input" style="width:100%;color-scheme:dark;">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:11.5px;color:var(--muted-2);font-weight:600;margin-bottom:5px;">Data do (puste = do teraz)</label>
+                        <input type="date" id="admFsTo" class="input" style="width:100%;color-scheme:dark;">
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                    <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
+                        <input type="checkbox" id="admFsOnlyUntagged" checked> Tylko paski bez przypisanego jeszcze programu
+                    </label>
+                    <button type="button" class="btn btn-blue" id="admFsStartBtn">Uruchom skanowanie</button>
+                </div>
+                <div id="admFsStatus" style="margin-top:10px;font-size:12.5px;color:var(--muted-2);"></div>
+            </div>
                         <div class="card-desc">Zdefiniuj programy po charakterystycznych grafikach z pasków, przypisz archiwum i zarządzaj ręcznie</div>
                     </div>
                     <a class="btn btn-blue" href="./programs.html">+ Otwórz studio programów</a>
@@ -489,6 +522,7 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
                 <div id="programsSummaryList" style="display:flex;flex-direction:column;gap:8px;">Ładowanie...</div>
             </div>
         </section>
+        
 
         <!-- 6. PROJEKTANT GRAFIK -->
         <section class="view" id="view-graphics">
@@ -894,6 +928,65 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             });
         } catch (e) { gfxBox.textContent = "Uruchom migrację SQL dla projektanta grafik."; }
     }
+    // WYMUSZONE SKANOWANIE OKRESU (PROGRAMY TV)
+    const admFsFrom = document.getElementById("admFsFrom");
+    const admFsTo = document.getElementById("admFsTo");
+    const admFsOnlyUntagged = document.getElementById("admFsOnlyUntagged");
+    const admFsStatus = document.getElementById("admFsStatus");
+    const admFsStartBtn = document.getElementById("admFsStartBtn");
+
+    function isoLocalOffset(days) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() + days);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    if (admFsFrom) admFsFrom.value = isoLocalOffset(-3);
+
+    document.querySelectorAll("[data-adm-fs]").forEach(b => {
+        b.onclick = () => {
+            const v = b.dataset.admFs;
+            if (v === "all") { admFsFrom.value = ""; admFsTo.value = ""; }
+            else { admFsFrom.value = isoLocalOffset(-parseInt(v, 10)); admFsTo.value = ""; }
+        };
+    });
+
+    if (admFsStartBtn) {
+        admFsStartBtn.onclick = async () => {
+            admFsStartBtn.disabled = true;
+            admFsStatus.style.color = "#93c5fd";
+            admFsStatus.textContent = "Kolejkowanie pasków z wybranego zakresu...";
+            try {
+                const r = await rpc("rpc_admin_reset_programs_checked_range", {
+                    p_date_from: admFsFrom.value || "",
+                    p_date_to: admFsTo.value || "",
+                    p_only_untagged: admFsOnlyUntagged.checked
+                });
+                if (!r || !r.ok) {
+                    admFsStatus.style.color = "#fca5a5";
+                    admFsStatus.textContent = "Błąd: " + ((r && r.error) || "nieznany");
+                    return;
+                }
+                if (!r.queued) {
+                    admFsStatus.style.color = "#fcd34d";
+                    admFsStatus.textContent = "Brak pasków do ponownego sprawdzenia w tym zakresie.";
+                    return;
+                }
+                admFsStatus.style.color = "#86efac";
+                admFsStatus.textContent = `Zakolejkowano ${r.queued} pasków — skanowanie uruchomione w tle.`;
+                toast(`Zakolejkowano ${r.queued} pasków do przypisania.`);
+                if (window.runAutoProgramTagger) {
+                    setTimeout(() => window.runAutoProgramTagger({ forcePrograms: true }), 150);
+                }
+            } catch (err) {
+                admFsStatus.style.color = "#fca5a5";
+                admFsStatus.textContent = "Błąd: " + (err.message || err);
+            } finally {
+                admFsStartBtn.disabled = false;
+            }
+        };
+    }
+
+    window.addEventListener("paski:programs-tagged", () => { loadSecondaryLists(); });
 
     async function refreshAll() {
         try {
