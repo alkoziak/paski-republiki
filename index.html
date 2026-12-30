@@ -1763,7 +1763,7 @@ if (currentProgramId) {
                 setInterval(runBackgroundSimilarityScan, 90000);
             }
             saveSelection(); saveMergeSelection(); updateQuickButtons(); updateAdminTabs(); loadProgramsFilter(); refreshStats(); loadPage(1);
-        })();
+        
         // ==========================================
             // MODAL: RĘCZNE PRZYPISANIE PASKA DO PROGRAMU
             // ==========================================
@@ -1932,6 +1932,7 @@ if (currentProgramId) {
                     forceScanModal.classList.remove("open");
                 }
             });
+            })();
     </script>
 </body>
 </html>
