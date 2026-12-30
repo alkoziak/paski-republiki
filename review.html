@@ -4,95 +4,441 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <script src="./auto-tagger.js?v=2" defer></script>
-    <title>Szybka Edycja OCR — Paski Republiki</title>
+    <title>Edycja OCR — Paski Republiki</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <script src="./config.js"></script>
+    <script src="./auto-tagger.js?v=2" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
     <style>
-        :root { --bg: #090b10; --card: #131824; --border: #232b3d; --text: #f8fafc; --muted: #94a3b8; --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; --purple: #9333ea; }
+        :root {
+            --bg: #080a0f;
+            --surface: #0e1118;
+            --surface-2: #141821;
+            --surface-3: #1b212d;
+            --input: #0a0d13;
+            --border: #202632;
+            --border-strong: #323b4d;
+            --text: #eef2f6;
+            --text-2: #b4becd;
+            --muted: #7b8698;
+            --accent: #dc2626;
+            --live: #22c55e;
+            --radius: 8px;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-        .topbar { background: #0f131c; border-bottom: 2px solid var(--red); padding: 11px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-        .btn { background: #1b2232; border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 8px; text-decoration: none; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; white-space: nowrap; }
-        .btn:hover:not(:disabled) { border-color: #475569; background: #242e42; }
-        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-        .btn-fast { background: rgba(14,165,233,0.18); border-color: rgba(56,189,248,0.6); color: #bae6fd; }
-        .btn-paddle { background: rgba(16,185,129,0.20); border-color: rgba(52,211,153,0.6); color: #a7f3d0; }
-        .btn-ai { background: rgba(147,51,234,0.24); border-color: rgba(192,132,252,0.65); color: #f3e8ff; }
-        .btn-key-ok { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.5); color: #86efac; }
-        .btn-key-miss { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.55); color: #fde68a; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
 
-        .main { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 12px; }
-        .meta-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+        /* HEADER */
+        .topbar {
+            background: rgba(10, 12, 18, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .topbar-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 15.5px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .brand-mark { width: 3px; height: 18px; background: var(--accent); border-radius: 1px; }
+        .brand-sep { color: var(--border-strong); font-weight: 400; }
+        .brand-sub { font-size: 14px; font-weight: 500; color: var(--text-2); }
+        .topbar-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 12px;
+            color: var(--text-2);
+            font-variant-numeric: tabular-nums;
+            text-decoration: none;
+        }
+        .status-chip strong { color: var(--text); }
+
+        /* BUTTONS & CONTROLS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-2);
+            font-size: 12.5px;
+            font-weight: 500;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.14s, border-color 0.14s, color 0.14s;
+            white-space: nowrap;
+        }
+        .btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); color: var(--text); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-primary {
+            background: var(--text);
+            border-color: var(--text);
+            color: #0b0e14;
+            font-weight: 600;
+        }
+        .btn-primary:hover:not(:disabled) { background: #dbe3ee; border-color: #dbe3ee; color: #0b0e14; }
+        .btn-strong { border-color: var(--border-strong); color: var(--text); font-weight: 600; }
+        .btn-key-ok { color: #a7d7b8; border-color: rgba(34, 197, 94, 0.35); }
+        .btn-key-miss { color: #e6c68a; border-color: rgba(217, 119, 6, 0.4); }
+        .ctrl-select {
+            background: var(--input);
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            padding: 6.5px 9px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+        .ctrl-select:focus { border-color: var(--border-strong); }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            max-width: 1320px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 18px 20px 136px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .meta-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12.5px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
         .meta-bar strong { color: var(--text); }
-        .slide-status-pill { padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #1e293b; color: #cbd5e1; }
-        .slide-status-pill.approved { background: rgba(34,197,94,0.2); color: #86efac; }
-        .slide-status-pill.pending { background: rgba(59,130,246,0.2); color: #93c5fd; }
-        .slide-status-pill.rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
-        .slide-status-pill.skipped { background: rgba(245,158,11,0.18); color: #fcd34d; }
-        .tpl-count-pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(14,165,233,0.16); border: 1px solid rgba(56,189,248,0.38); color: #7dd3fc; text-decoration: none; }
-        .ctrl-select { background: #0c111b; border: 1px solid var(--border); color: #e2e8f0; padding: 7px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; outline: none; cursor: pointer; }
+        .slide-state {
+            padding: 3px 9px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-2);
+        }
+        .slide-state.approved { color: #a7d7b8; border-color: rgba(34, 197, 94, 0.35); }
+        .slide-state.pending { color: #e6c68a; border-color: rgba(217, 119, 6, 0.4); }
+        .slide-state.rejected { color: #e8a8a8; border-color: rgba(220, 38, 38, 0.4); }
+        .slide-state.skipped { color: var(--text-2); border-color: var(--border-strong); }
 
-        .img-stage { position: relative; width: 100%; background: #04060a; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
+        /* IMAGE STAGE */
+        .img-stage {
+            position: relative;
+            width: 100%;
+            background: #040508;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: border-color 0.18s;
+        }
         .img-stage img { width: 100%; height: auto; display: block; }
-        .img-stage.scanning { border-color: #38bdf8; box-shadow: 0 0 24px rgba(56,189,248,0.35); }
-        .scan-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; background: rgba(14,165,233,0.08); }
+        .img-stage.scanning { border-color: var(--text-2); }
+        .scan-overlay {
+            position: absolute; inset: 0; pointer-events: none; opacity: 0;
+            transition: opacity 0.15s; background: rgba(255, 255, 255, 0.04);
+        }
         .img-stage.scanning .scan-overlay { opacity: 1; }
-        .scan-beam { position: absolute; top: 0; bottom: 0; width: 18%; background: linear-gradient(90deg, transparent, rgba(56,189,248,0.6), rgba(255,255,255,0.7), rgba(168,85,247,0.55), transparent); filter: blur(1px); transform: translateX(-120%); }
-        .img-stage.scanning .scan-beam { animation: scanSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-        @keyframes scanSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(720%); } }
-        .ocr-spinner { width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); border-top-color: #38bdf8; display: inline-block; animation: spin 0.55s linear infinite; }
+        .scan-beam {
+            position: absolute; top: 0; bottom: 0; width: 14%;
+            background: linear-gradient(90deg, transparent, rgba(238, 242, 246, 0.35), transparent);
+            transform: translateX(-120%);
+        }
+        .img-stage.scanning .scan-beam { animation: scanSweep 0.7s linear infinite; }
+        @keyframes scanSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(800%); } }
+        .ocr-spinner {
+            width: 12px; height: 12px; border-radius: 50%;
+            border: 1.5px solid var(--border-strong);
+            border-top-color: var(--text);
+            display: inline-block;
+            animation: spin 0.55s linear infinite;
+        }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .editor-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
-        .ocr-ta { width: 100%; min-height: 92px; background: #0a0d15; border: 2px solid #3b4760; border-radius: 10px; color: #fff; padding: 12px 14px; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.45; resize: vertical; outline: none; }
-        .ocr-ta:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.18); }
+        /* EDITOR CARD */
+        .editor-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .ocr-ta {
+            width: 100%;
+            min-height: 92px;
+            background: var(--input);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            color: var(--text);
+            padding: 12px 14px;
+            font-size: 18px;
+            font-weight: 600;
+            font-family: inherit;
+            line-height: 1.45;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.14s;
+        }
+        .ocr-ta:focus { border-color: var(--text-2); }
+        .ocr-status-line {
+            font-size: 12px;
+            color: var(--muted);
+            min-height: 17px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+        }
+        .ocr-status-line.ok { color: #a7d7b8; }
+        .ocr-status-line.err { color: #e8a8a8; }
 
-        .ocr-status-line { font-size: 12px; color: #93c5fd; min-height: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .ocr-status-line.ok { color: #86efac; }
-        .ocr-status-line.err { color: #fca5a5; }
-        .ocr-debug-preview { display: none; padding: 10px; background: #06090f; border: 1px dashed #334155; border-radius: 8px; }
+        .ocr-debug-preview {
+            display: none;
+            padding: 10px;
+            background: var(--input);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
         .ocr-debug-preview.open { display: block; }
         .ocr-debug-preview img { max-width: 100%; height: auto; display: block; border-radius: 4px; background: #fff; }
 
+        /* CLEAN 2-ROW TOOLBAR */
         .panel-row {
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-            gap: 8px; padding: 9px 11px; background: #0c1018; border: 1px solid #1e2636; border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--input);
+            border: 1px solid var(--border);
+            border-radius: 6px;
         }
         .panel-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-        .sec-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin-right: 4px; }
-        .type-seg { display: inline-flex; background: #070a10; border: 1px solid #1f293d; border-radius: 8px; padding: 2px; gap: 2px; }
-        .pill-btn { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
-        .pill-btn.active-news { background: rgba(37,99,235,0.28); border-color: #3b82f6; color: #bfdbfe; }
-        .pill-btn.active-person { background: rgba(245,158,11,0.28); border-color: var(--amber); color: #fde68a; }
-        .pill-btn.active-author { background: rgba(168,85,247,0.28); border-color: #a855f7; color: #e9d5ff; }
+        .sec-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-right: 4px;
+        }
+        .type-seg {
+            display: inline-flex;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            background: var(--bg);
+        }
+        .pill-btn {
+            background: transparent;
+            border: none;
+            border-right: 1px solid var(--border);
+            color: var(--muted);
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.14s, color 0.14s;
+        }
+        .pill-btn:last-child { border-right: none; }
+        .pill-btn:hover { color: var(--text); background: var(--surface-2); }
+        .pill-btn.active-type { background: var(--surface-3); color: var(--text); font-weight: 600; }
+
         .hint-inline { font-size: 11.5px; color: var(--muted); }
+        .hint-inline strong { color: var(--text-2); font-weight: 600; }
 
-        .action-dock { position: fixed; bottom: 0; left: 0; right: 0; background: #0f131c; border-top: 2px solid var(--border); padding: 12px 16px; z-index: 40; box-shadow: 0 -8px 26px rgba(0,0,0,0.45); }
-        .dock-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
-        .act-lg { flex: 1 1 140px; max-width: 250px; padding: 12px 14px; border: none; border-radius: 10px; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: opacity 0.15s, transform 0.08s; }
-        .act-lg:active:not(:disabled) { transform: scale(0.98); }
-        .act-lg:disabled { opacity: 0.4; cursor: not-allowed; }
-        .act-nav { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; flex: 0 1 120px; }
-        .act-approve { background: #16a34a; color: #fff; flex: 1 1 220px; max-width: 300px; }
-        .act-mod { background: #1d4ed8; color: #fff; }
-        .act-reject { background: #b91c1c; color: #fff; }
-        .done-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 48px 20px; text-align: center; }
+        /* LARGE, RESTRAINED BOTTOM ACTION DOCK */
+        .action-dock {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(10, 12, 18, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-strong);
+            padding: 12px 20px;
+            z-index: 40;
+        }
+        .dock-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 140px minmax(220px, 1.8fr) minmax(150px, 1fr) minmax(150px, 1fr) 140px;
+            gap: 10px;
+            align-items: stretch;
+        }
+        .act-lg {
+            min-height: 54px;
+            padding: 12px 16px;
+            border-radius: 7px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 14.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.14s, border-color 0.14s, color 0.14s, opacity 0.14s;
+        }
+        .act-lg:hover:not(:disabled) { background: var(--surface-3); border-color: #465269; }
+        .act-lg:disabled { opacity: 0.38; cursor: not-allowed; }
+        .act-approve {
+            background: var(--text);
+            border-color: var(--text);
+            color: #080a0f;
+            font-weight: 700;
+        }
+        .act-approve:hover:not(:disabled) { background: #dbe3ee; border-color: #dbe3ee; color: #080a0f; }
+        .act-mod {
+            background: var(--surface-2);
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+        .act-reject {
+            background: rgba(220, 38, 38, 0.08);
+            border-color: rgba(220, 38, 38, 0.42);
+            color: #efb0b0;
+        }
+        .act-reject:hover:not(:disabled) {
+            background: rgba(220, 38, 38, 0.2);
+            border-color: rgba(220, 38, 38, 0.7);
+            color: #fff;
+        }
+        .act-nav {
+            background: var(--surface);
+            border-color: var(--border);
+            color: var(--text-2);
+        }
 
-        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .done-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 52px 20px;
+            text-align: center;
+        }
+
+        /* MODAL */
+        .modal-bg {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+            z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px;
+        }
         .modal-bg.open { display: flex; }
-        .modal-card { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--purple); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-        .modal-input { width: 100%; background: #0a0d15; border: 1px solid #3b4760; border-radius: 8px; color: #fff; padding: 10px 12px; font-size: 13.5px; outline: none; }
+        .modal-card {
+            width: 100%; max-width: 460px;
+            background: var(--surface); border: 1px solid var(--border-strong);
+            border-radius: 10px; padding: 20px;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .modal-input {
+            width: 100%; background: var(--input); border: 1px solid var(--border-strong);
+            border-radius: 6px; color: var(--text); padding: 10px 12px; font-size: 13.5px; outline: none;
+        }
+
+        /* RESPONSIVE: TABLET & MOBILE */
+        @media (max-width: 900px) {
+            .dock-inner {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 7px;
+            }
+            .act-approve { grid-column: 1 / -1; min-height: 52px; }
+            .act-nav { min-height: 44px; font-size: 13px; }
+            .act-mod, .act-reject { min-height: 44px; font-size: 13px; }
+            .main { padding-bottom: 185px; }
+        }
+        @media (max-width: 640px) {
+            .topbar-inner { padding: 10px 12px; }
+            .brand-sep, .brand-sub { display: none; }
+            .main { padding: 12px 10px 190px; gap: 10px; }
+            .editor-box { padding: 11px; gap: 9px; }
+            .ocr-ta { font-size: 15.5px; min-height: 82px; padding: 10px 11px; }
+            .panel-row { padding: 8px 9px; gap: 7px; }
+            .panel-group { gap: 5px; }
+            .btn { padding: 6px 9px; font-size: 11.5px; }
+            .pill-btn { padding: 5px 9px; font-size: 11.5px; }
+            .hint-inline { display: none; }
+            .action-dock { padding: 8px 10px; }
+            .dock-inner {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .act-approve { grid-column: 1 / -1; min-height: 50px; font-size: 14px; }
+            .act-mod, .act-reject, .act-nav { min-height: 44px; font-size: 12.5px; padding: 8px 10px; }
+            .hide-sm { display: none; }
+        }
     </style>
 </head>
 <body>
     <header class="topbar">
-        <div style="font-size:17px;font-weight:800;">⚡ Szybka edycja pasków</div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="aiKeyBtn" class="btn btn-key-miss">🔑 Klucz AI</button>
-            <a href="./ocr-templates.html" class="tpl-count-pill" id="tplCountPill">🎯 Szablony: ...</a>
-            <span id="remBadge" style="font-size:13px;color:#fcd34d;font-weight:700;margin:0 4px;">Ładowanie...</span>
-            <a href="./index.html" class="btn">← Wróć</a>
+        <div class="topbar-inner">
+            <div class="brand-wrap">
+                <a href="./index.html" class="brand-link">
+                    <span class="brand-mark"></span>
+                    <span>Paski Republiki</span>
+                </a>
+                <span class="brand-sep">/</span>
+                <span class="brand-sub">Edycja OCR</span>
+            </div>
+            <div class="topbar-right">
+                <button type="button" id="aiKeyBtn" class="btn btn-key-miss">Klucz AI</button>
+                <a href="./ocr-templates.html" class="status-chip" id="tplCountPill">Szablony: -</a>
+                <span class="status-chip" id="remBadge">Ładowanie...</span>
+                <a href="./index.html" class="btn">Archiwum</a>
+            </div>
         </div>
     </header>
 
@@ -107,80 +453,72 @@
             <textarea id="ocrInput" class="ocr-ta" rows="2" placeholder="Wpisz lub popraw tekst OCR..."></textarea>
             <div class="ocr-status-line" id="ocrStatusLine"></div>
             <div class="ocr-debug-preview" id="ocrDebugPreview">
-                <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">Obraz przekazany do silnika OCR:</div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">Obraz przekazany do silnika OCR:</div>
                 <img id="ocrDebugImg" alt="Podgląd OCR">
             </div>
 
-            <!-- RZĄD 1: SILNIKI OCR -->
             <div class="panel-row">
                 <div class="panel-group">
-                    <span class="sec-lbl">Silniki OCR</span>
-                    <button type="button" class="btn btn-fast" id="fastOcrBtn" title="Szybki lokalny Tesseract.js (pol), działa zawsze offline">⚡ Szybki lokalny</button>
-                    <button type="button" class="btn btn-paddle" id="paddleOcrBtn" title="Oficjalny PaddleOCR.js (ONNX WebGPU/WASM)">🚀 PaddleOCR</button>
-                    <select id="paddleTierSel" class="ctrl-select" title="Model PaddleOCR">
-                        <option value="tiny">v6 Tiny (szybki)</option>
-                        <option value="pl">v6 PL (dokładniejszy)</option>
-                    </select>
-                    <button type="button" class="btn btn-ai" id="aiOcrBtn" title="Gemini Vision (limit 8s/model)">✨ AI (Turbo)</button>
+                    <span class="sec-lbl">OCR</span>
+                    <button type="button" class="btn btn-strong" id="localOcrBtn">Lokalny OCR</button>
+                    <button type="button" class="btn btn-strong" id="aiOcrBtn">AI OCR</button>
                 </div>
                 <div class="panel-group">
                     <span class="sec-lbl">Auto</span>
-                    <select id="autoModeSel" class="ctrl-select" title="Automatyczny skan po wejściu na nieedytowany slajd">
+                    <select id="autoModeSel" class="ctrl-select" aria-label="Automatyczne skanowanie">
                         <option value="off">Wyłączone</option>
-                        <option value="fast">⚡ Szybki lokalny</option>
-                        <option value="paddle">🚀 PaddleOCR</option>
-                        <option value="ai">✨ AI (Turbo)</option>
+                        <option value="local">Lokalny OCR</option>
+                        <option value="ai">AI OCR</option>
                     </select>
                 </div>
             </div>
 
-            <!-- RZĄD 2: EDYCJA + TYP -->
             <div class="panel-row">
                 <div class="panel-group">
                     <span class="sec-lbl">Edycja</span>
-                    <button type="button" class="btn" id="toggleDebugBtn" style="display:none;">👁️ Podgląd</button>
-                    <button type="button" class="btn" id="revertOcrBtn" style="display:none;">↩ Cofnij skan</button>
-                    <button type="button" class="btn" id="clearOcrBtn">🧹 Wyczyść</button>
-                    <button type="button" class="btn" id="pipeBtn">➕ |</button>
-                    <button type="button" class="btn" id="upperBtn">🔠 WIELKIE</button>
-                    <a class="btn" id="openTplBtn" href="./ocr-templates.html">🎯 Wzorzec</a>
+                    <button type="button" class="btn" id="toggleDebugBtn" style="display:none;">Podgląd</button>
+                    <button type="button" class="btn" id="revertOcrBtn" style="display:none;">Cofnij skan</button>
+                    <button type="button" class="btn" id="clearOcrBtn">Wyczyść</button>
+                    <button type="button" class="btn" id="pipeBtn">Wstaw |</button>
+                    <button type="button" class="btn" id="upperBtn">Wielkie litery</button>
+                    <a class="btn" id="openTplBtn" href="./ocr-templates.html">Wzorzec</a>
                 </div>
                 <div class="panel-group">
                     <span class="sec-lbl">Typ</span>
                     <div class="type-seg" id="typePills">
                         <button type="button" class="pill-btn" data-t="news">Wiadomość</button>
-                        <button type="button" class="pill-btn" data-t="person">👤 Podpis</button>
-                        <button type="button" class="pill-btn" data-t="author">🎬 Autor</button>
+                        <button type="button" class="pill-btn" data-t="person">Podpis</button>
+                        <button type="button" class="pill-btn" data-t="author">Autor</button>
                     </div>
                 </div>
             </div>
 
-            <div class="hint-inline">Skróty: <strong>Enter</strong> = Zatwierdź i dalej &bull; <strong>Shift+Enter</strong> = Nowa linia &bull; <strong>← / →</strong> = Cofnij / Dalej (w polu tekstu: <strong>Esc</strong> wychodzi do strzałek)</div>
+            <div class="hint-inline"><strong>Enter</strong> — zatwierdź i przejdź dalej &middot; <strong>Shift+Enter</strong> — nowa linia &middot; <strong>Strzałki lewo / prawo</strong> — cofnij / dalej &middot; <strong>Esc</strong> — wyjdź z pola tekstu</div>
         </div>
     </main>
 
     <div class="action-dock" id="actionDock">
         <div class="dock-inner">
-            <button type="button" class="act-lg act-nav" id="prevBtn" disabled>⬅️ Cofnij</button>
-            <button type="button" class="act-lg act-approve" id="approveBtn">✅ Zatwierdź i zapisz (Enter)</button>
-            <button type="button" class="act-lg act-mod" id="modBtn">↩ Do moderacji</button>
-            <button type="button" class="act-lg act-reject" id="rejectBtn">❌ Odrzuć</button>
-            <button type="button" class="act-lg act-nav" id="nextBtn">Dalej ➡️</button>
+            <button type="button" class="act-lg act-nav" id="prevBtn" disabled>Cofnij</button>
+            <button type="button" class="act-lg act-approve" id="approveBtn">Zatwierdź i zapisz (Enter)</button>
+            <button type="button" class="act-lg act-mod" id="modBtn">Do moderacji</button>
+            <button type="button" class="act-lg act-reject" id="rejectBtn">Odrzuć</button>
+            <button type="button" class="act-lg act-nav" id="nextBtn">Dalej</button>
         </div>
     </div>
 
     <div class="modal-bg" id="keyModal">
         <div class="modal-card">
-            <h3 style="font-size:17px;font-weight:800;">🔑 Klucz Google Gemini</h3>
+            <strong style="font-size:15.5px;">Klucz API Google Gemini</strong>
             <p style="font-size:12.5px;color:var(--muted);line-height:1.5;">
-                Zapisuje się wyłącznie lokalnie w Twojej przeglądarce (potrzebny tylko do przycisku „✨ AI (Turbo)”).
+                Zapisywany wyłącznie lokalnie w Twojej przeglądarce. Wymagany tylko dla przycisku AI OCR.
             </p>
-            <input type="password" id="keyInput" class="modal-input" placeholder="Wklej GEMINI_API_KEY..." autocomplete="off">
+            <input type="password" id="keyInput" class="modal-input" placeholder="Wklej klucz GEMINI_API_KEY..." autocomplete="off">
             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <button type="button" id="clearKeyBtn" class="btn" style="color:#fca5a5;">Usuń klucz</button>
+                <button type="button" id="clearKeyBtn" class="btn">Usuń klucz</button>
                 <div style="display:flex;gap:8px;">
                     <button type="button" id="closeKeyBtn" class="btn">Zamknij</button>
-                    <button type="button" id="saveKeyBtn" class="btn btn-ai">Zapisz klucz</button>
+                    <button type="button" id="saveKeyBtn" class="btn btn-primary">Zapisz</button>
                 </div>
             </div>
         </div>
@@ -200,7 +538,7 @@
                 });
                 const raw = await res.text();
                 let d = null;
-                try { d = raw ? JSON.parse(raw) : {}; } catch (e) { d = { error: `HTTP ${res.status}: ${raw.slice(0, 120)}` }; }
+                try { d = raw ? JSON.parse(raw) : {}; } catch (e) { d = { error: `HTTP ${res.status}` }; }
                 if (!res.ok && (!d || !d.error)) d = { error: `HTTP ${res.status}` };
                 if (d && d.error === "UNAUTHORIZED") { location.replace("./login.html"); throw new Error("401"); }
                 return d;
@@ -223,9 +561,7 @@
             const approveBtn = document.getElementById("approveBtn");
             const modBtn = document.getElementById("modBtn");
             const rejectBtn = document.getElementById("rejectBtn");
-            const fastOcrBtn = document.getElementById("fastOcrBtn");
-            const paddleOcrBtn = document.getElementById("paddleOcrBtn");
-            const paddleTierSel = document.getElementById("paddleTierSel");
+            const localOcrBtn = document.getElementById("localOcrBtn");
             const aiOcrBtn = document.getElementById("aiOcrBtn");
             const autoModeSel = document.getElementById("autoModeSel");
             const toggleDebugBtn = document.getElementById("toggleDebugBtn");
@@ -241,20 +577,18 @@
 
             const KEY_STORAGE = "paski_gemini_api_key";
             const MODEL_STORAGE = "paski_gemini_vision_model_v2";
-            const TIER_STORAGE = "paski_paddle_tier_v2";
-            const AUTO_STORAGE = "paski_review_auto_mode";
+            const AUTO_STORAGE = "paski_review_auto_mode_v2";
             const deadGeminiModels = new Set();
 
-            paddleTierSel.value = localStorage.getItem(TIER_STORAGE) || "pl";
-            autoModeSel.value = localStorage.getItem(AUTO_STORAGE) || "off";
+            const savedAuto = localStorage.getItem(AUTO_STORAGE) || "off";
+            autoModeSel.value = ["off", "local", "ai"].includes(savedAuto) ? savedAuto : "off";
             autoModeSel.onchange = () => localStorage.setItem(AUTO_STORAGE, autoModeSel.value);
-            paddleTierSel.onchange = () => localStorage.setItem(TIER_STORAGE, paddleTierSel.value);
 
             function getGeminiKey() { return (localStorage.getItem(KEY_STORAGE) || "").trim(); }
             function updateKeyBtnUI() {
                 const has = Boolean(getGeminiKey());
                 aiKeyBtn.className = "btn " + (has ? "btn-key-ok" : "btn-key-miss");
-                aiKeyBtn.textContent = has ? "🔑 AI: gotowy" : "🔑 Klucz AI";
+                aiKeyBtn.textContent = has ? "Klucz AI: aktywny" : "Klucz AI";
             }
             updateKeyBtnUI();
 
@@ -266,7 +600,7 @@
                 if (val) localStorage.setItem(KEY_STORAGE, val);
                 localStorage.removeItem(MODEL_STORAGE); deadGeminiModels.clear();
                 updateKeyBtnUI(); keyModal.classList.remove("open");
-                setOcrStatus("✓ Zapisano klucz Gemini w przeglądarce.", "ok", false);
+                setOcrStatus("Zapisano klucz AI w przeglądarce.", "ok", false);
             };
             document.getElementById("clearKeyBtn").onclick = () => {
                 localStorage.removeItem(KEY_STORAGE); localStorage.removeItem(MODEL_STORAGE);
@@ -281,7 +615,7 @@
 
             function updateTypePills() {
                 document.querySelectorAll("#typePills button").forEach(b => {
-                    b.className = "pill-btn" + (b.dataset.t === currentType ? (" active-" + currentType) : "");
+                    b.classList.toggle("active-type", b.dataset.t === currentType);
                 });
             }
             document.querySelectorAll("#typePills button").forEach(b => {
@@ -302,9 +636,9 @@
                     if (tr && tr.ok && Array.isArray(tr.templates)) {
                         ocrTemplates = tr.templates.filter(t => t && t.enabled !== false);
                         lastTemplatesFetch = Date.now();
-                        tplCountPill.textContent = `🎯 Szablony: ${ocrTemplates.length}`;
-                    } else tplCountPill.textContent = "🎯 Szablony: brak SQL";
-                } catch (e) { tplCountPill.textContent = "🎯 Szablony: błąd"; }
+                        tplCountPill.textContent = `Szablony: ${ocrTemplates.length}`;
+                    } else tplCountPill.textContent = "Szablony: -";
+                } catch (e) { tplCountPill.textContent = "Szablony: błąd"; }
                 return ocrTemplates;
             }
             await loadOcrTemplates(true);
@@ -319,7 +653,7 @@
                     const img = await new Promise((resolve, reject) => {
                         const el = new Image();
                         el.onload = () => resolve(el);
-                        el.onerror = () => reject(new Error("Nie udało się zdekodować obrazka"));
+                        el.onerror = () => reject(new Error("Błąd dekodowania obrazka"));
                         el.src = objUrl;
                     });
                     const c = document.createElement("canvas");
@@ -331,9 +665,9 @@
 
             function decodeSig(b64) {
                 try {
-                    const bin = atob(b64); if (bin.length !== 12 * 12 * 3) return null;
-                    const arr = new Uint8Array(bin.length);
-                    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                    const bin = atob(b64); if (bin.length !== 432) return null;
+                    const arr = new Uint8Array(432);
+                    for (let i = 0; i < 432; i++) arr[i] = bin.charCodeAt(i);
                     return arr;
                 } catch (e) { return null; }
             }
@@ -417,7 +751,6 @@
                 wctx.fillStyle = `rgb(${med(rs)},${med(gs)},${med(bs)})`;
                 (tpl.markers || []).forEach(m => {
                     if (m.mask_out === false) return;
-                    // +2px marginesu z boków, żeby krawędź kapsuły (np. przy DZISIAJ) nie wyciekała
                     wctx.fillRect(Math.max(0, Math.round(m.x * fw) - 2), Math.round(m.y * fh), Math.round(m.w * fw) + 4, Math.round(m.h * fh));
                 });
                 const out = document.createElement("canvas");
@@ -456,14 +789,11 @@
             }
 
             function setScanButtonsDisabled(dis) {
-                fastOcrBtn.disabled = dis;
-                paddleOcrBtn.disabled = dis;
+                localOcrBtn.disabled = dis;
                 aiOcrBtn.disabled = dis;
             }
 
-            // =========================================================================
-            // 1. SZYBKI LOKALNY (TESSERACT.JS 'pol' — przywrócony szybki + czyszczenie brzegów!)
-            // =========================================================================
+            // LOKALNY OCR (Tesseract.js pol)
             let tessWorker = null, tessPromise = null;
             async function ensureTessWorker() {
                 if (tessWorker) return tessWorker;
@@ -565,7 +895,6 @@
                     for (let p = 0; p < total; p++) if (!isMasked[p] && darkDiff[p] >= thr) ink[p] = 1;
                 }
 
-                // Usuwaj tylko prawdziwe ciągłe poziome ramki (nie przecina liter)
                 for (let y = 0; y < h; y++) {
                     const row = y * w; let best = 0, cur = 0;
                     for (let x = 0; x < w; x++) { if (ink[row + x]) { cur++; if (cur > best) best = cur; } else cur = 0; }
@@ -573,7 +902,6 @@
                     if (best > w * 0.42 || (isEdge && best > w * 0.22)) for (let x = 0; x < w; x++) ink[row + x] = 0;
                 }
 
-                // Usuwaj tylko pełnowysokościowe pionowe obramowania (max 0.8% szerokości, > 80% wysokości)
                 const edgeX = Math.max(2, Math.min(8, Math.round(w * 0.008)));
                 for (let x = 0; x < w; x++) {
                     if (x >= edgeX && x < w - edgeX) continue;
@@ -581,7 +909,6 @@
                     if (cnt > h * 0.80) for (let y = 0; y < h; y++) ink[y * w + x] = 0;
                 }
 
-                // NAPRAWA #3298 (BEATA DRÓŻDŻ): usuń oderwane śmieciowe bloki (krawędź kapsuły DZISIAJ) na prawych/lewych 9%!
                 const colInk = new Int32Array(w);
                 for (let x = 0; x < w; x++) { let c = 0; for (let y = 0; y < h; y++) c += ink[y * w + x]; colInk[x] = c; }
                 const rightZone = Math.max(20, Math.round(w * 0.09));
@@ -589,30 +916,19 @@
                 for (let x = w - rightZone; x < w; x++) {
                     if (colInk[x] > 0) {
                         let gapL = 0;
-                        for (let k = x - 1; k >= Math.max(0, x - minDetGap * 4); k--) {
-                            if (colInk[k] === 0) gapL++; else break;
-                        }
-                        if (gapL >= minDetGap) {
-                            for (let xx = x; xx < w; xx++) for (let yy = 0; yy < h; yy++) ink[yy * w + xx] = 0;
-                            break;
-                        }
+                        for (let k = x - 1; k >= Math.max(0, x - minDetGap * 4); k--) { if (colInk[k] === 0) gapL++; else break; }
+                        if (gapL >= minDetGap) { for (let xx = x; xx < w; xx++) for (let yy = 0; yy < h; yy++) ink[yy * w + xx] = 0; break; }
                     }
                 }
                 const leftZone = Math.max(14, Math.round(w * 0.06));
                 for (let x = leftZone; x >= 0; x--) {
                     if (colInk[x] > 0) {
                         let gapR = 0;
-                        for (let k = x + 1; k < Math.min(w, x + minDetGap * 3); k++) {
-                            if (colInk[k] === 0) gapR++; else break;
-                        }
-                        if (gapR >= minDetGap) {
-                            for (let xx = 0; xx <= x; xx++) for (let yy = 0; yy < h; yy++) ink[yy * w + xx] = 0;
-                            break;
-                        }
+                        for (let k = x + 1; k < Math.min(w, x + minDetGap * 3); k++) { if (colInk[k] === 0) gapR++; else break; }
+                        if (gapR >= minDetGap) { for (let xx = 0; xx <= x; xx++) for (let yy = 0; yy < h; yy++) ink[yy * w + xx] = 0; break; }
                     }
                 }
 
-                // Projekcja pozioma → linie tekstu (1 lub 2 lub 3)
                 const rowInk = new Int32Array(h); let maxRowInk = 0;
                 for (let y = 0; y < h; y++) { let c = 0; for (let x = 0; x < w; x++) c += ink[y * w + x]; rowInk[y] = c; if (c > maxRowInk) maxRowInk = c; }
                 const rowThr = Math.max(8, Math.round(maxRowInk * 0.06));
@@ -658,13 +974,13 @@
                 return { fullCanvas: makeCanvas(0, 0, w - 1, h - 1), lineCanvases, stripH: h };
             }
 
-            async function runFastLocalOcr() {
+            async function runLocalOcr() {
                 if (busy || !deck[deckIndex]) return;
                 const it = deck[deckIndex];
                 const t0 = performance.now();
                 setScanButtonsDisabled(true);
                 imgStage.classList.add("scanning");
-                setOcrStatus(tessWorker ? "⚡ Szybki lokalny (Tesseract pol)..." : "Uruchamianie lokalnego Tesseract (pol)...", "", true);
+                setOcrStatus(tessWorker ? "Skanowanie lokalne..." : "Uruchamianie lokalnego OCR...", "", true);
                 try {
                     await loadOcrTemplates(false);
                     const [worker, rawCanvas] = await Promise.all([ensureTessWorker(), loadImageCorsSafe(it.image_url)]);
@@ -679,7 +995,7 @@
                         let py = 0; lineCanvases.forEach((lc, i) => {
                             px.drawImage(lc, 0, py); py += lc.height;
                             if (i < lineCanvases.length - 1) {
-                                px.strokeStyle = "#38bdf8"; px.setLineDash([6, 4]); px.lineWidth = 2;
+                                px.strokeStyle = "#64748b"; px.setLineDash([6, 4]); px.lineWidth = 2;
                                 px.beginPath(); px.moveTo(0, py + sep / 2); px.lineTo(maxW, py + sep / 2); px.stroke();
                                 px.setLineDash([]); py += sep;
                             }
@@ -700,7 +1016,6 @@
                     }
                     let formatted = joinLinesStrict(lines);
 
-                    // Bezpiecznik: jeśli projekcja dała tylko 1 bardzo wysoką linię (>50% wysokości), sprawdź też PSM 6!
                     if (lineCanvases.length === 0 || (lineCanvases.length === 1 && lineCanvases[0].height > stripH * 0.55)) {
                         await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
                         const { data: fData } = await worker.recognize(fullCanvas);
@@ -712,115 +1027,17 @@
 
                     const elapsed = Math.round(performance.now() - t0);
                     if (!formatted) { setOcrStatus(`Brak tekstu (${elapsed} ms).`, "err", false); return; }
-                    const tplInfo = matchInfo.template ? ` • 🎯 ${matchInfo.template.name}` : "";
-                    applyScanResult(it, formatted, `⚡ Szybki lokalny (pol) • ${elapsed} ms • ${Math.max(1, lineCanvases.length)} lin.${tplInfo}`);
+                    const tplInfo = matchInfo.template ? ` · Szablon: ${matchInfo.template.name}` : "";
+                    applyScanResult(it, formatted, `Lokalny OCR · ${elapsed} ms · ${Math.max(1, lineCanvases.length)} lin.${tplInfo}`);
                 } catch (err) {
-                    setOcrStatus("Błąd szybkiego OCR: " + (err.message || err), "err", false);
+                    setOcrStatus("Błąd lokalnego OCR: " + (err.message || err), "err", false);
                 } finally {
                     imgStage.classList.remove("scanning");
                     setScanButtonsDisabled(false);
                 }
             }
 
-            // =========================================================================
-            // 2. OFICJALNY PADDLEOCR.JS (@paddleocr/paddleocr-js — ZERO importmap/403!)
-            // =========================================================================
-            let paddleInstance = null, paddleLoadedTier = null, paddleInitPromise = null;
-
-            async function ensureOfficialPaddle(tier) {
-                if (paddleInstance && paddleLoadedTier === tier) return paddleInstance;
-                if (paddleInitPromise) return paddleInitPromise;
-                paddleInitPromise = (async () => {
-                    if (paddleInstance && typeof paddleInstance.dispose === "function") {
-                        try { await paddleInstance.dispose(); } catch (e) {}
-                        paddleInstance = null;
-                    }
-                    setOcrStatus(`Ładowanie oficjalnego PaddleOCR (${tier}) — pierwszy raz pobiera model i zapisuje w cache...`, "", true);
-
-                    const mod = await import("https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm");
-                    const PaddleOCR = mod.PaddleOCR || (mod.default && mod.default.PaddleOCR);
-                    if (!PaddleOCR) throw new Error("Brak klasy PaddleOCR w @paddleocr/paddleocr-js");
-
-                    const baseOpts = {
-                        ortOptions: {
-                            backend: "auto",
-                            wasmPaths: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/"
-                        }
-                    };
-                    const createOpts = tier === "tiny"
-                        ? Object.assign({ textDetectionModelName: "PP-OCRv6_tiny_det", textRecognitionModelName: "PP-OCRv6_tiny_rec" }, baseOpts)
-                        : Object.assign({ lang: "pl", ocrVersion: "PP-OCRv6" }, baseOpts);
-
-                    const ocr = await PaddleOCR.create(createOpts);
-                    paddleInstance = ocr;
-                    paddleLoadedTier = tier;
-                    return ocr;
-                })();
-                try { return await paddleInitPromise; }
-                finally { paddleInitPromise = null; }
-            }
-
-            async function runPaddleOcr() {
-                if (busy || !deck[deckIndex]) return;
-                const it = deck[deckIndex];
-                const t0 = performance.now();
-                const tier = paddleTierSel.value || "pl";
-                setScanButtonsDisabled(true);
-                imgStage.classList.add("scanning");
-                setOcrStatus(`🚀 PaddleOCR (${tier})...`, "", true);
-                try {
-                    await loadOcrTemplates(false);
-                    const [ocr, rawCanvas] = await Promise.all([ensureOfficialPaddle(tier), loadImageCorsSafe(it.image_url)]);
-                    const matchInfo = matchTemplate(rawCanvas);
-                    const colorCanvas = buildColorMaskedCanvas(rawCanvas, matchInfo.template);
-
-                    let sendCanvas = colorCanvas;
-                    if (colorCanvas.height < 96) {
-                        sendCanvas = document.createElement("canvas");
-                        sendCanvas.width = colorCanvas.width * 2; sendCanvas.height = colorCanvas.height * 2;
-                        const sctx = sendCanvas.getContext("2d");
-                        sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high";
-                        sctx.drawImage(colorCanvas, 0, 0, sendCanvas.width, sendCanvas.height);
-                    }
-                    ocrDebugImg.src = sendCanvas.toDataURL("image/jpeg", 0.9);
-                    toggleDebugBtn.style.display = "inline-flex";
-
-                    const [result] = await ocr.predict(sendCanvas);
-                    const items = (result && Array.isArray(result.items)) ? result.items.filter(x => x && String(x.text || "").trim()) : [];
-                    const normItems = items.map(b => {
-                        const poly = Array.isArray(b.poly) ? b.poly : [];
-                        const ys = poly.map(p => Number(p[1] || 0));
-                        const xs = poly.map(p => Number(p[0] || 0));
-                        const yMin = ys.length ? Math.min(...ys) : 0, yMax = ys.length ? Math.max(...ys) : 0;
-                        const xMin = xs.length ? Math.min(...xs) : 0;
-                        return { text: String(b.text).trim(), yMid: (yMin + yMax) / 2, h: Math.max(10, yMax - yMin), xMin };
-                    }).sort((a, b) => a.yMid - b.yMid);
-
-                    const rowGroups = [];
-                    for (const ni of normItems) {
-                        const last = rowGroups[rowGroups.length - 1];
-                        if (last && Math.abs(ni.yMid - last.yMid) <= Math.max(last.h, ni.h) * 0.55) {
-                            last.parts.push(ni); last.yMid = (last.yMid + ni.yMid) / 2;
-                        } else rowGroups.push({ yMid: ni.yMid, h: ni.h, parts: [ni] });
-                    }
-                    const rawLines = rowGroups.map(g => g.parts.sort((a, b) => a.xMin - b.xMin).map(p => p.text).join(" "));
-                    const formatted = joinLinesStrict(rawLines);
-                    const elapsed = Math.round(performance.now() - t0);
-                    if (!formatted) { setOcrStatus(`PaddleOCR nie wykrył tekstu (${elapsed} ms).`, "err", false); return; }
-                    const tplInfo = matchInfo.template ? ` • 🎯 ${matchInfo.template.name}` : "";
-                    applyScanResult(it, formatted, `🚀 PaddleOCR (${tier}) • ${elapsed} ms • ${Math.max(1, rawLines.length)} lin.${tplInfo}`);
-                } catch (err) {
-                    console.error("PaddleOCR error:", err);
-                    setOcrStatus(`Błąd PaddleOCR: ${err.message || err} (użyj ⚡ Szybki lokalny lub ✨ AI Turbo)`, "err", false);
-                } finally {
-                    imgStage.classList.remove("scanning");
-                    setScanButtonsDisabled(false);
-                }
-            }
-
-            // =========================================================================
-            // 3. GEMINI AI (TURBO — timeout 8s/model)
-            // =========================================================================
+            // AI OCR (Gemini Vision, timeout 8s/model)
             async function fetchWithTimeout(url, opts, ms) {
                 const ac = new AbortController();
                 const timer = setTimeout(() => ac.abort(), ms);
@@ -851,19 +1068,19 @@
                 return JSON.parse(m ? m[0] : s);
             }
 
-            async function runGeminiTurbo() {
+            async function runAiOcr() {
                 if (busy || !deck[deckIndex]) return;
                 const apiKey = getGeminiKey();
                 if (!apiKey) {
                     keyInput.value = ""; keyModal.classList.add("open");
-                    setOcrStatus("Wklej klucz GEMINI_API_KEY albo użyj lokalnego OCR.", "err", false);
+                    setOcrStatus("Wklej klucz AI albo użyj Lokalnego OCR.", "err", false);
                     return;
                 }
                 const it = deck[deckIndex];
                 const t0 = performance.now();
                 setScanButtonsDisabled(true);
                 imgStage.classList.add("scanning");
-                setOcrStatus("✨ Gemini AI (Turbo)...", "", true);
+                setOcrStatus("AI OCR...", "", true);
                 try {
                     await loadOcrTemplates(false);
                     const rawCanvas = await loadImageCorsSafe(it.image_url);
@@ -893,33 +1110,32 @@
                                 body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }], generationConfig: genCfg })
                             }, 8000);
                             const raw = await resp.text();
-                            if (!resp.ok) { lastErr = `${model.replace("models/", "")} → HTTP ${resp.status}`; if (resp.status === 404) deadGeminiModels.add(model); continue; }
+                            if (!resp.ok) { lastErr = `${model.replace("models/", "")} (${resp.status})`; if (resp.status === 404) deadGeminiModels.add(model); continue; }
                             const obj = JSON.parse(raw);
                             parsed = extractJsonObj(obj.candidates[0].content.parts.map(p => p.text || "").join(""));
                             usedModel = model.replace("models/", "");
                             localStorage.setItem(MODEL_STORAGE, model);
                             break;
                         } catch (fe) {
-                            lastErr = fe.name === "AbortError" ? `${model.replace("models/", "")} → timeout 8s` : fe.message;
+                            lastErr = fe.name === "AbortError" ? `${model.replace("models/", "")} (timeout)` : fe.message;
                         }
                     }
                     if (!parsed || !String(parsed.text || "").trim()) {
-                        setOcrStatus(`Gemini przeciążone (${lastErr || "błąd"}) — użyj ⚡ Szybki lokalny lub 🚀 PaddleOCR.`, "err", false);
+                        setOcrStatus(`AI OCR niedostępny (${lastErr || "błąd"}) — użyj Lokalnego OCR.`, "err", false);
                         return;
                     }
                     const cleanTxt = String(parsed.text).replace(/\s+/g, " ").replace(/\s*\|\s*/g, " | ").trim();
                     const elapsed = Math.round(performance.now() - t0);
-                    applyScanResult(it, cleanTxt, `✨ Gemini (${usedModel}) • ${elapsed} ms • typ: ${parsed.type || currentType}`, parsed.type);
+                    applyScanResult(it, cleanTxt, `AI OCR (${usedModel}) · ${elapsed} ms`, parsed.type);
                 } finally {
                     imgStage.classList.remove("scanning");
                     setScanButtonsDisabled(false);
                 }
             }
 
-            fastOcrBtn.onclick = runFastLocalOcr;
-            paddleOcrBtn.onclick = runPaddleOcr;
-            aiOcrBtn.onclick = runGeminiTurbo;
-            toggleDebugBtn.onclick = () => { ocrDebugPreview.classList.toggle("open"); };
+            localOcrBtn.onclick = runLocalOcr;
+            aiOcrBtn.onclick = runAiOcr;
+            toggleDebugBtn.onclick = () => ocrDebugPreview.classList.toggle("open");
             revertOcrBtn.onclick = () => {
                 if (lastBeforeScanText !== null) {
                     ocrInput.value = lastBeforeScanText;
@@ -944,11 +1160,11 @@
 
             function renderCurrent() {
                 const unrev = deck.filter(x => x._slideState === "new" || x._slideState === "skipped").length;
-                remBadge.textContent = `Slajd ${deck.length ? deckIndex + 1 : 0} / ${deck.length} • Pozostało: ${Math.max(totalRem, unrev)}`;
+                remBadge.textContent = `${deck.length ? deckIndex + 1 : 0}/${deck.length} · Pozostało: ${Math.max(totalRem, unrev)}`;
                 prevBtn.disabled = deckIndex <= 0; nextBtn.disabled = false;
                 if (!deck.length) {
                     document.getElementById("actionDock").style.display = "none";
-                    document.getElementById("mainArea").innerHTML = `<div class="done-box"><h2 style="margin-bottom:10px;">🎉 Wszystkie paski przejrzane!</h2><p style="color:#94a3b8;margin-bottom:18px;">Nie ma już żadnych nieedytowanych grup pasków.</p><a class="btn" href="./index.html">← Wróć do pasków</a></div>`;
+                    document.getElementById("mainArea").innerHTML = `<div class="done-box"><h2 style="margin-bottom:8px;font-size:18px;">Wszystkie paski przejrzane</h2><p style="color:var(--muted);margin-bottom:18px;font-size:13.5px;">Brak nieedytowanych grup pasków.</p><a class="btn btn-primary" href="./index.html">Wróć do archiwum</a></div>`;
                     return;
                 }
                 const it = deck[deckIndex];
@@ -961,12 +1177,12 @@
 
                 metaBar.innerHTML = "";
                 const l = document.createElement("span");
-                l.innerHTML = `ID <strong>#${it.id}</strong> &bull; <strong>${it.created_at}</strong> &bull; Wystąpień w grupie: <strong>${it.occurrence_count}x</strong>`;
+                l.innerHTML = `ID <strong>#${it.id}</strong> &middot; <strong>${it.created_at}</strong> &middot; Wystąpień: <strong>${it.occurrence_count}x</strong>`;
                 const r = document.createElement("span");
                 const statePill = document.createElement("span");
-                const mapLabel = { new: ["Nieedytowany", ""], skipped: ["Pominięty", "skipped"], approved: ["Zapisano: OK", "approved"], pending: ["Zapisano: Moderacja", "pending"], rejected: ["Zapisano: Odrzucony", "rejected"] };
+                const mapLabel = { new: ["Nieedytowany", ""], skipped: ["Pominięty", "skipped"], approved: ["Zatwierdzony", "approved"], pending: ["W moderacji", "pending"], rejected: ["Odrzucony", "rejected"] };
                 const [lbl, cls] = mapLabel[it._slideState] || mapLabel.new;
-                statePill.className = "slide-status-pill" + (cls ? " " + cls : ""); statePill.textContent = lbl;
+                statePill.className = "slide-state" + (cls ? " " + cls : ""); statePill.textContent = lbl;
                 r.appendChild(statePill); metaBar.append(l, r);
 
                 if (document.activeElement === ocrInput) ocrInput.blur();
@@ -977,9 +1193,8 @@
                     it._autoRan = true;
                     setTimeout(() => {
                         if (deck[deckIndex] !== it) return;
-                        if (autoMode === "fast") runFastLocalOcr();
-                        else if (autoMode === "paddle") runPaddleOcr();
-                        else if (autoMode === "ai" && getGeminiKey()) runGeminiTurbo();
+                        if (autoMode === "local") runLocalOcr();
+                        else if (autoMode === "ai" && getGeminiKey()) runAiOcr();
                     }, 60);
                 }
             }
@@ -992,14 +1207,14 @@
                 else {
                     const added = await fetchMore();
                     if (added > 0 && deckIndex + 1 < deck.length) { deckIndex++; renderCurrent(); }
-                    else setOcrStatus("To ostatni załadowany slajd. Kliknij Cofnij (←), aby wrócić do pominiętych.", "ok", false);
+                    else setOcrStatus("Ostatni slajd w kolejce. Użyj Cofnij, aby wrócić do pominiętych.", "ok", false);
                 }
             }
             function goPrevSlide() { if (busy || deckIndex <= 0) return; deckIndex--; renderCurrent(); }
             function setDockBusy(isBusy) {
                 approveBtn.disabled = isBusy; modBtn.disabled = isBusy; rejectBtn.disabled = isBusy;
                 prevBtn.disabled = isBusy || deckIndex <= 0; nextBtn.disabled = isBusy;
-                approveBtn.textContent = isBusy ? "⏳ Zapisywanie..." : "✅ Zatwierdź i zapisz (Enter)";
+                approveBtn.textContent = isBusy ? "Zapisywanie..." : "Zatwierdź i zapisz (Enter)";
             }
 
             async function submitAction(status) {
