@@ -4,489 +4,770 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <script src="./auto-tagger.js?v=2" defer></script>
-    <title>Paski Republiki — Archiwum i Podgląd NA ŻYWO</title>
+    <title>Paski Republiki — Archiwum</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <script src="./config.js"></script>
+    <script src="./auto-tagger.js?v=2" defer></script>
     <style>
         :root {
-            --bg-main: #090b10; --bg-header: #0f131c; --bg-card: #131824; --bg-input: #0b0e16;
-            --border: #232b3d; --text-primary: #f8fafc; --text-secondary: #94a3b8;
-            --red: #dc2626; --red-bright: #ef4444; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; --purple: #9333ea;
+            --bg: #080a0f;
+            --surface: #0e1118;
+            --surface-2: #141821;
+            --surface-3: #1b212d;
+            --input: #0a0d13;
+            --border: #202632;
+            --border-strong: #323b4d;
+            --text: #eef2f6;
+            --text-2: #b4becd;
+            --muted: #7b8698;
+            --accent: #dc2626;
+            --live: #22c55e;
+            --warn: #d97706;
+            --radius: 8px;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; line-height: 1.5; padding-bottom: 100px; }
-        .site-header { background: linear-gradient(180deg, #161b28 0%, var(--bg-header) 100%); border-bottom: 2px solid var(--red); position: sticky; top: 0; z-index: 50; box-shadow: 0 8px 30px rgba(0,0,0,0.45); }
-        .header-inner { max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-        .brand { display: flex; align-items: center; gap: 10px; }
-        .brand-tag { background: var(--red); color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 0.08em; padding: 4px 9px; border-radius: 4px; }
-        .brand h1 { font-size: 20px; font-weight: 800; }
-        .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .live-pill, .stats-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-        .stats-pill { border-radius: 8px; color: var(--text-secondary); font-weight: 500; }
-        .stats-pill strong { color: var(--text-primary); }
-        .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red-bright); }
-        .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.6s infinite; }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.3); opacity: 0.7; } 100% { transform: scale(1); } }
-        .nav-btn { background: rgba(255,255,255,0.02); border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: border-color 0.15s, color 0.15s, background 0.15s; }
-        .nav-btn:hover { color: var(--text-primary); border-color: #475569; background: rgba(255,255,255,0.05); }
-        .nav-btn-admin { border-color: rgba(220,38,38,0.55); color: #fca5a5; }
-        .pending-badge { background: var(--amber); color: #111827; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-left: 2px; }
-        .container { max-width: 1120px; margin: 0 auto; padding: 18px 16px 40px; }
+        html { background: var(--bg); color: var(--text); }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.45;
+            padding-bottom: 92px;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
 
-        /* UPORZĄDKOWANY PANEL ADMINA (KARTY I SEKCJE) */
-        .admin-bar {
-            background: linear-gradient(135deg, rgba(220,38,38,0.10), rgba(15,20,32,0.97));
-            border: 1px solid rgba(220,38,38,0.35);
-            border-radius: 14px;
-            padding: 14px 16px;
-            margin-bottom: 16px;
-            display: none;
+        /* HEADER */
+        .site-header {
+            background: rgba(10, 12, 18, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .header-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .brand-mark {
+            width: 3px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 1px;
+            flex-shrink: 0;
+        }
+        .brand-link:hover { opacity: 0.85; }
+        .header-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-2);
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            font-variant-numeric: tabular-nums;
+        }
+        .status-chip strong { color: var(--text); }
+        .status-chip-plain { text-transform: none; letter-spacing: 0; font-weight: 500; }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+        .dot.online { background: var(--live); }
+        .h-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-2);
+            font-size: 12.5px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.14s, color 0.14s, border-color 0.14s;
+            white-space: nowrap;
+        }
+        .h-nav:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+        .h-nav-strong { border-color: var(--border-strong); color: var(--text); }
+        .nav-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 17px;
+            padding: 0 5px;
+            border-radius: 4px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 10.5px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* LAYOUT: WIDE DESKTOP WITH STICKY RIGHT RAIL */
+        .page-shell {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 22px 24px 48px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 304px;
+            gap: 24px;
+            align-items: start;
+        }
+        .main-col { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+        .tool-rail {
+            position: sticky;
+            top: 68px;
+            display: flex;
             flex-direction: column;
             gap: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+            max-height: calc(100vh - 86px);
+            overflow-y: auto;
         }
-        .admin-bar-row {
+        .tool-rail::-webkit-scrollbar { width: 5px; }
+        .tool-rail::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+        /* RAIL PANELS */
+        .rail-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .rail-box-admin { display: none; border-top: 2px solid var(--accent); }
+        .rail-box-admin.visible { display: flex; }
+        .rail-title {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .rail-divider { height: 1px; background: var(--border); margin: 2px 0; }
+
+        /* UNIFIED FORM CONTROLS & BUTTONS */
+        .field-input, .field-select {
+            width: 100%;
+            background: var(--input);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.14s;
+        }
+        .field-input:focus, .field-select:focus { border-color: var(--border-strong); }
+        .field-date { color-scheme: dark; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-2);
+            font-size: 12.5px;
+            font-weight: 500;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.14s, border-color 0.14s, color 0.14s;
+            white-space: nowrap;
+        }
+        .btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); color: var(--text); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-full { width: 100%; justify-content: space-between; }
+        .btn-center { width: 100%; justify-content: center; }
+        .btn-active {
+            background: var(--text);
+            border-color: var(--text);
+            color: #0b0e14;
+            font-weight: 600;
+        }
+        .btn-active:hover:not(:disabled) { background: #dbe3ee; border-color: #dbe3ee; color: #0b0e14; }
+        .btn-danger-hover:hover:not(:disabled) { border-color: rgba(220,38,38,0.65); color: #fca5a5; background: rgba(220,38,38,0.1); }
+        .btn-sm { padding: 5px 9px; font-size: 12px; }
+        .btn-accent-outline { border-color: rgba(220,38,38,0.55); color: #f5b5b5; }
+        .btn-accent-outline.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-count { font-variant-numeric: tabular-nums; font-size: 11px; opacity: 0.78; font-weight: 600; }
+
+        .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .admin-tabs-col { display: flex; flex-direction: column; gap: 5px; }
+
+        .chk-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--text-2);
+            cursor: pointer;
+            user-select: none;
+            padding: 3px 0;
+        }
+        .chk-row:hover { color: var(--text); }
+        .chk-row input { width: 14px; height: 14px; accent-color: var(--text); cursor: pointer; flex-shrink: 0; }
+
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--text-2);
+            cursor: pointer;
+        }
+        .switch { position: relative; width: 34px; height: 18px; display: inline-block; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; background: #262e3d; border-radius: 999px; transition: 0.18s; }
+        .slider::before { content: ""; position: absolute; height: 12px; width: 12px; left: 3px; bottom: 3px; background: #cbd5e1; border-radius: 50%; transition: 0.18s; }
+        .switch input:checked + .slider { background: var(--text); }
+        .switch input:checked + .slider::before { transform: translateX(16px); background: #0b0e14; }
+
+        /* DAILY SUMMARY (EDITORIAL BRIEF) */
+        .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 2px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 15px 18px;
+            display: none;
+        }
+        .summary-card.visible { display: block; }
+        .summary-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .summary-title { font-size: 13.5px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+        .summary-head-right { display: flex; align-items: center; gap: 10px; }
+        .summary-time { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .summary-chevron {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 5px;
+            background: var(--surface-2); color: var(--text-2); font-size: 11px; cursor: pointer;
+            transition: transform 0.18s;
+        }
+        .summary-body { margin-top: 10px; font-size: 13.5px; color: var(--text-2); line-height: 1.65; }
+        .summary-foot { margin-top: 9px; font-size: 11px; color: var(--muted); }
+        .summary-card.collapsed .summary-body, .summary-card.collapsed .summary-foot { display: none; }
+        .summary-card.collapsed .summary-chevron { transform: rotate(-90deg); }
+
+        /* ACTIVE FILTER BAR */
+        .active-filter-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 14px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            background: var(--surface);
+            font-size: 12.5px;
+            color: var(--text-2);
+        }
+        .active-filter-bar.visible { display: flex; }
+
+        /* FEED & EDITORIAL BANNER CARDS */
+        .feed { display: flex; flex-direction: column; gap: 14px; }
+        .pasek-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: border-color 0.15s;
+        }
+        .pasek-card:hover { border-color: var(--border-strong); }
+        .pasek-card.status-pending { border-left: 2px solid var(--warn); }
+        .pasek-card.status-rejected { border-left: 2px solid var(--muted); opacity: 0.78; }
+        .pasek-card.selected-comp, .pasek-card.selected-merge { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.01);
+        }
+        .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .card-time { font-size: 12.5px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+        .meta-link {
+            font-size: 11.5px;
+            color: var(--muted);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-variant-numeric: tabular-nums;
+            transition: color 0.14s, border-color 0.14s;
+        }
+        .meta-link:hover { color: var(--text); border-color: var(--border-strong); }
+        .prog-tag-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            color: var(--text-2);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            transition: color 0.14s, border-color 0.14s;
+        }
+        .prog-tag-pill:hover { color: var(--text); border-color: var(--border-strong); }
+        .prog-tag-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .meta-tag { font-size: 11px; color: var(--muted); border: 1px solid var(--border); padding: 2px 7px; border-radius: 4px; }
+        .meta-tag-manual { color: #a7d7b8; border-color: rgba(34,197,94,0.32); }
+        .meta-tag-pending { color: #f3c87b; border-color: rgba(217,119,6,0.4); }
+        .meta-tag-rejected { color: #e29b9b; border-color: rgba(220,38,38,0.4); }
+
+        .select-chk {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-2);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .select-chk input { accent-color: var(--text); width: 13px; height: 13px; cursor: pointer; }
+
+        .ai-note-banner {
+            padding: 7px 14px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(217,119,6,0.08);
+            color: #e6c68a;
+            font-size: 12px;
+        }
+
+        .card-img-wrap { background: #040508; }
+        .card-img-wrap img { width: 100%; height: auto; display: block; }
+
+        .card-user-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 14px;
+            border-top: 1px solid var(--border);
+        }
+        .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .act-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 500;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            font-variant-numeric: tabular-nums;
+            transition: background 0.14s, color 0.14s, border-color 0.14s;
+        }
+        .act-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+        .act-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+        .act-btn.liked { border-color: rgba(220,38,38,0.65); color: #f5b5b5; background: rgba(220,38,38,0.1); }
+        .act-btn.liked svg { fill: currentColor; }
+        .act-btn.copied { border-color: var(--border-strong); color: var(--text); background: var(--surface-3); }
+
+        /* CLEAN MONOCHROME ADMIN CARD STRIP */
+        .card-admin-bar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-        }
-        .admin-bar-group {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-        .admin-sec-label {
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #94a3b8;
-            margin-right: 4px;
-        }
-        .admin-divider {
-            height: 1px;
-            background: rgba(255,255,255,0.07);
-            width: 100%;
-        }
-        .tab-btn { background: #182030; border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
-        .tab-btn:hover { color: #fff; border-color: #475569; }
-        .tab-btn.active { background: var(--blue); border-color: #3b82f6; color: #fff; }
-        .tab-btn.active-pending { background: var(--amber); border-color: var(--amber); color: #111827; }
-        .tab-btn.active-rejected { background: var(--red); border-color: var(--red); color: #fff; }
-        .tab-btn.active-suggestions { background: var(--purple); border-color: #a855f7; color: #fff; }
-        .admin-tool-btn {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
-            cursor: pointer; text-decoration: none; border: 1px solid var(--border);
-            transition: all 0.15s;
-        }
-        .tool-merge { background: rgba(147,51,234,0.16); border-color: rgba(168,85,247,0.5); color: #e9d5ff; }
-        .tool-merge.active { background: var(--purple); border-color: #a855f7; color: #fff; }
-        .tool-review { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.5); color: #86efac; }
-        .tool-templates { background: rgba(37,99,235,0.15); border-color: rgba(59,130,246,0.5); color: #93c5fd; }
-        .mod-on { background: rgba(245,158,11,0.22); border-color: var(--amber); color: #fcd34d; }
-        .mod-off { background: rgba(148,163,184,0.10); border-color: var(--border); color: #cbd5e1; }
-
-        .toolbar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px; }
-        .toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        .search-wrap { flex: 1 1 250px; }
-        .search-input, .date-input, .sort-select { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary); padding: 9px 13px; border-radius: 8px; font-size: 14px; outline: none; }
-        .search-input { width: 100%; }
-        .date-input { color-scheme: dark; }
-        .quick-dates { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-        .filter-btn { background: #1b2232; border: 1px solid var(--border); color: var(--text-secondary); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-        .filter-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
-        .comp-mode-btn { background: rgba(37,99,235,0.16); border: 1px solid rgba(59,130,246,0.55); color: #93c5fd; padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-        .comp-mode-btn.active { background: var(--blue); border-color: #3b82f6; color: #fff; }
-        .chk-filter { display: inline-flex; align-items: center; gap: 7px; background: #1b2232; border: 1px solid var(--border); padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #cbd5e1; cursor: pointer; user-select: none; }
-        .chk-filter input { width: 14px; height: 14px; accent-color: var(--red); cursor: pointer; }
-        .toggle-label { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
-        .switch { position: relative; width: 42px; height: 22px; display: inline-block; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; inset: 0; background: #273044; border-radius: 999px; transition: 0.2s; }
-        .slider::before { content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
-        .switch input:checked + .slider { background: var(--green); }
-        .switch input:checked + .slider::before { transform: translateX(20px); }
-
-        .summary-card { background: linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(19,24,36,0.98) 65%); border: 1px solid rgba(59,130,246,0.38); border-left: 4px solid #3b82f6; border-radius: 12px; padding: 16px 18px; margin-bottom: 20px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
-        .summary-card.visible { display: block; }
-        .summary-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; cursor: pointer; user-select: none; }
-        .summary-head-right { display: flex; align-items: center; gap: 8px; }
-        .summary-toggle-btn { background: rgba(37,99,235,0.2); border: 1px solid rgba(59,130,246,0.45); color: #bfdbfe; width: 28px; height: 28px; border-radius: 6px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.2s; }
-        .summary-card.collapsed .summary-head { margin-bottom: 0; }
-        .summary-card.collapsed .summary-body, .summary-card.collapsed .summary-foot { display: none; }
-        .summary-card.collapsed .summary-toggle-btn { transform: rotate(-90deg); }
-        .summary-title { font-size: 16px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
-        .summary-time { font-size: 12px; color: #93c5fd; background: rgba(37,99,235,0.16); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
-        .summary-body { font-size: 14px; color: #e2e8f0; line-height: 1.65; }
-        .summary-foot { margin-top: 10px; font-size: 11px; color: #94a3b8; font-style: italic; }
-
-        .sugg-pair-card { background: rgba(147,51,234,0.06); border: 1px solid rgba(168,85,247,0.45); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-        .sugg-pair-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(168,85,247,0.3); }
-        .sugg-reason { font-size: 13px; font-weight: 800; color: #e9d5ff; }
-        .sugg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .btn-sugg-merge { background: var(--purple); border: none; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-        .btn-sugg-merge:hover { background: #7e22ce; }
-        .btn-sugg-reject { background: rgba(220,38,38,0.18); border: 1px solid rgba(239,68,68,0.55); color: #fca5a5; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-        .sugg-scan-bar { font-size: 12px; color: #d8b4fe; background: rgba(147,51,234,0.1); border: 1px solid rgba(168,85,247,0.3); padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-
-        /* CZYSTE, ELEGANCKIE KARTY PASKÓW */
-        .feed { display: flex; flex-direction: column; gap: 16px; }
-        .pasek-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 13px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
-        .pasek-card.selected-comp { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.45); }
-        .pasek-card.selected-merge { border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168,85,247,0.55); }
-        .pasek-card.status-pending { border-left-color: var(--amber); }
-        .pasek-card.status-rejected { border-left-color: #64748b; opacity: 0.85; }
-
-        .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); }
-        .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-        .card-time { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-        .occ-link { background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.4); color: #93c5fd; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-decoration: none; }
-        .occ-link:hover { background: var(--blue); color: #fff; }
-        .type-tag { background: rgba(148,163,184,0.12); border: 1px solid rgba(148,163,184,0.2); color: #cbd5e1; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-        .manual-tag { background: rgba(34,197,94,0.16); border: 1px solid rgba(34,197,94,0.45); color: #86efac; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-        .ai-note-banner { background: rgba(245,158,11,0.14); border-bottom: 1px solid rgba(245,158,11,0.35); color: #fde68a; padding: 7px 14px; font-size: 12px; font-weight: 700; }
-        .comp-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(37,99,235,0.18); border: 1px solid rgba(59,130,246,0.55); padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #bfdbfe; cursor: pointer; }
-        .merge-check-wrap { display: inline-flex; align-items: center; gap: 6px; background: rgba(147,51,234,0.22); border: 1px solid rgba(168,85,247,0.6); padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #f3e8ff; cursor: pointer; }
-        .status-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
-        .chip-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
-        .chip-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
-
-        .card-img-wrap { background: #05070b; }
-        .card-img-wrap img { width: 100%; height: auto; display: block; }
-
-        /* PASEK AKCJI UŻYTKOWNIKA */
-        .card-user-bar {
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-            gap: 8px; padding: 9px 14px; background: rgba(255,255,255,0.015);
+            padding: 8px 14px;
+            background: #0a0d13;
             border-top: 1px solid var(--border);
         }
-        .card-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-        .action-btn { background: #1b2232; border: 1px solid var(--border); color: #cbd5e1; padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s, color 0.15s, border-color 0.15s; }
-        .action-btn:hover { background: #263046; color: #fff; }
-        .action-btn.liked { background: rgba(220,38,38,0.22); border-color: var(--red); color: #fca5a5; }
-        .action-btn.copied { background: rgba(34,197,94,0.2); border-color: var(--green); color: #86efac; }
+        .adm-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .adm-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+        .type-seg {
+            display: inline-flex;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            overflow: hidden;
+            background: var(--bg);
+        }
+        .type-opt-btn {
+            background: transparent;
+            border: none;
+            border-right: 1px solid var(--border);
+            color: var(--muted);
+            padding: 4px 9px;
+            font-size: 11.5px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.14s, color 0.14s;
+        }
+        .type-opt-btn:last-child { border-right: none; }
+        .type-opt-btn:hover { color: var(--text); background: var(--surface-2); }
+        .type-opt-btn.active-type { background: var(--surface-3); color: var(--text); font-weight: 600; }
 
-        /* CZYSTY PANEL KONTROLNY ADMINA NA KARCIE */
-        .card-admin-bar {
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-            gap: 10px; padding: 9px 14px;
-            background: #0c1019;
-            border-top: 1px solid rgba(59,130,246,0.18);
-        }
-        .adm-cluster {
-            display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
-        }
-        .adm-cluster-lbl {
-            font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-            color: #64748b; margin-right: 4px;
-        }
-        .admin-type-seg {
-            display: inline-flex; background: #070a10; border: 1px solid #1f293d;
-            border-radius: 8px; padding: 2px; gap: 2px;
-        }
-        .type-opt-btn { background: transparent; border: 1px solid transparent; color: #94a3b8; padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-        .type-opt-btn:hover { color: #e2e8f0; }
-        .type-opt-btn.active-news { background: rgba(37,99,235,0.28); border-color: #3b82f6; color: #bfdbfe; }
-        .type-opt-btn.active-person { background: rgba(245,158,11,0.28); border-color: var(--amber); color: #fde68a; }
-        .type-opt-btn.active-author { background: rgba(168,85,247,0.28); border-color: #a855f7; color: #e9d5ff; }
-        .action-btn-approve { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.45); color: #86efac; }
-        .action-btn-reject { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
-        .action-btn-mod { background: rgba(59,130,246,0.14); border-color: rgba(59,130,246,0.45); color: #93c5fd; }
-        .action-btn-tpl { background: rgba(14,165,233,0.14); border-color: rgba(56,189,248,0.45); color: #7dd3fc; }
-        .action-btn-del { background: rgba(220,38,38,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-
-        .admin-ocr-editor { display: none; padding: 12px 14px; background: #0b0e16; border-bottom: 1px solid var(--border); flex-direction: column; gap: 10px; }
+        /* INLINE OCR EDITOR */
+        .admin-ocr-editor { display: none; padding: 12px 14px; background: var(--input); border-bottom: 1px solid var(--border); flex-direction: column; gap: 10px; }
         .admin-ocr-editor.open { display: flex; }
         .ocr-edit-textarea {
-            width: 100%; min-height: 76px; background: #121723; border: 1px solid #3b4760; border-radius: 8px;
-            color: #f8fafc; padding: 10px 12px; font-size: 16px; font-weight: 600; font-family: inherit;
-            line-height: 1.45; resize: vertical; overflow-y: auto; outline: none;
+            width: 100%; min-height: 76px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px;
+            color: var(--text); padding: 10px 12px; font-size: 15px; font-weight: 500; font-family: inherit;
+            line-height: 1.45; resize: vertical; outline: none;
         }
-        .ocr-edit-textarea:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.25); }
+        .ocr-edit-textarea:focus { border-color: var(--text-2); }
         .ocr-edit-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-        .ocr-edit-btn-lg { padding: 8px 14px; font-size: 13px; font-weight: 700; border-radius: 7px; }
 
-        .empty-state { text-align: center; padding: 48px 20px; color: var(--text-secondary); background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px; }
+        /* SUGGESTIONS */
+        .sugg-scan-bar {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--surface); font-size: 12.5px; color: var(--text-2);
+        }
+        .sugg-pair-card {
+            border: 1px solid var(--border-strong); border-radius: var(--radius);
+            padding: 12px; background: var(--surface); display: flex; flex-direction: column; gap: 10px;
+        }
+        .sugg-pair-head {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+            padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 12.5px;
+        }
 
-        /* PAGINACJA Z RĘCZNYM PRZEJŚCIEM DO STRONY */
-        .pagination-wrap { margin-top: 26px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-        .page-summary { font-size: 13px; color: var(--text-secondary); }
-        .page-summary strong { color: var(--text-primary); }
-        .page-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-        .pg-btn { min-width: 36px; height: 36px; padding: 0 10px; background: #1b2232; border: 1px solid var(--border); border-radius: 8px; color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer; }
-        .pg-btn:hover:not(:disabled) { border-color: var(--red); color: #fff; }
-        .pg-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+        .empty-state {
+            text-align: center; padding: 48px 20px; color: var(--muted);
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            font-size: 13.5px;
+        }
+
+        /* PAGINATION */
+        .pagination-wrap {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .page-summary { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .page-summary strong { color: var(--text); }
+        .page-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+        .pg-btn {
+            min-width: 32px; height: 32px; padding: 0 9px;
+            background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px;
+            color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums;
+        }
+        .pg-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
+        .pg-btn.active { background: var(--text); border-color: var(--text); color: #0b0e14; }
         .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-        .pg-dots { color: var(--text-secondary); padding: 0 4px; font-weight: 700; }
-        .pg-jump { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); }
-        .pg-jump-input { width: 64px; height: 36px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); text-align: center; font-size: 13px; font-weight: 700; outline: none; }
-        .pg-jump-input:focus { border-color: var(--red); }
+        .pg-dots { color: var(--muted); padding: 0 4px; font-size: 12px; }
+        .pg-jump { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+        .pg-jump-input { width: 56px; height: 32px; background: var(--input); border: 1px solid var(--border); border-radius: 5px; color: var(--text); text-align: center; font-size: 12.5px; font-weight: 600; outline: none; font-variant-numeric: tabular-nums; }
 
-        .comp-dock { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; border-top: 2px solid var(--blue); padding: 12px 18px; z-index: 80; display: none; box-shadow: 0 -10px 30px rgba(0,0,0,0.65); }
-        .comp-dock.merge-dock { border-top-color: #a855f7; z-index: 85; }
-        .comp-dock.visible { display: block; }
-        .comp-dock-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-        .comp-dock-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-        .btn-comp-clear { background: #1e293b; border: 1px solid var(--border); color: #e2e8f0; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
-        .btn-comp-go { background: var(--blue); border: none; color: #fff; padding: 9px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
-        .btn-merge-go { background: var(--purple); border: none; color: #fff; padding: 9px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
-        .btn-comp-go:disabled, .btn-merge-go:disabled { opacity: 0.45; cursor: not-allowed; }
+        /* DOCKS */
+        .dock {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #0b0e15; border-top: 1px solid var(--border-strong);
+            padding: 12px 20px; z-index: 80; display: none;
+        }
+        .dock.visible { display: block; }
+        .dock-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-2); }
+        .dock-inner strong { color: var(--text); }
+        .dock-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        /* MODALS */
         .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
         .modal-backdrop.open { display: flex; }
-        .modal-box { width: 100%; max-width: 720px; max-height: 90vh; background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--red); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
-        .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); }
-        .modal-close { background: #1e293b; border: 1px solid var(--border); color: #fff; padding: 5px 11px; border-radius: 6px; cursor: pointer; font-weight: 700; }
-        .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-        .modal-preview-img { width: 100%; border-radius: 8px; border: 1px solid var(--border); }
-        .legal-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: #cbd5e1; }
-        .legal-list li { background: #0b0e16; border: 1px solid var(--border); border-left: 3px solid #3b82f6; padding: 10px 13px; border-radius: 8px; }
-        .legal-list strong { color: #f8fafc; }
-        .comment-form { display: flex; flex-direction: column; gap: 10px; background: #0b0e16; padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
-        .c-input, .c-textarea { background: #121723; border: 1px solid var(--border); color: var(--text-primary); padding: 9px 11px; border-radius: 8px; font-size: 15px; font-family: inherit; }
+        .modal-box { width: 100%; max-width: 720px; max-height: 90vh; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .modal-close { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .modal-close:hover { color: var(--text); border-color: var(--border-strong); }
+        .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .modal-preview-img { width: 100%; border-radius: 6px; border: 1px solid var(--border); }
+        .legal-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-2); }
+        .legal-list li { background: var(--input); border: 1px solid var(--border); border-left: 2px solid var(--border-strong); padding: 10px 12px; border-radius: 6px; }
+        .legal-list strong { color: var(--text); }
+        .comment-form { display: flex; flex-direction: column; gap: 8px; background: var(--input); padding: 12px; border-radius: 6px; border: 1px solid var(--border); }
+        .c-input, .c-textarea { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 5px; font-size: 13.5px; font-family: inherit; outline: none; }
         .c-input { width: 220px; max-width: 100%; }
-        .c-textarea { width: 100%; min-height: 68px; resize: vertical; }
-        .c-submit { align-self: flex-start; background: var(--red); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
-        .c-tree { display: flex; flex-direction: column; gap: 10px; }
-        .c-node { background: #0d111a; border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
-        .c-children { margin-top: 10px; margin-left: 16px; padding-left: 12px; border-left: 2px solid #2b354b; display: flex; flex-direction: column; gap: 8px; }
-        .c-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; margin-bottom: 6px; }
-        .c-nick { font-weight: 800; }
-        .c-time { color: var(--text-secondary); }
-        .c-text { font-size: 14px; color: #e2e8f0; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
-        .c-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-        .c-btn { background: #1b2232; border: 1px solid var(--border); color: #cbd5e1; padding: 3px 9px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; }
-        .c-btn.liked { background: rgba(220,38,38,0.22); border-color: var(--red); color: #fca5a5; }
-        .c-btn-del { color: #fca5a5; border-color: rgba(239,68,68,0.45); }
-        .c-likes-box { margin-top: 8px; padding: 8px 10px; background: #131926; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; color: var(--text-secondary); display: none; }
+        .c-textarea { width: 100%; min-height: 66px; resize: vertical; }
+        .c-tree { display: flex; flex-direction: column; gap: 8px; }
+        .c-node { background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+        .c-children { margin-top: 8px; margin-left: 14px; padding-left: 12px; border-left: 1px solid var(--border-strong); display: flex; flex-direction: column; gap: 8px; }
+        .c-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; margin-bottom: 5px; }
+        .c-nick { font-weight: 700; color: var(--text); }
+        .c-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+        .c-text { font-size: 13.5px; color: var(--text-2); margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+        .c-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .c-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 500; }
+        .c-btn:hover { color: var(--text); border-color: var(--border-strong); }
+        .c-btn.liked { border-color: rgba(220,38,38,0.65); color: #f5b5b5; }
+        .c-likes-box { margin-top: 8px; padding: 7px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; color: var(--muted); display: none; }
         .c-likes-box.open { display: block; }
-        .c-reply-box { margin-top: 10px; display: none; flex-direction: column; gap: 8px; }
+        .c-reply-box { margin-top: 8px; display: none; flex-direction: column; gap: 7px; }
         .c-reply-box.open { display: flex; }
-        @media (max-width: 640px) {
-            .toggle-label { margin-left: 0; }
+
+        .site-footer {
+            margin-top: 16px;
+            padding: 18px 0 8px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+        .site-footer strong { color: var(--text-2); }
+        .site-footer a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+
+        /* RESPONSIVE: TABLET & MOBILE */
+        @media (max-width: 1180px) {
+            .page-shell {
+                grid-template-columns: 1fr;
+                padding: 16px 16px 40px;
+                gap: 16px;
+            }
+            .tool-rail {
+                order: -1;
+                position: static;
+                max-height: none;
+                overflow: visible;
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 12px;
+            }
+        }
+        @media (max-width: 680px) {
+            .header-inner { padding: 10px 14px; }
+            .page-shell { padding: 12px 12px 40px; }
+            .tool-rail { grid-template-columns: 1fr; }
             .pagination-wrap { justify-content: center; }
             .pg-jump { margin-left: 0; padding-left: 0; border-left: none; }
-            .c-children { margin-left: 8px; padding-left: 8px; }
             .card-admin-bar { flex-direction: column; align-items: flex-start; }
+            .c-children { margin-left: 8px; padding-left: 8px; }
+            .status-chip-hide-sm { display: none; }
         }
     </style>
 </head>
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <div class="brand"><span class="brand-tag">PILNE</span><h1>Paski Republiki</h1></div>
-            <div class="header-right">
-                <div class="live-pill"><span class="dot" id="liveDot"></span><span id="liveText">SPRAWDZANIE...</span></div>
-                <a href="./news.html" class="nav-btn">📰 Aktualności</a>
-                <div class="stats-pill">Zebrano: <strong id="totalCount">-</strong> (dziś: <strong id="todayCount">-</strong>)</div>
-                <button type="button" id="aboutBtn" class="nav-btn">ℹ️ O projekcie</button>
-                <a href="./admin.html" id="adminNavLink" class="nav-btn nav-btn-admin" style="display:none;">
-                    Panel Admina <span class="pending-badge" id="navPendingBadge" style="display:none;">0</span>
+            <a href="./index.html" class="brand-link" title="Strona główna archiwum">
+                <span class="brand-mark"></span>
+                <span>Paski Republiki</span>
+            </a>
+            <div class="header-meta">
+                <div class="status-chip"><span class="dot" id="liveDot"></span><span id="liveText">Sprawdzanie</span></div>
+                <div class="status-chip status-chip-plain status-chip-hide-sm">Archiwum: <strong id="totalCount">-</strong> &middot; dziś: <strong id="todayCount">-</strong></div>
+                <a href="./news.html" class="h-nav">Aktualności</a>
+                <button type="button" id="aboutBtn" class="h-nav">O projekcie</button>
+                <a href="./admin.html" id="adminNavLink" class="h-nav h-nav-strong" style="display:none;">
+                    Panel Admina <span class="nav-count" id="navPendingBadge" style="display:none;">0</span>
                 </a>
-                <button type="button" id="logoutBtn" class="nav-btn">Wyloguj</button>
+                <button type="button" id="logoutBtn" class="h-nav">Wyloguj</button>
             </div>
         </div>
     </header>
 
-    <main class="container">
-        <section class="admin-bar" id="adminBar">
-            <div class="admin-bar-row">
-                <div class="admin-bar-group">
-                    <span class="admin-sec-label">Widok</span>
-                    <button type="button" class="tab-btn active" id="tabApproved">Opublikowane</button>
-                    <button type="button" class="tab-btn" id="tabPending">Oczekujące (<span id="pendingTabCount">0</span>)</button>
-                    <button type="button" class="tab-btn" id="tabRejected">Odrzucone (<span id="rejectedTabCount">0</span>)</button>
-                    <button type="button" class="tab-btn" id="tabSuggestions">🔗 Sugestie (<span id="suggTabCount">0</span>)</button>
-                    <a href="./programs.html" class="admin-tool-btn tool-templates">📺 Programy TV</a>
-                    <button type="button" id="forceScanProgramsBtn" class="admin-tool-btn tool-templates" title="Wymuś ponowne skanowanie i przypisanie pasków do programów dla wybranego okresu">🔄 Skanuj okres (programy)</button>
-                    <a href="./graphics-studio.html" class="admin-tool-btn tool-merge">🎨 Projektant grafik</a>
+    <div class="page-shell">
+        <main class="main-col">
+            <section class="summary-card" id="summaryCard">
+                <div class="summary-head" id="summaryHead" title="Rozwiń lub zwiń">
+                    <div class="summary-title">O czym dzisiaj w Republice</div>
+                    <div class="summary-head-right">
+                        <span class="summary-time" id="summaryTime">-</span>
+                        <button type="button" class="summary-chevron" id="summaryToggleBtn" aria-label="Zwiń lub rozwiń">&#9662;</button>
+                    </div>
                 </div>
-                <button type="button" id="modToggleBtn" class="admin-tool-btn mod-off">Moderacja: ...</button>
-            </div>
-            <div class="admin-divider"></div>
-            <div class="admin-bar-row">
-                <div class="admin-bar-group">
-                    <span class="admin-sec-label">Narzędzia</span>
-                    <button type="button" id="mergeModeBtn" class="admin-tool-btn tool-merge">🔗 Łącz paski</button>
-                    <a href="./review.html" class="admin-tool-btn tool-review">⚡ Szybka edycja OCR</a>
-                    <a href="./ocr-templates.html" class="admin-tool-btn tool-templates">🎯 Szablony wycinania OCR</a>
-                </div>
-            </div>
-        </section>
+                <div class="summary-body" id="summaryBody"></div>
+                <div class="summary-foot">Przegląd generowany automatycznie na podstawie dzisiejszych pasków informacyjnych.</div>
+            </section>
 
-        <section class="toolbar" id="mainToolbar">
-            <div class="toolbar-row">
-                <div class="search-wrap"><input type="search" id="searchInput" class="search-input" placeholder="Szukaj w treści pasków (np. Tusk, budżet, szok)..."></div>
-                <input type="date" id="dateInput" class="date-input" aria-label="Wybierz dzień">
-                <select id="sortSelect" class="sort-select" aria-label="Sortowanie">
-                    <option value="newest">Sortuj: Najnowsze</option>
-                    <option value="likes_desc">Najwięcej polubień (❤️ ↓)</option>
-                    <option value="likes_asc">Najmniej polubień (❤️ ↑)</option>
-                    <option value="occurrences_desc">Najczęściej powtarzane (🔁 ↓)</option>
+            <div class="active-filter-bar" id="activeFilterBar">
+                <span id="activeFilterText"></span>
+                <button type="button" class="btn btn-sm" id="clearProgramFilterBtn">Wyczyść filtr</button>
+            </div>
+
+            <section id="feed" class="feed"></section>
+
+            <nav class="pagination-wrap" id="paginationWrap">
+                <div class="page-summary" id="pageSummary">Ładowanie...</div>
+                <div class="page-buttons" id="pageButtons"></div>
+            </nav>
+
+            <footer class="site-footer">
+                <p><strong>Niezależny prywatny projekt dokumentacyjno-archiwalny.</strong> Strona nie jest powiązana z Telewizją Republika S.A. Materiały prezentowane wyłącznie w celach archiwalno-analitycznych i komentatorskich.</p>
+                <p>Autor: <strong>Aleksander Koziak</strong> &middot; <a href="mailto:koziak.aleksander.10@gmail.com">koziak.aleksander.10@gmail.com</a></p>
+            </footer>
+        </main>
+
+        <!-- PRAWA KOLUMNA NARZĘDZI (STICKY NA KOMPUTERZE) -->
+        <aside class="tool-rail" id="toolRail">
+            <section class="rail-box rail-box-admin" id="adminBar">
+                <div class="rail-title">Administracja</div>
+                <div class="admin-tabs-col">
+                    <button type="button" class="btn btn-full btn-active" id="tabApproved"><span>Opublikowane</span></button>
+                    <button type="button" class="btn btn-full" id="tabPending"><span>Oczekujące</span><span class="btn-count" id="pendingTabCount">0</span></button>
+                    <button type="button" class="btn btn-full" id="tabRejected"><span>Odrzucone</span><span class="btn-count" id="rejectedTabCount">0</span></button>
+                    <button type="button" class="btn btn-full" id="tabSuggestions"><span>Sugestie połączenia</span><span class="btn-count" id="suggTabCount">0</span></button>
+                </div>
+                <div class="rail-divider"></div>
+                <button type="button" id="modToggleBtn" class="btn btn-center">Moderacja: ...</button>
+                <button type="button" id="mergeModeBtn" class="btn btn-center">Łącz paski</button>
+            </section>
+
+            <section class="rail-box" id="mainToolbar">
+                <div class="rail-title">Wyszukiwanie</div>
+                <input type="search" id="searchInput" class="field-input" placeholder="Szukaj w treści pasków...">
+                <input type="date" id="dateInput" class="field-input field-date" aria-label="Wybierz dzień">
+                <div class="seg-row">
+                    <button type="button" class="btn btn-sm" id="btnToday">Dzisiaj</button>
+                    <button type="button" class="btn btn-sm" id="btnYesterday">Wczoraj</button>
+                    <button type="button" class="btn btn-sm btn-active" id="btnAllDays">Wszystkie</button>
+                </div>
+                <div class="rail-divider"></div>
+                <div class="rail-title">Sortowanie i program</div>
+                <select id="sortSelect" class="field-select" aria-label="Sortowanie">
+                    <option value="newest">Najnowsze</option>
+                    <option value="likes_desc">Najwięcej polubień</option>
+                    <option value="likes_asc">Najmniej polubień</option>
+                    <option value="occurrences_desc">Najczęściej powtarzane</option>
                 </select>
-            </div>
-            <div class="toolbar-row">
-                <div class="quick-dates">
-                    <button type="button" class="filter-btn" id="btnToday">Dzisiaj</button>
-                    <button type="button" class="filter-btn" id="btnYesterday">Wczoraj</button>
-                    <button type="button" class="filter-btn active" id="btnAllDays">Wszystkie dni</button>
-                    <button type="button" class="comp-mode-btn" id="compModeBtn">🎬 Generator Kompilacji</button>
-                    <label class="chk-filter"><input type="checkbox" id="hidePersonChk"> Ukryj podpisy (kropka)</label>
-                    <label class="chk-filter"><input type="checkbox" id="hideAuthorChk"> Ukryj autorów (Przygotował/Reporter)</label>
-                    <label class="chk-filter"><input type="checkbox" id="hideNewsChk"> Ukryj wiadomości (info)</label>
-                    <label class="chk-filter" title="Pokazuje każdy pasek tylko raz (pierwsze pojawienie się)"><input type="checkbox" id="hideDupChk"> Ukryj powtarzające się</label>
-                    <select id="programFilterSelect" class="sort-select" aria-label="Filtruj wg programu TV" style="padding:7px 10px;font-size:12.5px;">
-    <option value="">📺 Wszystkie programy</option>
-</select>
-                </div>
-                <label class="toggle-label">
+                <select id="programFilterSelect" class="field-select" aria-label="Filtruj wg programu TV">
+                    <option value="">Wszystkie programy</option>
+                </select>
+                <div class="rail-divider"></div>
+                <div class="rail-title">Widoczność</div>
+                <label class="chk-row"><span>Ukryj podpisy osób</span><input type="checkbox" id="hidePersonChk"></label>
+                <label class="chk-row"><span>Ukryj autorów</span><input type="checkbox" id="hideAuthorChk"></label>
+                <label class="chk-row"><span>Ukryj wiadomości</span><input type="checkbox" id="hideNewsChk"></label>
+                <label class="chk-row" title="Pokazuje każdy pasek tylko raz"><span>Ukryj powtarzające się</span><input type="checkbox" id="hideDupChk"></label>
+                <div class="rail-divider"></div>
+                <button type="button" class="btn btn-center" id="compModeBtn">Generator kompilacji</button>
+                <label class="switch-row">
+                    <span>Auto-odświeżanie (15s)</span>
                     <span class="switch"><input type="checkbox" id="liveToggle" checked><span class="slider"></span></span>
-                    Auto-odświeżanie (15s)
                 </label>
-            </div>
-        </section>
-
-        <section class="summary-card" id="summaryCard">
-            <div class="summary-head" id="summaryHead" title="Kliknij, aby zwinąć lub rozwinąć">
-                <div class="summary-title">📺 O czym dzisiaj w Republice?</div>
-                <div class="summary-head-right">
-                    <div class="summary-time" id="summaryTime">-</div>
-                    <button type="button" class="summary-toggle-btn" id="summaryToggleBtn" aria-label="Zwiń lub rozwiń">▼</button>
-                </div>
-            </div>
-            <div class="summary-body" id="summaryBody"></div>
-            <div class="summary-foot">Przegląd wygenerowany automatycznie przy użyciu AI na podstawie dzisiejszych pasków informacyjnych.</div>
-        </section>
-
-        <section id="feed" class="feed"></section>
-
-        <nav class="pagination-wrap" id="paginationWrap">
-            <div class="page-summary" id="pageSummary">Ładowanie...</div>
-            <div class="page-buttons" id="pageButtons"></div>
-        </nav>
-
-        <footer style="margin-top:32px;padding:18px 14px;text-align:center;font-size:12.5px;color:#94a3b8;border-top:1px solid #232b3d;line-height:1.7;">
-            <p style="margin-bottom:6px;">
-                <strong>Niezależny prywatny projekt dokumentacyjno-archiwalny.</strong> Strona nie jest powiązana z Telewizją Republika S.A. Materiały prezentowane wyłącznie w celach archiwalno-analitycznych i komentatorskich.
-            </p>
-            <p>
-                Autor strony: <strong style="color:#f8fafc;">Aleksander Koziak</strong> &bull;
-                <a href="mailto:koziak.aleksander.10@gmail.com" style="color:#f87171;text-decoration:none;">koziak.aleksander.10@gmail.com</a>
-            </p>
-        </footer>
-    </main>
+            </section>
+        </aside>
+    </div>
 
     <!-- MODAL POWITALNY -->
     <div class="modal-backdrop" id="welcomeModal">
-        <div class="modal-box" style="max-width:620px;">
+        <div class="modal-box" style="max-width:560px;">
             <div class="modal-head">
-                <strong>ℹ️ Informacje o prywatnym archiwum „Paski Republiki”</strong>
-                <button type="button" class="modal-close" id="welcomeCloseBtn">✕</button>
+                <strong>Informacje o archiwum „Paski Republiki”</strong>
+                <button type="button" class="modal-close" id="welcomeCloseBtn">Zamknij</button>
             </div>
             <div class="modal-body">
-                <p style="font-size:14px;color:#e2e8f0;">
-                    Ten serwis jest prywatnym, niekomercyjnym projektem dokumentacyjno-analitycznym dla zaproszonych użytkowników.
-                </p>
+                <p style="font-size:13.5px;color:var(--text-2);">Prywatny, niekomercyjny projekt dokumentacyjno-analityczny dla zaproszonych użytkowników.</p>
                 <ul class="legal-list">
-                    <li><strong>Brak powiązań z TV Republika:</strong> Strona jest niezależną inicjatywą prywatną i nie reprezentuje Telewizji Republika S.A.</li>
-                    <li><strong>Cel dokumentacyjny i analityczny:</strong> Archiwizujemy pojedyncze kadry pasków tekstowych w celach dokumentacji, analizy powtarzalności oraz dyskusji w zamkniętym gronie (art. 29 Prawa autorskiego).</li>
+                    <li><strong>Brak powiązań z TV Republika:</strong> Niezależna inicjatywa prywatna, nie reprezentuje Telewizji Republika S.A.</li>
+                    <li><strong>Cel dokumentacyjny:</strong> Archiwizacja pojedynczych kadrów pasków w celach dokumentacji, analizy powtarzalności oraz dyskusji (art. 29 Prawa autorskiego).</li>
                     <li><strong>Brak retransmisji wideo:</strong> Serwis nie udostępnia transmisji na żywo ani pełnych audycji stacji.</li>
                 </ul>
-                <button type="button" id="welcomeAcceptBtn" class="c-submit" style="width:100%;padding:11px;font-size:14px;">Rozumiem, przejdź dalej</button>
+                <button type="button" id="welcomeAcceptBtn" class="btn btn-active btn-center" style="padding:10px;">Rozumiem, przejdź dalej</button>
             </div>
         </div>
     </div>
 
-    <div class="comp-dock" id="compDock">
-        <div class="comp-dock-inner">
-            <div style="font-size:14px;font-weight:700;">🎬 Generator Kompilacji: zaznaczono <strong id="compCount" style="color:#60a5fa;">0</strong> / 20 pasków (min. 2)</div>
-            <div class="comp-dock-actions">
-                <button type="button" class="btn-comp-clear" id="compClearBtn">Odznacz wszystkie</button>
-                <button type="button" class="btn-comp-go" id="compGenerateBtn" disabled>Pobierz kompilację PNG</button>
+    <!-- DOCK KOMPILACJI -->
+    <div class="dock" id="compDock">
+        <div class="dock-inner">
+            <div>Generator kompilacji: zaznaczono <strong id="compCount">0</strong> / 20 pasków (min. 2)</div>
+            <div class="dock-actions">
+                <button type="button" class="btn" id="compClearBtn">Odznacz wszystkie</button>
+                <button type="button" class="btn btn-active" id="compGenerateBtn" disabled>Pobierz kompilację PNG</button>
             </div>
         </div>
     </div>
 
-    <div class="comp-dock merge-dock" id="mergeDock">
-        <div class="comp-dock-inner">
-            <div style="font-size:14px;font-weight:700;">🔗 Łączenie pasków: zaznaczono <strong id="mergeCount" style="color:#d8b4fe;">0</strong> pasków (min. 2)</div>
-            <div class="comp-dock-actions">
-                <button type="button" class="btn-comp-clear" id="mergeClearBtn">Odznacz wszystkie</button>
-                <button type="button" class="btn-merge-go" id="mergeConfirmBtn" disabled>Połącz zaznaczone w jedną grupę</button>
+    <!-- DOCK ŁĄCZENIA -->
+    <div class="dock" id="mergeDock">
+        <div class="dock-inner">
+            <div>Łączenie pasków: zaznaczono <strong id="mergeCount">0</strong> pasków (min. 2)</div>
+            <div class="dock-actions">
+                <button type="button" class="btn" id="mergeClearBtn">Odznacz wszystkie</button>
+                <button type="button" class="btn btn-active" id="mergeConfirmBtn" disabled>Połącz zaznaczone w jedną grupę</button>
             </div>
         </div>
     </div>
 
+    <!-- MODAL KOMENTARZY -->
     <div class="modal-backdrop" id="commentsModal">
         <div class="modal-box">
-            <div class="modal-head"><strong id="modalTitle">Komentarze</strong><button type="button" class="modal-close" id="modalCloseBtn">✕ Zamknij</button></div>
+            <div class="modal-head"><strong id="modalTitle">Komentarze</strong><button type="button" class="modal-close" id="modalCloseBtn">Zamknij</button></div>
             <div class="modal-body">
                 <img id="modalImg" class="modal-preview-img" src="" alt="">
                 <form class="comment-form" id="rootCommentForm">
-                    <div><input type="text" id="rootNick" class="c-input" placeholder="Twój nick" maxlength="40" required></div>
+                    <input type="text" id="rootNick" class="c-input" placeholder="Twój nick" maxlength="40" required>
                     <textarea id="rootContent" class="c-textarea" placeholder="Napisz komentarz do paska..." maxlength="800" required></textarea>
-                    <button type="submit" class="c-submit">Dodaj komentarz</button>
+                    <button type="submit" class="btn btn-active" style="align-self:flex-start;">Dodaj komentarz</button>
                 </form>
                 <div id="commentsTree" class="c-tree"></div>
             </div>
         </div>
     </div>
-    <!-- MODAL: RĘCZNE PRZYPISANIE PASKA DO PROGRAMÓW -->
-    <div class="modal-backdrop" id="progAssignModal">
-        <div class="modal-box" style="max-width:500px;border-top-color:#3b82f6;">
-            <div class="modal-head">
-                <strong id="progAssignTitle">🏷️ Przypisz pasek do programu</strong>
-                <button type="button" class="modal-close" id="progAssignCloseBtn">✕</button>
-            </div>
-            <div class="modal-body" style="gap:10px;">
-                <img id="progAssignImg" class="modal-preview-img" src="" alt="" style="display:none;">
-                <div id="progAssignList" style="display:flex;flex-direction:column;gap:8px;">Ładowanie...</div>
-                <div id="progAssignStatus" style="font-size:12px;color:#86efac;min-height:16px;font-weight:700;"></div>
-            </div>
-        </div>
-    </div>
 
-    <!-- MODAL: WYMUSZENIE SKANU PROGRAMÓW DLA OKRESU -->
-    <div class="modal-backdrop" id="forceScanModal">
-        <div class="modal-box" style="max-width:520px;border-top-color:#0ea5e9;">
+    <!-- MODAL PRZYPISANIA PROGRAMU (ADMIN) -->
+    <div class="modal-backdrop" id="progAssignModal">
+        <div class="modal-box" style="max-width:480px;">
             <div class="modal-head">
-                <strong>🔄 Wymuś przypisanie pasków do programów</strong>
-                <button type="button" class="modal-close" id="forceScanCloseBtn">✕</button>
+                <strong id="progAssignTitle">Przypisz pasek do programu</strong>
+                <button type="button" class="modal-close" id="progAssignCloseBtn">Zamknij</button>
             </div>
-            <div class="modal-body" style="gap:12px;">
-                <p style="font-size:13px;color:#cbd5e1;">
-                    Wybierz zakres dat (puste <strong>Data do</strong> = do teraz). Skan uruchomi się od razu w Twojej przeglądarce i zaktualizuje tagi na żywo. Ręczne przypisania oraz wykluczenia pozostają nienaruszone.
-                </p>
-                <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                    <button type="button" class="filter-btn" data-fs-days="0">Dzisiaj</button>
-                    <button type="button" class="filter-btn" data-fs-days="3">Ostatnie 3 dni</button>
-                    <button type="button" class="filter-btn" data-fs-days="7">Ostatnie 7 dni</button>
-                    <button type="button" class="filter-btn" data-fs-days="30">Ostatnie 30 dni</button>
-                    <button type="button" class="filter-btn" data-fs-days="all">Cały okres</button>
-                </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                    <div>
-                        <label style="display:block;font-size:11.5px;color:#94a3b8;font-weight:700;margin-bottom:4px;">Data od</label>
-                        <input type="date" id="fsDateFrom" class="date-input" style="width:100%;">
-                    </div>
-                    <div>
-                        <label style="display:block;font-size:11.5px;color:#94a3b8;font-weight:700;margin-bottom:4px;">Data do (puste = do teraz)</label>
-                        <input type="date" id="fsDateTo" class="date-input" style="width:100%;">
-                    </div>
-                </div>
-                <label class="chk-filter" style="width:fit-content;">
-                    <input type="checkbox" id="fsOnlyUntagged" checked> Tylko paski bez przypisanego jeszcze programu
-                </label>
-                <div id="fsStatus" style="font-size:12.5px;color:#93c5fd;min-height:18px;font-weight:700;"></div>
-                <div style="display:flex;justify-content:flex-end;gap:8px;">
-                    <button type="button" class="action-btn" id="fsCancelBtn">Anuluj</button>
-                    <button type="button" class="action-btn action-btn-approve" id="fsStartBtn" style="padding:8px 16px;font-size:13px;">🚀 Uruchom skanowanie</button>
-                </div>
+            <div class="modal-body">
+                <img id="progAssignImg" class="modal-preview-img" src="" alt="" style="display:none;">
+                <div id="progAssignList" style="display:flex;flex-direction:column;gap:7px;">Ładowanie...</div>
+                <div id="progAssignStatus" style="font-size:12px;color:var(--muted);min-height:16px;"></div>
             </div>
         </div>
     </div>
@@ -523,12 +804,23 @@
             const CURRENT_USER = me.user.username;
             const IS_ADMIN = Boolean(me.user.is_admin);
 
+            const SVG = {
+                heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+                comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+                download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+            };
+
             const feedEl = document.getElementById("feed");
             const mainToolbar = document.getElementById("mainToolbar");
             const paginationWrap = document.getElementById("paginationWrap");
+            const activeFilterBar = document.getElementById("activeFilterBar");
+            const activeFilterText = document.getElementById("activeFilterText");
+            const clearProgramFilterBtn = document.getElementById("clearProgramFilterBtn");
             const searchInput = document.getElementById("searchInput");
             const dateInput = document.getElementById("dateInput");
             const sortSelect = document.getElementById("sortSelect");
+            const programFilterSelect = document.getElementById("programFilterSelect");
             const btnToday = document.getElementById("btnToday");
             const btnYesterday = document.getElementById("btnYesterday");
             const btnAllDays = document.getElementById("btnAllDays");
@@ -537,59 +829,6 @@
             const hideAuthorChk = document.getElementById("hideAuthorChk");
             const hideNewsChk = document.getElementById("hideNewsChk");
             const hideDupChk = document.getElementById("hideDupChk");
-            const programFilterSelect = document.getElementById("programFilterSelect");
-let programsList = [];
-let allowedProgramIdsSet = null;
-
-async function loadProgramsFilter() {
-    try {
-        const pr = await rpc("rpc_list_programs");
-        if (pr && pr.ok) {
-            programsList = pr.items || [];
-            programFilterSelect.innerHTML = `<option value="">📺 Wszystkie programy</option>`;
-            programsList.forEach(p => {
-                const o = document.createElement("option");
-                o.value = p.id;
-                o.textContent = `📺 ${p.name} (${p.assigned_count})`;
-                programFilterSelect.appendChild(o);
-            });
-        }
-    } catch (e) {}
-}
-
-async function hydrateProgramTagsForCards(items) {
-    if (!items || !items.length) return;
-    try {
-        const ids = items.map(x => x.id);
-        const tr = await rpc("rpc_get_paski_program_tags", { p_pasek_ids: ids });
-        if (!tr || !tr.ok || !tr.tags) return;
-        for (const [pid, tags] of Object.entries(tr.tags)) {
-            const card = feedEl.querySelector(`.pasek-card[data-id="${pid}"] .card-meta`);
-            if (!card) continue;
-            card.querySelectorAll(".prog-tag-pill").forEach(el => el.remove());
-            tags.forEach(t => {
-                const a = document.createElement("a");
-                a.className = "occ-link prog-tag-pill";
-                a.href = `./program.html?id=${t.id}`;
-                a.style.cssText = `background:${t.color}26;border-color:${t.color}88;color:#f8fafc;`;
-                a.textContent = `● ${t.name}`;
-                card.appendChild(a);
-            });
-        }
-    } catch (e) {}
-}
- window.addEventListener("paski:programs-tagged", () => {
-    if (typeof hydrateProgramTagsForCards === "function" && Array.isArray(lastLoadedItems)) {
-        hydrateProgramTagsForCards(lastLoadedItems);
-    }
-    if (typeof loadProgramsFilter === "function") loadProgramsFilter();
-});
-            
-
-programFilterSelect.onchange = () => {
-    currentProgramId = programFilterSelect.value || "";
-    loadPage(1);
-};
             const liveToggle = document.getElementById("liveToggle");
             const pageSummary = document.getElementById("pageSummary");
             const pageButtons = document.getElementById("pageButtons");
@@ -641,7 +880,7 @@ programFilterSelect.onchange = () => {
             const navPendingBadge = document.getElementById("navPendingBadge");
             const modToggleBtn = document.getElementById("modToggleBtn");
             const mergeModeBtn = document.getElementById("mergeModeBtn");
-            if (IS_ADMIN) { adminBar.style.display = "flex"; adminNavLink.style.display = "inline-block"; }
+            if (IS_ADMIN) { adminBar.classList.add("visible"); adminNavLink.style.display = "inline-flex"; }
 
             const compDock = document.getElementById("compDock");
             const compCountEl = document.getElementById("compCount");
@@ -660,11 +899,16 @@ programFilterSelect.onchange = () => {
             const rootNick = document.getElementById("rootNick");
             const rootContent = document.getElementById("rootContent");
 
+            const progAssignModal = document.getElementById("progAssignModal");
+            const progAssignTitle = document.getElementById("progAssignTitle");
+            const progAssignImg = document.getElementById("progAssignImg");
+            const progAssignList = document.getElementById("progAssignList");
+            const progAssignStatus = document.getElementById("progAssignStatus");
+
             let currentPage = 1, totalPages = 1, totalMatching = 0;
-            let currentQuery = "", currentDate = "", currentSort = "newest", currentProgramId = "", currentStatus = "approved";
+            let currentQuery = "", currentDate = "", currentSort = "newest", currentStatus = "approved", currentProgramId = "";
             let highestId = 0, isLoading = false, debounceTimer = null, moderationEnabled = false, compMode = false, mergeMode = false, activeModalPasekId = null;
-            let lastLoadedItems = [];
-            // Mapa znanych grup edytowanych ręcznie (zapewnia spójność na ekranie nawet bez "Ukryj powtarzające się")
+            let lastLoadedItems = [], programsList = [];
             const manualGroupsCache = new Map();
 
             let selectedIds = [];
@@ -676,61 +920,32 @@ programFilterSelect.onchange = () => {
             if (IS_ADMIN && mergeIds.length > 0 && !compMode) mergeMode = true;
 
             function normalizeOcrForCompare(txt) {
-                return String(txt || "")
-                    .toUpperCase()
-                    .replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9 ]/g, "")
-                    .replace(/\s+/g, " ")
-                    .trim();
+                return String(txt || "").toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ0-9 ]/g, "").replace(/\s+/g, " ").trim();
             }
-
             function isConflictingManualPair(a, b) {
-                if (!a || !b) return false;
-                if (!Boolean(a.ocr_edited_manually) || !Boolean(b.ocr_edited_manually)) return false;
+                if (!a || !b || !Boolean(a.ocr_edited_manually) || !Boolean(b.ocr_edited_manually)) return false;
                 return normalizeOcrForCompare(a.ocr_text) !== normalizeOcrForCompare(b.ocr_text);
             }
-
             function applyManualGroupKnowledge(items) {
                 if (!IS_ADMIN || !Array.isArray(items)) return items;
-                // Zapisz ręcznie edytowane grupy z bieżącej listy
-                items.forEach(it => {
-                    if (it.group_hash && it.ocr_edited_manually) {
-                        manualGroupsCache.set(it.group_hash, it.ocr_text);
-                    }
-                });
-                // Zpropaguj ręczny status/tekst na pozostałe paski tej samej grupy
-                items.forEach(it => {
-                    if (it.group_hash && manualGroupsCache.has(it.group_hash)) {
-                        it.ocr_edited_manually = true;
-                        it.ocr_text = manualGroupsCache.get(it.group_hash);
-                    }
-                });
+                items.forEach(it => { if (it.group_hash && it.ocr_edited_manually) manualGroupsCache.set(it.group_hash, it.ocr_text); });
+                items.forEach(it => { if (it.group_hash && manualGroupsCache.has(it.group_hash)) { it.ocr_edited_manually = true; it.ocr_text = manualGroupsCache.get(it.group_hash); } });
                 return items;
             }
-
             function syncManualOcrBadgesInDom(groupHash, ocrText) {
                 if (!groupHash) return;
                 manualGroupsCache.set(groupHash, ocrText);
                 document.querySelectorAll(`.pasek-card[data-group-hash="${CSS.escape(groupHash)}"]`).forEach(otherCard => {
-                    const oTa = otherCard.querySelector(".ocr-edit-textarea");
-                    if (oTa) oTa.value = ocrText;
-                    const oIm = otherCard.querySelector(".card-img-wrap img");
-                    if (oIm) oIm.alt = ocrText;
+                    const oTa = otherCard.querySelector(".ocr-edit-textarea"); if (oTa) oTa.value = ocrText;
+                    const oIm = otherCard.querySelector(".card-img-wrap img"); if (oIm) oIm.alt = ocrText;
                     const oBadges = otherCard.querySelector(".card-badges");
-                    if (oBadges && !oBadges.querySelector(".manual-tag")) {
-                        const nb = document.createElement("span");
-                        nb.className = "manual-tag";
-                        nb.textContent = "✏️ Ręczny OCR";
-                        oBadges.prepend(nb);
+                    if (oBadges && !oBadges.querySelector(".meta-tag-manual")) {
+                        const nb = document.createElement("span"); nb.className = "meta-tag meta-tag-manual"; nb.textContent = "Ręczny OCR"; oBadges.prepend(nb);
                     }
-                    otherCard.style.boxShadow = "0 0 0 2px #22c55e";
-                    setTimeout(() => { otherCard.style.boxShadow = ""; }, 1100);
+                    otherCard.style.borderColor = "#4b7f5d";
+                    setTimeout(() => { otherCard.style.borderColor = ""; }, 1100);
                 });
-                lastLoadedItems.forEach(it => {
-                    if (it.group_hash === groupHash) {
-                        it.ocr_text = ocrText;
-                        it.ocr_edited_manually = true;
-                    }
-                });
+                lastLoadedItems.forEach(it => { if (it.group_hash === groupHash) { it.ocr_text = ocrText; it.ocr_edited_manually = true; } });
             }
 
             function saveSelection() {
@@ -739,51 +954,185 @@ programFilterSelect.onchange = () => {
                 compGenerateBtn.disabled = selectedIds.length < 2 || selectedIds.length > 20;
                 compDock.classList.toggle("visible", !mergeMode && (compMode || selectedIds.length > 0));
                 compModeBtn.classList.toggle("active", compMode);
+                compModeBtn.classList.toggle("btn-active", compMode);
             }
-
             function saveMergeSelection() {
                 try { sessionStorage.setItem("paski_merge_ids", JSON.stringify(mergeIds)); } catch (e) {}
                 mergeCountEl.textContent = mergeIds.length;
                 mergeConfirmBtn.disabled = mergeIds.length < 2;
                 mergeDock.classList.toggle("visible", IS_ADMIN && (mergeMode || mergeIds.length > 0));
-                if (mergeModeBtn) mergeModeBtn.classList.toggle("active", mergeMode);
+                if (mergeModeBtn) { mergeModeBtn.classList.toggle("btn-active", mergeMode); mergeModeBtn.textContent = mergeMode ? "Zakończ łączenie" : "Łącz paski"; }
             }
 
             function formatLocalDate(off) {
                 const d = new Date(); d.setDate(d.getDate() + off);
-                return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
             }
-
             function updateQuickButtons() {
-                btnToday.classList.toggle("active", currentDate === formatLocalDate(0));
-                btnYesterday.classList.toggle("active", currentDate === formatLocalDate(-1));
-                btnAllDays.classList.toggle("active", currentDate === "");
+                btnToday.classList.toggle("btn-active", currentDate === formatLocalDate(0));
+                btnYesterday.classList.toggle("btn-active", currentDate === formatLocalDate(-1));
+                btnAllDays.classList.toggle("btn-active", currentDate === "");
             }
-
             function updateModerationUI() {
                 if (!IS_ADMIN) return;
-                modToggleBtn.className = "admin-tool-btn " + (moderationEnabled ? "mod-on" : "mod-off");
-                modToggleBtn.textContent = moderationEnabled ? "🛡️ Moderacja: WŁĄCZONA" : "🛡️ Moderacja: WYŁĄCZONA";
+                modToggleBtn.className = "btn btn-center btn-accent-outline" + (moderationEnabled ? " active" : "");
+                modToggleBtn.textContent = moderationEnabled ? "Moderacja: Włączona" : "Moderacja: Wyłączona";
             }
-
             function updateAdminTabs() {
                 if (!IS_ADMIN) return;
-                tabApproved.className = "tab-btn" + (currentStatus === "approved" ? " active" : "");
-                tabPending.className = "tab-btn" + (currentStatus === "pending" ? " active-pending" : "");
-                tabRejected.className = "tab-btn" + (currentStatus === "rejected" ? " active-rejected" : "");
-                tabSuggestions.className = "tab-btn" + (currentStatus === "suggestions" ? " active-suggestions" : "");
+                tabApproved.classList.toggle("btn-active", currentStatus === "approved");
+                tabPending.classList.toggle("btn-active", currentStatus === "pending");
+                tabRejected.classList.toggle("btn-active", currentStatus === "rejected");
+                tabSuggestions.classList.toggle("btn-active", currentStatus === "suggestions");
                 const isSugg = currentStatus === "suggestions";
                 mainToolbar.style.display = isSugg ? "none" : "flex";
                 paginationWrap.style.display = isSugg ? "none" : "flex";
             }
+            function updateActiveProgramBar() {
+                if (!currentProgramId) { activeFilterBar.classList.remove("visible"); return; }
+                const p = programsList.find(x => String(x.id) === String(currentProgramId));
+                activeFilterText.textContent = `Program: ${p ? p.name : "#" + currentProgramId}`;
+                activeFilterBar.classList.add("visible");
+            }
+            clearProgramFilterBtn.onclick = () => {
+                currentProgramId = "";
+                programFilterSelect.value = "";
+                updateActiveProgramBar();
+                loadPage(1);
+            };
 
             function copyTextWithFeedback(text, btnEl) {
                 navigator.clipboard?.writeText(text).then(() => {
-                    const o = btnEl.textContent; btnEl.textContent = "Skopiowano!"; btnEl.classList.add("copied");
-                    setTimeout(() => { btnEl.textContent = o; btnEl.classList.remove("copied"); }, 1400);
+                    const orig = btnEl.innerHTML;
+                    btnEl.textContent = "Skopiowano";
+                    btnEl.classList.add("copied");
+                    setTimeout(() => { btnEl.innerHTML = orig; btnEl.classList.remove("copied"); }, 1400);
                 }).catch(() => {});
             }
 
+            // PROGRAMY TV: LISTA DO FILTRA + TAGI NA KARTACH (PUBLICZNE LINKI DO program.html)
+            async function loadProgramsFilter() {
+                try {
+                    const pr = await rpc("rpc_list_programs");
+                    if (pr && pr.ok) {
+                        programsList = pr.items || [];
+                        const prev = programFilterSelect.value;
+                        programFilterSelect.innerHTML = `<option value="">Wszystkie programy</option>`;
+                        programsList.forEach(p => {
+                            const o = document.createElement("option");
+                            o.value = p.id;
+                            o.textContent = `${p.name} (${p.assigned_count})`;
+                            programFilterSelect.appendChild(o);
+                        });
+                        if (prev) programFilterSelect.value = prev;
+                        updateActiveProgramBar();
+                    }
+                } catch (e) {}
+            }
+
+            async function hydrateProgramTagsForCards(items) {
+                if (!items || !items.length) return;
+                try {
+                    const ids = items.map(x => x.id);
+                    const tr = await rpc("rpc_get_paski_program_tags", { p_pasek_ids: ids });
+                    if (!tr || !tr.ok || !tr.tags) return;
+                    ids.forEach(pid => {
+                        const meta = feedEl.querySelector(`.pasek-card[data-id="${pid}"] .card-meta`);
+                        if (!meta) return;
+                        meta.querySelectorAll(".prog-tag-pill").forEach(el => el.remove());
+                        const tags = tr.tags[String(pid)] || [];
+                        tags.forEach(t => {
+                            const a = document.createElement("a");
+                            a.className = "prog-tag-pill";
+                            a.href = `./program.html?id=${t.id}`;
+                            const dot = document.createElement("span");
+                            dot.className = "prog-tag-dot";
+                            dot.style.background = t.color || "#94a3b8";
+                            a.append(dot, document.createTextNode(t.name));
+                            meta.appendChild(a);
+                        });
+                    });
+                } catch (e) {}
+            }
+
+            window.addEventListener("paski:programs-tagged", () => {
+                if (lastLoadedItems.length) hydrateProgramTagsForCards(lastLoadedItems);
+                loadProgramsFilter();
+            });
+
+            // MODAL: RĘCZNE PRZYPISANIE PASKA DO PROGRAMU
+            const closeProgAssignModal = () => progAssignModal.classList.remove("open");
+            document.getElementById("progAssignCloseBtn").onclick = closeProgAssignModal;
+            progAssignModal.addEventListener("click", (e) => { if (e.target === progAssignModal) closeProgAssignModal(); });
+
+            async function openProgAssignModal(item) {
+                if (!IS_ADMIN) return;
+                progAssignTitle.textContent = `Programy — pasek #${item.id}`;
+                if (item.image_url) { progAssignImg.src = item.image_url; progAssignImg.style.display = "block"; }
+                else progAssignImg.style.display = "none";
+                progAssignStatus.textContent = "";
+                progAssignList.innerHTML = `<div style="color:var(--muted);font-size:13px;">Ładowanie...</div>`;
+                progAssignModal.classList.add("open");
+
+                const [pr, tr] = await Promise.all([
+                    rpc("rpc_list_programs"),
+                    rpc("rpc_get_paski_program_tags", { p_pasek_ids: [item.id] })
+                ]);
+                const allProgs = (pr && pr.ok && Array.isArray(pr.items)) ? pr.items : [];
+                const currentTags = (tr && tr.ok && tr.tags && tr.tags[String(item.id)]) ? tr.tags[String(item.id)] : [];
+                const assignedMap = new Map(currentTags.map(t => [Number(t.id), t]));
+
+                progAssignList.innerHTML = "";
+                if (!allProgs.length) {
+                    progAssignList.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak programów. Utwórz je w Panelu Admina.</div>`;
+                    return;
+                }
+                allProgs.forEach(p => {
+                    const row = document.createElement("div");
+                    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:6px;background:var(--input);border:1px solid var(--border);";
+                    const left = document.createElement("div");
+                    left.style.cssText = "display:flex;align-items:center;gap:8px;min-width:0;";
+                    const dot = document.createElement("span");
+                    dot.style.cssText = `width:8px;height:8px;border-radius:50%;background:${p.color || "#94a3b8"};flex-shrink:0;`;
+                    const nm = document.createElement("strong");
+                    nm.style.cssText = "font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+                    nm.textContent = p.name;
+                    left.append(dot, nm);
+
+                    const btn = document.createElement("button"); btn.type = "button";
+                    const syncBtn = () => {
+                        const ex = assignedMap.get(Number(p.id));
+                        if (ex) {
+                            btn.className = "btn btn-sm btn-danger-hover";
+                            btn.textContent = ex.assigned_by === "manual" ? "Usuń (ręcznie)" : "Usuń (auto)";
+                            row.style.borderColor = "var(--border-strong)";
+                        } else {
+                            btn.className = "btn btn-sm btn-active";
+                            btn.textContent = "Dodaj";
+                            row.style.borderColor = "var(--border)";
+                        }
+                    };
+                    syncBtn();
+
+                    btn.onclick = async () => {
+                        btn.disabled = true;
+                        const ex = assignedMap.get(Number(p.id));
+                        if (ex) {
+                            const r = await rpc("rpc_admin_exclude_program_pasek", { p_program_id: p.id, p_pasek_id: item.id });
+                            if (r && r.ok) { assignedMap.delete(Number(p.id)); progAssignStatus.textContent = `Usunięto z programu „${p.name}”.`; }
+                        } else {
+                            const r = await rpc("rpc_admin_assign_program_paski", { p_program_id: p.id, p_items: [{ pasek_id: item.id, score: 1.0 }], p_mode: "manual" });
+                            if (r && r.ok) { assignedMap.set(Number(p.id), { id: p.id, name: p.name, color: p.color, assigned_by: "manual" }); progAssignStatus.textContent = `Przypisano do programu „${p.name}”.`; }
+                        }
+                        syncBtn(); btn.disabled = false;
+                        hydrateProgramTagsForCards([item]);
+                        loadProgramsFilter();
+                    };
+                    row.append(left, btn); progAssignList.appendChild(row);
+                });
+            }
+
+            // TWORZENIE KARTY PASKA
             function createCardElement(item, onMutate) {
                 const isSel = selectedIds.includes(item.id);
                 const isMergeSel = mergeIds.includes(item.id);
@@ -794,16 +1143,16 @@ programFilterSelect.onchange = () => {
                 card.dataset.id = item.id;
                 if (item.group_hash) card.dataset.groupHash = item.group_hash;
 
-                // 1. NAGŁÓWEK KARTY (tylko meta + wybór + statusy)
+                // NAGŁÓWEK
                 const header = document.createElement("div"); header.className = "card-header";
                 const meta = document.createElement("div"); meta.className = "card-meta";
 
                 if (compMode && currentStatus !== "suggestions") {
-                    const lbl = document.createElement("label"); lbl.className = "comp-check-wrap";
+                    const lbl = document.createElement("label"); lbl.className = "select-chk";
                     const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = isSel;
                     cb.onchange = () => {
                         if (cb.checked) {
-                            if (selectedIds.length >= 20) { cb.checked = false; alert("Maksymalnie 20 pasków!"); return; }
+                            if (selectedIds.length >= 20) { cb.checked = false; alert("Maksymalnie 20 pasków."); return; }
                             if (!selectedIds.includes(item.id)) selectedIds.push(item.id);
                             card.classList.add("selected-comp");
                         } else {
@@ -812,277 +1161,172 @@ programFilterSelect.onchange = () => {
                         }
                         saveSelection();
                     };
-                    lbl.append(cb, document.createTextNode("Do kompilacji"));
-                    meta.appendChild(lbl);
+                    lbl.append(cb, document.createTextNode("Kompilacja")); meta.appendChild(lbl);
                 }
 
                 if (IS_ADMIN && mergeMode && currentStatus !== "suggestions") {
-                    const lblM = document.createElement("label"); lblM.className = "merge-check-wrap";
+                    const lblM = document.createElement("label"); lblM.className = "select-chk";
                     const cbM = document.createElement("input"); cbM.type = "checkbox"; cbM.checked = isMergeSel;
                     cbM.onchange = () => {
-                        if (cbM.checked) {
-                            if (!mergeIds.includes(item.id)) mergeIds.push(item.id);
-                            card.classList.add("selected-merge");
-                        } else {
-                            mergeIds = mergeIds.filter(x => x !== item.id);
-                            card.classList.remove("selected-merge");
-                        }
+                        if (cbM.checked) { if (!mergeIds.includes(item.id)) mergeIds.push(item.id); card.classList.add("selected-merge"); }
+                        else { mergeIds = mergeIds.filter(x => x !== item.id); card.classList.remove("selected-merge"); }
                         saveMergeSelection();
                     };
-                    lblM.append(cbM, document.createTextNode("Połącz"));
-                    meta.appendChild(lblM);
+                    lblM.append(cbM, document.createTextNode("Połącz")); meta.appendChild(lblM);
                 }
 
-                const timeEl = document.createElement("div"); timeEl.className = "card-time"; timeEl.textContent = item.created_at;
+                const timeEl = document.createElement("span"); timeEl.className = "card-time"; timeEl.textContent = item.created_at;
                 meta.appendChild(timeEl);
 
                 if (item.group_hash) {
                     const occ = document.createElement("a");
-                    occ.className = "occ-link";
+                    occ.className = "meta-link";
                     occ.href = `./occurrences.html?g=${encodeURIComponent(item.group_hash)}`;
-                    occ.textContent = `🔁 Wystąpił ${item.occurrence_count || 1}x`;
+                    occ.textContent = `Wystąpił ${item.occurrence_count || 1}x`;
                     meta.appendChild(occ);
                 }
-
-                if (item.status === "pending") { const ch = document.createElement("span"); ch.className = "status-chip chip-pending"; ch.textContent = "Oczekuje"; meta.appendChild(ch); }
-                else if (item.status === "rejected") { const ch = document.createElement("span"); ch.className = "status-chip chip-rejected"; ch.textContent = "Odrzucony"; meta.appendChild(ch); }
+                if (item.status === "pending") { const ch = document.createElement("span"); ch.className = "meta-tag meta-tag-pending"; ch.textContent = "Oczekuje"; meta.appendChild(ch); }
+                else if (item.status === "rejected") { const ch = document.createElement("span"); ch.className = "meta-tag meta-tag-rejected"; ch.textContent = "Odrzucony"; meta.appendChild(ch); }
 
                 const badges = document.createElement("div"); badges.className = "card-badges";
                 let manualBadge = null;
                 if (IS_ADMIN) {
                     if (item.ocr_edited_manually || (item.group_hash && manualGroupsCache.has(item.group_hash))) {
                         item.ocr_edited_manually = true;
-                        manualBadge = document.createElement("span");
-                        manualBadge.className = "manual-tag";
-                        manualBadge.textContent = "✏️ Ręczny OCR";
-                        badges.appendChild(manualBadge);
+                        manualBadge = document.createElement("span"); manualBadge.className = "meta-tag meta-tag-manual"; manualBadge.textContent = "Ręczny OCR"; badges.appendChild(manualBadge);
                     }
-                    if (item.ai_verified) {
-                        const aiChip = document.createElement("span");
-                        aiChip.className = "type-tag";
-                        aiChip.textContent = item.banner_type === "person" ? "🤖 AI: Podpis" : (item.banner_type === "author" ? "🤖 AI: Autor" : "🤖 AI: Wiadomość");
-                        badges.appendChild(aiChip);
-                    } else {
-                        const aiP = document.createElement("span");
-                        aiP.className = "type-tag"; aiP.style.opacity = "0.65";
-                        aiP.textContent = "⏳ AI w kolejce";
-                        badges.appendChild(aiP);
-                    }
+                    const aiChip = document.createElement("span"); aiChip.className = "meta-tag";
+                    aiChip.textContent = item.ai_verified
+                        ? (item.banner_type === "person" ? "AI: Podpis" : item.banner_type === "author" ? "AI: Autor" : "AI: Wiadomość")
+                        : "AI: w kolejce";
+                    badges.appendChild(aiChip);
                 }
+                header.append(meta, badges); card.appendChild(header);
 
-                header.append(meta, badges);
-                card.appendChild(header);
-
-                // 2. OSTRZEŻENIE AI (jeśli jest)
                 if (IS_ADMIN && item.ai_note) {
-                    const noteDiv = document.createElement("div");
-                    noteDiv.className = "ai-note-banner";
-                    noteDiv.textContent = item.ai_note;
-                    card.appendChild(noteDiv);
+                    const noteDiv = document.createElement("div"); noteDiv.className = "ai-note-banner"; noteDiv.textContent = item.ai_note; card.appendChild(noteDiv);
                 }
 
-                // 3. ROZWIJANY EDYTOR OCR
+                // EDYTOR OCR
                 let ocrEditorBox = null, imgEl = null;
                 if (IS_ADMIN) {
-                    ocrEditorBox = document.createElement("div");
-                    ocrEditorBox.className = "admin-ocr-editor";
-                    const ta = document.createElement("textarea");
-                    ta.className = "ocr-edit-textarea";
-                    ta.rows = 2;
-                    ta.value = item.ocr_text;
+                    ocrEditorBox = document.createElement("div"); ocrEditorBox.className = "admin-ocr-editor";
+                    const ta = document.createElement("textarea"); ta.className = "ocr-edit-textarea"; ta.rows = 2; ta.value = item.ocr_text;
                     ta.oninput = () => { ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; };
-
-                    const ctrl = document.createElement("div");
-                    ctrl.className = "ocr-edit-controls";
-
-                    const leftBtns = document.createElement("div");
-                    leftBtns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
-                    const upperBtn = document.createElement("button");
-                    upperBtn.type = "button"; upperBtn.className = "action-btn"; upperBtn.textContent = "🔠 WIELKIE";
-                    upperBtn.onclick = () => { ta.value = ta.value.toUpperCase(); };
-                    const pipeBtn = document.createElement("button");
-                    pipeBtn.type = "button"; pipeBtn.className = "action-btn"; pipeBtn.textContent = "➕ Wstaw |";
-                    pipeBtn.onclick = () => {
-                        const s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
-                        ta.value = ta.value.slice(0, s) + " | " + ta.value.slice(e);
-                        ta.focus();
-                        ta.selectionStart = ta.selectionEnd = s + 3;
-                    };
-                    const cancelBtn = document.createElement("button");
-                    cancelBtn.type = "button"; cancelBtn.className = "action-btn"; cancelBtn.textContent = "Zamknij";
-                    cancelBtn.onclick = () => ocrEditorBox.classList.remove("open");
+                    const ctrl = document.createElement("div"); ctrl.className = "ocr-edit-controls";
+                    const leftBtns = document.createElement("div"); leftBtns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+                    const upperBtn = document.createElement("button"); upperBtn.type = "button"; upperBtn.className = "btn btn-sm"; upperBtn.textContent = "Wielkie litery"; upperBtn.onclick = () => { ta.value = ta.value.toUpperCase(); };
+                    const pipeBtn = document.createElement("button"); pipeBtn.type = "button"; pipeBtn.className = "btn btn-sm"; pipeBtn.textContent = "Wstaw |";
+                    pipeBtn.onclick = () => { const s = ta.selectionStart || 0, e = ta.selectionEnd || 0; ta.value = ta.value.slice(0, s) + " | " + ta.value.slice(e); ta.focus(); ta.selectionStart = ta.selectionEnd = s + 3; };
+                    const cancelBtn = document.createElement("button"); cancelBtn.type = "button"; cancelBtn.className = "btn btn-sm"; cancelBtn.textContent = "Zamknij"; cancelBtn.onclick = () => ocrEditorBox.classList.remove("open");
                     leftBtns.append(upperBtn, pipeBtn, cancelBtn);
 
-                    const saveBtn = document.createElement("button");
-                    saveBtn.type = "button"; saveBtn.className = "action-btn action-btn-approve ocr-edit-btn-lg"; saveBtn.textContent = "💾 Zapisz OCR dla grupy";
+                    const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-active"; saveBtn.textContent = "Zapisz OCR dla grupy";
                     saveBtn.onclick = async () => {
                         const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: item.id, p_ocr_text: ta.value });
                         if (r && r.ok) {
-                            item.ocr_text = r.ocr_text;
-                            item.ocr_edited_manually = true;
+                            item.ocr_text = r.ocr_text; item.ocr_edited_manually = true;
                             if (imgEl) imgEl.alt = r.ocr_text;
-                            if (!manualBadge) {
-                                manualBadge = document.createElement("span");
-                                manualBadge.className = "manual-tag";
-                                manualBadge.textContent = "✏️ Ręczny OCR";
-                                badges.prepend(manualBadge);
-                            }
+                            if (!manualBadge) { manualBadge = document.createElement("span"); manualBadge.className = "meta-tag meta-tag-manual"; manualBadge.textContent = "Ręczny OCR"; badges.prepend(manualBadge); }
                             syncManualOcrBadgesInDom(r.group_hash || item.group_hash, r.ocr_text);
-                            saveBtn.textContent = `✓ Zapisano (${r.updated || 1}x)!`;
-                            setTimeout(() => { saveBtn.textContent = "💾 Zapisz OCR dla grupy"; }, 1800);
-                            // Natychmiastowe sprawdzenie, czy nie powstała sprzeczna sugestia połączenia
+                            saveBtn.textContent = `Zapisano (${r.updated || 1}x)`;
+                            setTimeout(() => { saveBtn.textContent = "Zapisz OCR dla grupy"; }, 1800);
                             runSuggestionsGuardWatchdog();
-                        } else {
-                            alert((r && r.error) || "Błąd zapisu OCR");
-                        }
+                        } else alert((r && r.error) || "Błąd zapisu OCR");
                     };
-                    ctrl.append(leftBtns, saveBtn);
-                    ocrEditorBox.append(ta, ctrl);
-                    card.appendChild(ocrEditorBox);
+                    ctrl.append(leftBtns, saveBtn); ocrEditorBox.append(ta, ctrl); card.appendChild(ocrEditorBox);
                 }
 
-                // 4. OBRAZEK PASKA
+                // OBRAZEK
                 const imgWrap = document.createElement("div"); imgWrap.className = "card-img-wrap";
                 imgEl = document.createElement("img"); imgEl.src = item.image_url; imgEl.alt = item.ocr_text; imgEl.loading = "lazy"; imgEl.decoding = "async";
-                imgWrap.appendChild(imgEl);
-                card.appendChild(imgWrap);
+                imgWrap.appendChild(imgEl); card.appendChild(imgWrap);
 
-                // 5. PASEK AKCJI UŻYTKOWNIKA (czysty, spójny rząd)
+                // PASEK AKCJI UŻYTKOWNIKA
                 const userBar = document.createElement("div"); userBar.className = "card-user-bar";
-                const userActionsLeft = document.createElement("div"); userActionsLeft.className = "card-actions";
-
-                const likeBtn = document.createElement("button");
-                likeBtn.type = "button"; likeBtn.className = "action-btn" + (item.user_liked ? " liked" : "");
-                likeBtn.textContent = `❤️ ${item.likes_count || 0}`;
+                const leftActs = document.createElement("div"); leftActs.className = "action-group";
+                const likeBtn = document.createElement("button"); likeBtn.type = "button"; likeBtn.className = "act-btn" + (item.user_liked ? " liked" : "");
+                likeBtn.innerHTML = `${SVG.heart}<span>${item.likes_count || 0}</span>`;
                 likeBtn.onclick = async () => {
                     const r = await rpc("rpc_toggle_pasek_like", { p_pasek_id: item.id });
-                    if (r && !r.error) { likeBtn.classList.toggle("liked", Boolean(r.liked)); likeBtn.textContent = `❤️ ${r.likes_count}`; }
+                    if (r && !r.error) { likeBtn.classList.toggle("liked", Boolean(r.liked)); likeBtn.querySelector("span").textContent = r.likes_count; }
                 };
-
-                const commBtn = document.createElement("button");
-                commBtn.type = "button"; commBtn.className = "action-btn"; commBtn.dataset.commBtnId = item.id;
-                commBtn.textContent = `💬 Komentarze (${item.comments_count || 0})`;
+                const commBtn = document.createElement("button"); commBtn.type = "button"; commBtn.className = "act-btn"; commBtn.dataset.commBtnId = item.id;
+                commBtn.innerHTML = `${SVG.comment}<span>Komentarze (${item.comments_count || 0})</span>`;
                 commBtn.onclick = () => openCommentsModal(item);
+                leftActs.append(likeBtn, commBtn);
 
-                userActionsLeft.append(likeBtn, commBtn);
-
-                const userActionsRight = document.createElement("div"); userActionsRight.className = "card-actions";
-                const copyBtn = document.createElement("button");
-                copyBtn.type = "button"; copyBtn.className = "action-btn"; copyBtn.textContent = "📋 Kopiuj tekst";
+                const rightActs = document.createElement("div"); rightActs.className = "action-group";
+                const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "act-btn";
+                copyBtn.innerHTML = `${SVG.copy}<span>Kopiuj tekst</span>`;
                 copyBtn.onclick = () => copyTextWithFeedback(item.ocr_text, copyBtn);
 
-                const dlBtn = document.createElement("button");
-                dlBtn.type = "button"; dlBtn.className = "action-btn"; dlBtn.textContent = "⬇️ Pobierz";
+                const dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "act-btn";
+                dlBtn.innerHTML = `${SVG.download}<span>Pobierz</span>`;
                 dlBtn.onclick = async () => {
                     const b = await fetch(item.image_url).then(r => r.blob());
                     const u = URL.createObjectURL(b);
-                    const a = document.createElement("a"); a.href = u; a.download = item.image_filename;
+                    const a = document.createElement("a"); a.href = u; a.download = item.image_filename || `pasek_${item.id}.webp`;
                     document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
                 };
-                userActionsRight.append(copyBtn, dlBtn);
-                userBar.append(userActionsLeft, userActionsRight);
-                card.appendChild(userBar);
+                rightActs.append(copyBtn, dlBtn);
+                userBar.append(leftActs, rightActs); card.appendChild(userBar);
 
-                // 6. CZYSTY, POGROWANY PANEL ADMINA (Typ | Narzędzia | Moderacja)
+                // PASEK ADMINA NA KARCIE (JEDNOLITY, BEZ TĘCZY I EMOTEK)
                 if (IS_ADMIN) {
-                    const adminCardBar = document.createElement("div");
-                    adminCardBar.className = "card-admin-bar";
+                    const adminCardBar = document.createElement("div"); adminCardBar.className = "card-admin-bar";
 
-                    // Sekcja A: Typ
-                    const typeCluster = document.createElement("div");
-                    typeCluster.className = "adm-cluster";
-                    const typeLbl = document.createElement("span");
-                    typeLbl.className = "adm-cluster-lbl";
-                    typeLbl.textContent = "Typ";
-                    const typeSeg = document.createElement("div");
-                    typeSeg.className = "admin-type-seg";
-                    typeSeg.innerHTML = `
-                        <button type="button" class="type-opt-btn ${item.banner_type === 'news' ? 'active-news' : ''}" data-t="news">Wiadomość</button>
-                        <button type="button" class="type-opt-btn ${item.banner_type === 'person' ? 'active-person' : ''}" data-t="person">👤 Podpis</button>
-                        <button type="button" class="type-opt-btn ${item.banner_type === 'author' ? 'active-author' : ''}" data-t="author">🎬 Autor</button>
-                    `;
-                    typeSeg.querySelectorAll("button").forEach(btn => {
-                        btn.onclick = async () => {
-                            const newType = btn.dataset.t;
-                            if (newType === item.banner_type) return;
-                            const res = await rpc("rpc_admin_set_banner_type", { p_pasek_id: item.id, p_banner_type: newType });
+                    const typeCluster = document.createElement("div"); typeCluster.className = "adm-cluster";
+                    const typeLbl = document.createElement("span"); typeLbl.className = "adm-lbl"; typeLbl.textContent = "Typ";
+                    const typeSeg = document.createElement("div"); typeSeg.className = "type-seg";
+                    [["news", "Wiadomość"], ["person", "Podpis"], ["author", "Autor"]].forEach(([val, lbl]) => {
+                        const b = document.createElement("button"); b.type = "button";
+                        b.className = "type-opt-btn" + (item.banner_type === val ? " active-type" : "");
+                        b.dataset.t = val; b.textContent = lbl;
+                        b.onclick = async () => {
+                            if (val === item.banner_type) return;
+                            const res = await rpc("rpc_admin_set_banner_type", { p_pasek_id: item.id, p_banner_type: val });
                             if (res && res.ok) {
-                                item.banner_type = newType;
-                                typeSeg.querySelectorAll("button").forEach(b => { b.className = "type-opt-btn" + (b.dataset.t === newType ? (" active-" + newType) : ""); });
-                                if (currentStatus !== "suggestions" && ((newType === "person" && hidePersonChk.checked) || (newType === "author" && hideAuthorChk.checked) || (newType === "news" && hideNewsChk.checked))) {
-                                    card.style.transition = "opacity 0.25s"; card.style.opacity = "0";
-                                    setTimeout(() => card.remove(), 250);
+                                item.banner_type = val;
+                                typeSeg.querySelectorAll("button").forEach(x => x.classList.toggle("active-type", x.dataset.t === val));
+                                if (currentStatus !== "suggestions" && ((val === "person" && hidePersonChk.checked) || (val === "author" && hideAuthorChk.checked) || (val === "news" && hideNewsChk.checked))) {
+                                    card.style.transition = "opacity 0.2s"; card.style.opacity = "0"; setTimeout(() => card.remove(), 200);
                                 }
                             }
                         };
+                        typeSeg.appendChild(b);
                     });
                     typeCluster.append(typeLbl, typeSeg);
 
-                    // Sekcja B: Narzędzia (OCR / Post / Wzorzec)
-                    const toolsCluster = document.createElement("div");
-                    toolsCluster.className = "adm-cluster";
-                    const toolsLbl = document.createElement("span");
-                    toolsLbl.className = "adm-cluster-lbl";
-                    toolsLbl.textContent = "Narzędzia";
-
-                    const ocrBtn = document.createElement("button");
-                    ocrBtn.type = "button"; ocrBtn.className = "action-btn"; ocrBtn.textContent = "✏️ OCR";
+                    const toolsCluster = document.createElement("div"); toolsCluster.className = "adm-cluster";
+                    const ocrBtn = document.createElement("button"); ocrBtn.type = "button"; ocrBtn.className = "act-btn"; ocrBtn.textContent = "Edytuj OCR";
                     ocrBtn.onclick = () => {
                         if (!ocrEditorBox) return;
                         const opened = ocrEditorBox.classList.toggle("open");
-                        if (opened) {
-                            const ta = ocrEditorBox.querySelector("textarea");
-                            ta.style.height = "auto";
-                            ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px";
-                            ta.focus();
-                        }
+                        if (opened) { const ta = ocrEditorBox.querySelector("textarea"); ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; ta.focus(); }
                     };
+                    const postBtn = document.createElement("a"); postBtn.className = "act-btn"; postBtn.href = `./news.html?attach_pasek=${item.id}`; postBtn.textContent = "Post";
+                    const tplBtn = document.createElement("a"); tplBtn.className = "act-btn"; tplBtn.href = `./ocr-templates.html?pasek_id=${item.id}`; tplBtn.textContent = "Wzorzec";
+                    const progBtn = document.createElement("button"); progBtn.type = "button"; progBtn.className = "act-btn"; progBtn.textContent = "Program"; progBtn.onclick = () => openProgAssignModal(item);
+                    toolsCluster.append(ocrBtn, postBtn, tplBtn, progBtn);
 
-                    const postBtn = document.createElement("a");
-                    postBtn.className = "action-btn";
-                    postBtn.href = `./news.html?attach_pasek=${item.id}`;
-                    postBtn.textContent = "📰 Post";
-                    postBtn.title = "Użyj tego paska jako grafikę w Aktualnościach";
-
-                    const tplBtn = document.createElement("a");
-                    tplBtn.className = "action-btn action-btn-tpl";
-                    tplBtn.href = `./ocr-templates.html?pasek_id=${item.id}`;
-                    tplBtn.textContent = "🎯 Wzorzec";
-                    tplBtn.title = "Użyj tego paska jako wzór do wycinania elementów graficznych przy OCR";
-
-                    const progBtn = document.createElement("button");
-                    progBtn.type = "button";
-                    progBtn.className = "action-btn";
-                    progBtn.textContent = "🏷️ Program";
-                    progBtn.title = "Ręcznie przypisz lub usuń ten pasek z programu TV";
-                    progBtn.onclick = () => openProgAssignModal(item);
-
-                    toolsCluster.append(toolsLbl, ocrBtn, postBtn, tplBtn, progBtn);
-
-                    // Sekcja C: Moderacja
-                    const modCluster = document.createElement("div");
-                    modCluster.className = "adm-cluster";
-                    const modLbl = document.createElement("span");
-                    modLbl.className = "adm-cluster-lbl";
-                    modLbl.textContent = "Status";
-                    modCluster.appendChild(modLbl);
-
+                    const modCluster = document.createElement("div"); modCluster.className = "adm-cluster";
                     if (item.status !== "approved") {
-                        const ab = document.createElement("button"); ab.type = "button"; ab.className = "action-btn action-btn-approve"; ab.textContent = "✓ Akceptuj";
+                        const ab = document.createElement("button"); ab.type = "button"; ab.className = "act-btn"; ab.textContent = "Akceptuj";
                         ab.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "approved" }); item.status = "approved"; if (onMutate) onMutate("status", "approved"); else card.remove(); refreshStats(); };
                         modCluster.appendChild(ab);
                     }
                     if (item.status !== "pending") {
-                        const mb = document.createElement("button"); mb.type = "button"; mb.className = "action-btn action-btn-mod"; mb.textContent = "↩ Moderacja";
+                        const mb = document.createElement("button"); mb.type = "button"; mb.className = "act-btn"; mb.textContent = "Moderacja";
                         mb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "pending" }); item.status = "pending"; if (onMutate) onMutate("status", "pending"); else card.remove(); refreshStats(); };
                         modCluster.appendChild(mb);
                     }
                     if (item.status !== "rejected") {
-                        const rb = document.createElement("button"); rb.type = "button"; rb.className = "action-btn action-btn-reject"; rb.textContent = "✕ Odrzuć";
+                        const rb = document.createElement("button"); rb.type = "button"; rb.className = "act-btn"; rb.textContent = "Odrzuć";
                         rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); item.status = "rejected"; if (onMutate) onMutate("status", "rejected"); else card.remove(); refreshStats(); };
                         modCluster.appendChild(rb);
                     }
-                    const db = document.createElement("button"); db.type = "button"; db.className = "action-btn action-btn-del"; db.textContent = "🗑 Usuń";
+                    const db = document.createElement("button"); db.type = "button"; db.className = "act-btn btn-danger-hover"; db.textContent = "Usuń";
                     db.onclick = async () => {
                         if (!confirm("Usunąć ten pasek trwale?")) return;
                         await rpc("rpc_admin_delete_pasek", { p_pasek_id: item.id });
@@ -1101,9 +1345,7 @@ programFilterSelect.onchange = () => {
                 return card;
             }
 
-            // ==========================================
-            // MONITORING 24/7 SUGESTII (BLOKADA SPRZECZNYCH RĘCZNYCH OCR)
-            // ==========================================
+            // STRAŻNIK SUGESTII 24/7
             let guardRunning = false;
             async function runSuggestionsGuardWatchdog() {
                 if (!IS_ADMIN || guardRunning || document.hidden) return;
@@ -1115,98 +1357,45 @@ programFilterSelect.onchange = () => {
                     if (bad.length > 0) {
                         for (const s of bad) {
                             await rpc("rpc_admin_reject_suggestion", { p_suggestion_id: s.id });
-                            const domEl = document.querySelector(`.sugg-pair-card[data-sugg-id="${s.id}"]`);
-                            if (domEl) domEl.remove();
+                            document.querySelector(`.sugg-pair-card[data-sugg-id="${s.id}"]`)?.remove();
                         }
                         const validCount = suggs.length - bad.length;
                         suggTabCount.textContent = validCount;
                         if (currentStatus === "suggestions" && validCount === 0 && !feedEl.querySelector(".empty-state")) {
-                            const emp = document.createElement("div");
-                            emp.className = "empty-state";
-                            emp.textContent = "Brak niepewnych sugestii. Sprzeczne pary po ręcznej edycji zostały automatycznie ukryte.";
-                            feedEl.appendChild(emp);
+                            const emp = document.createElement("div"); emp.className = "empty-state"; emp.textContent = "Brak niepewnych sugestii."; feedEl.appendChild(emp);
                         }
-                    } else {
-                        suggTabCount.textContent = suggs.length;
-                    }
-                } catch (e) {
-                } finally {
-                    guardRunning = false;
-                }
+                    } else suggTabCount.textContent = suggs.length;
+                } catch (e) {} finally { guardRunning = false; }
             }
 
-            // ==========================================
-            // SKANER TŁA PIKSELE + OCR (AUTO-SCALANIE + SUGESTIE)
-            // ==========================================
-            function popcnt32(v) {
-                v = v - ((v >>> 1) & 0x55555555);
-                v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
-                return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
-            }
-            function parsePixWords(hex) {
-                if (!hex || hex.length !== 32) return null;
-                return [
-                    parseInt(hex.slice(0, 8), 16) >>> 0,
-                    parseInt(hex.slice(8, 16), 16) >>> 0,
-                    parseInt(hex.slice(16, 24), 16) >>> 0,
-                    parseInt(hex.slice(24, 32), 16) >>> 0
-                ];
-            }
+            // SKANER TŁA PODOBIEŃSTWA
+            function popcnt32(v) { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; }
+            function parsePixWords(hex) { if (!hex || hex.length !== 32) return null; return [parseInt(hex.slice(0, 8), 16) >>> 0, parseInt(hex.slice(8, 16), 16) >>> 0, parseInt(hex.slice(16, 24), 16) >>> 0, parseInt(hex.slice(24, 32), 16) >>> 0]; }
             function levSim(a, b) {
-                if (a === b) return 100;
-                const la = a.length, lb = b.length;
-                if (!la || !lb) return 0;
-                if (Math.abs(la - lb) / Math.max(la, lb) > 0.45) return 0;
-                const dp = new Array(lb + 1);
-                for (let j = 0; j <= lb; j++) dp[j] = j;
+                if (a === b) return 100; const la = a.length, lb = b.length; if (!la || !lb || Math.abs(la - lb) / Math.max(la, lb) > 0.45) return 0;
+                const dp = new Array(lb + 1); for (let j = 0; j <= lb; j++) dp[j] = j;
                 for (let i = 1; i <= la; i++) {
-                    let prev = dp[0]; dp[0] = i;
-                    const ca = a.charCodeAt(i - 1);
-                    for (let j = 1; j <= lb; j++) {
-                        const tmp = dp[j];
-                        dp[j] = ca === b.charCodeAt(j - 1) ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
-                        prev = tmp;
-                    }
+                    let prev = dp[0]; dp[0] = i; const ca = a.charCodeAt(i - 1);
+                    for (let j = 1; j <= lb; j++) { const tmp = dp[j]; dp[j] = ca === b.charCodeAt(j - 1) ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]); prev = tmp; }
                 }
                 return (1 - dp[lb] / Math.max(la, lb)) * 100;
             }
 
-            let bgScanRunning = false;
-            let lastScanGroupsCount = 0;
-
+            let bgScanRunning = false, lastScanGroupsCount = 0;
             async function runBackgroundSimilarityScan() {
                 if (!IS_ADMIN || bgScanRunning || document.hidden) return;
                 bgScanRunning = true;
                 try {
                     const data = await rpc("rpc_admin_get_scan_candidates");
                     if (!data || !data.ok) return;
-                    const rawGroups = data.groups || [];
-                    lastScanGroupsCount = rawGroups.length;
-                    const rejSet = new Set();
-                    (data.rejected || []).forEach(([ga, gb]) => { rejSet.add(ga < gb ? `${ga}|${gb}` : `${gb}|${ga}`); });
-
+                    const rawGroups = data.groups || []; lastScanGroupsCount = rawGroups.length;
+                    const rejSet = new Set(); (data.rejected || []).forEach(([ga, gb]) => rejSet.add(ga < gb ? `${ga}|${gb}` : `${gb}|${ga}`));
                     const prepared = rawGroups.map(g => {
                         const norm = normalizeOcrForCompare(g.ocr_text);
-                        const words = norm.split(" ").filter(w => w.length >= 3);
-                        if (g.group_hash && g.manual_edited) {
-                            manualGroupsCache.set(g.group_hash, g.ocr_text);
-                        }
-                        return {
-                            id: g.id,
-                            gh: g.group_hash,
-                            pw: parsePixWords(g.pixel_hash),
-                            norm,
-                            manual: Boolean(g.manual_edited),
-                            wSet: new Set(words),
-                            len: norm.length
-                        };
+                        if (g.group_hash && g.manual_edited) manualGroupsCache.set(g.group_hash, g.ocr_text);
+                        return { id: g.id, gh: g.group_hash, pw: parsePixWords(g.pixel_hash), norm, manual: Boolean(g.manual_edited), wSet: new Set(norm.split(" ").filter(w => w.length >= 3)), len: norm.length };
                     });
-
-                    const autoMergePairs = [];
-                    const foundSugg = [];
-                    let idx = 0;
-                    const n = prepared.length;
-
+                    const autoMergePairs = [], foundSugg = []; let idx = 0; const n = prepared.length;
                     await new Promise((resolve) => {
                         function step() {
                             const end = Math.min(idx + 30, n);
@@ -1218,376 +1407,214 @@ programFilterSelect.onchange = () => {
                                     if (String(a.gh).startsWith("det_") || String(b.gh).startsWith("det_")) continue;
                                     const key = a.gh < b.gh ? `${a.gh}|${b.gh}` : `${b.gh}|${a.gh}`;
                                     if (rejSet.has(key)) continue;
-
-                                    // Oba edytowane ręcznie i różne -> NIGDY nie łącz i nie sugeruj!
                                     if (a.manual && b.manual && a.norm !== b.norm) continue;
-
                                     let pixDist = 999;
-                                    if (a.pw && b.pw) {
-                                        pixDist = popcnt32(a.pw[0] ^ b.pw[0]) + popcnt32(a.pw[1] ^ b.pw[1]) +
-                                                  popcnt32(a.pw[2] ^ b.pw[2]) + popcnt32(a.pw[3] ^ b.pw[3]);
-                                    }
+                                    if (a.pw && b.pw) pixDist = popcnt32(a.pw[0] ^ b.pw[0]) + popcnt32(a.pw[1] ^ b.pw[1]) + popcnt32(a.pw[2] ^ b.pw[2]) + popcnt32(a.pw[3] ^ b.pw[3]);
                                     if (a.pw && b.pw && pixDist > 26) continue;
-
                                     let wordOverlap = 0;
-                                    if (a.wSet.size > 0 && b.wSet.size > 0) {
-                                        let shared = 0;
-                                        a.wSet.forEach(w => { if (b.wSet.has(w)) shared++; });
-                                        wordOverlap = shared / Math.min(a.wSet.size, b.wSet.size);
-                                    }
-
-                                    const exactSameOcr = (a.norm.length >= 10 && a.norm === b.norm);
-                                    const megaSimilarPixels = (a.pw && b.pw && pixDist <= 5);
-
-                                    if (!exactSameOcr && !megaSimilarPixels && pixDist > 22 && wordOverlap < 0.40 && Math.abs(a.len - b.len) > 6) {
-                                        continue;
-                                    }
-
-                                    const sim = exactSameOcr ? 100 : levSim(a.norm, b.norm);
-
-                                    if ((exactSameOcr && (!a.pw || !b.pw || pixDist <= 26)) || (megaSimilarPixels && sim >= 45) || (pixDist <= 8 && sim >= 84)) {
-                                        autoMergePairs.push({ id_a: a.id, id_b: b.id });
-                                        continue;
-                                    }
-
+                                    if (a.wSet.size > 0 && b.wSet.size > 0) { let sh = 0; a.wSet.forEach(w => { if (b.wSet.has(w)) sh++; }); wordOverlap = sh / Math.min(a.wSet.size, b.wSet.size); }
+                                    const exact = (a.norm.length >= 10 && a.norm === b.norm), megaPix = (a.pw && b.pw && pixDist <= 5);
+                                    if (!exact && !megaPix && pixDist > 22 && wordOverlap < 0.40 && Math.abs(a.len - b.len) > 6) continue;
+                                    const sim = exact ? 100 : levSim(a.norm, b.norm);
+                                    if ((exact && (!a.pw || !b.pw || pixDist <= 26)) || (megaPix && sim >= 45) || (pixDist <= 8 && sim >= 84)) { autoMergePairs.push({ id_a: a.id, id_b: b.id }); continue; }
                                     let reason = "", score = 0;
-                                    if (sim >= 76 && (!a.pw || !b.pw || pixDist <= 24)) {
-                                        reason = `Podobny OCR (${Math.round(sim)}%)` + (pixDist < 999 ? ` • Piksele: ${pixDist}/128` : "");
-                                        score = sim + (pixDist <= 18 ? 15 : 0);
-                                    } else if (pixDist <= 18 && sim >= 52) {
-                                        reason = `Zgodne piksele (${pixDist}/128) + OCR (${Math.round(sim)}%)`;
-                                        score = 75 + (18 - pixDist);
-                                    }
-
-                                    if (reason) {
-                                        foundSugg.push({
-                                            group_a: a.gh < b.gh ? a.gh : b.gh,
-                                            group_b: a.gh < b.gh ? b.gh : a.gh,
-                                            reason,
-                                            score: Math.round(score * 10) / 10
-                                        });
-                                    }
+                                    if (sim >= 76 && (!a.pw || !b.pw || pixDist <= 24)) { reason = `Podobny OCR (${Math.round(sim)}%)` + (pixDist < 999 ? ` / Piksele: ${pixDist}/128` : ""); score = sim + (pixDist <= 18 ? 15 : 0); }
+                                    else if (pixDist <= 18 && sim >= 52) { reason = `Zgodne piksele (${pixDist}/128) + OCR (${Math.round(sim)}%)`; score = 75 + (18 - pixDist); }
+                                    if (reason) foundSugg.push({ group_a: a.gh < b.gh ? a.gh : b.gh, group_b: a.gh < b.gh ? b.gh : a.gh, reason, score: Math.round(score * 10) / 10 });
                                 }
                             }
-                            idx = end;
-                            if (idx < n) setTimeout(step, 50);
-                            else resolve();
+                            idx = end; if (idx < n) setTimeout(step, 50); else resolve();
                         }
                         step();
                     });
-
-                    if (autoMergePairs.length > 0) {
-                        await rpc("rpc_admin_auto_merge_groups", { p_pairs: autoMergePairs.slice(0, 60) });
-                    }
-                    if (foundSugg.length > 0) {
-                        foundSugg.sort((x, y) => y.score - x.score);
-                        await rpc("rpc_admin_save_merge_suggestions", { p_pairs: foundSugg.slice(0, 50) });
-                    }
-                    await runSuggestionsGuardWatchdog();
-                    await refreshStats();
-
+                    if (autoMergePairs.length) await rpc("rpc_admin_auto_merge_groups", { p_pairs: autoMergePairs.slice(0, 60) });
+                    if (foundSugg.length) { foundSugg.sort((x, y) => y.score - x.score); await rpc("rpc_admin_save_merge_suggestions", { p_pairs: foundSugg.slice(0, 50) }); }
+                    await runSuggestionsGuardWatchdog(); await refreshStats();
                     const noticeEl = document.getElementById("suggNewNotice");
-                    if (currentStatus === "suggestions" && noticeEl && (autoMergePairs.length > 0 || foundSugg.length > 0)) {
-                        noticeEl.style.display = "inline";
-                    }
-                } catch (e) {
-                    console.error("Błąd skanera tła:", e);
-                } finally {
-                    bgScanRunning = false;
-                }
+                    if (currentStatus === "suggestions" && noticeEl && (autoMergePairs.length || foundSugg.length)) noticeEl.style.display = "inline";
+                } catch (e) {} finally { bgScanRunning = false; }
             }
 
             async function loadSuggestionsTab() {
                 if (!IS_ADMIN || isLoading) return;
-                isLoading = true;
-                feedEl.innerHTML = "";
+                isLoading = true; feedEl.innerHTML = "";
                 try {
-                    const bar = document.createElement("div");
-                    bar.className = "sugg-scan-bar";
+                    const bar = document.createElement("div"); bar.className = "sugg-scan-bar";
                     const barTxt = document.createElement("span");
-                    barTxt.textContent = `🔍 Skaner + Strażnik 24/7 aktywne • Grup: ${lastScanGroupsCount || "..."} • Sprzeczne ręczne OCR są natychmiast ukrywane`;
-                    const rightGrp = document.createElement("div");
-                    rightGrp.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;";
-                    const notice = document.createElement("span");
-                    notice.id = "suggNewNotice";
-                    notice.style.cssText = "display:none;color:#86efac;font-weight:700;";
-                    notice.textContent = "Znaleziono nowe ➔";
-                    const rescanBtn = document.createElement("button");
-                    rescanBtn.type = "button"; rescanBtn.className = "action-btn"; rescanBtn.textContent = "🔄 Skanuj / Odśwież listę";
-                    rescanBtn.onclick = async () => { rescanBtn.disabled = true; rescanBtn.textContent = "⏳ Skanowanie..."; await runBackgroundSimilarityScan(); await loadSuggestionsTab(); };
-                    rightGrp.append(notice, rescanBtn);
-                    bar.append(barTxt, rightGrp);
-                    feedEl.appendChild(bar);
+                    barTxt.textContent = `Skaner podobieństwa aktywny. Sprawdzanych grup: ${lastScanGroupsCount || "..."}`;
+                    const rightGrp = document.createElement("div"); rightGrp.style.cssText = "display:flex;align-items:center;gap:8px;";
+                    const notice = document.createElement("span"); notice.id = "suggNewNotice"; notice.style.cssText = "display:none;color:#a7d7b8;font-weight:600;"; notice.textContent = "Dostępne nowe sugestie";
+                    const rescanBtn = document.createElement("button"); rescanBtn.type = "button"; rescanBtn.className = "btn btn-sm"; rescanBtn.textContent = "Odśwież listę";
+                    rescanBtn.onclick = async () => { rescanBtn.disabled = true; rescanBtn.textContent = "Skanowanie..."; await runBackgroundSimilarityScan(); await loadSuggestionsTab(); };
+                    rightGrp.append(notice, rescanBtn); bar.append(barTxt, rightGrp); feedEl.appendChild(bar);
 
                     const res = await rpc("rpc_admin_get_merge_suggestions");
                     const rawSuggs = (res && res.suggestions) || [];
-
-                    // Natychmiast ukryj i usuń sprzeczne pary edytowane ręcznie
-                    const suggs = [];
-                    const toAutoReject = [];
-                    for (const s of rawSuggs) {
-                        if (isConflictingManualPair(s.item_a, s.item_b)) {
-                            toAutoReject.push(s.id);
-                        } else {
-                            suggs.push(s);
-                        }
-                    }
-                    if (toAutoReject.length > 0) {
-                        Promise.all(toAutoReject.map(id => rpc("rpc_admin_reject_suggestion", { p_suggestion_id: id }))).catch(() => {});
-                    }
+                    const suggs = [], toAutoReject = [];
+                    for (const s of rawSuggs) { if (isConflictingManualPair(s.item_a, s.item_b)) toAutoReject.push(s.id); else suggs.push(s); }
+                    if (toAutoReject.length) Promise.all(toAutoReject.map(id => rpc("rpc_admin_reject_suggestion", { p_suggestion_id: id }))).catch(() => {});
                     suggTabCount.textContent = suggs.length;
 
-                    if (suggs.length === 0) {
-                        const emp = document.createElement("div");
-                        emp.className = "empty-state";
-                        emp.textContent = "Brak niepewnych sugestii. Wszystkie identyczne paski scaliły się automatycznie!";
-                        feedEl.appendChild(emp);
-                        return;
+                    if (!suggs.length) {
+                        const emp = document.createElement("div"); emp.className = "empty-state"; emp.textContent = "Brak niepewnych sugestii połączenia."; feedEl.appendChild(emp); return;
                     }
-
                     suggs.forEach(s => {
-                        const wrap = document.createElement("div");
-                        wrap.className = "sugg-pair-card";
-                        wrap.dataset.suggId = s.id;
-
-                        const pHead = document.createElement("div");
-                        pHead.className = "sugg-pair-head";
-                        const rTxt = document.createElement("div");
-                        rTxt.className = "sugg-reason";
-                        rTxt.textContent = `🔗 ${s.reason}`;
-
-                        const pActs = document.createElement("div");
-                        pActs.className = "sugg-actions";
-
-                        const mergeBtn = document.createElement("button");
-                        mergeBtn.type = "button"; mergeBtn.className = "btn-sugg-merge";
-                        mergeBtn.textContent = "✓ Scal oba zestawy (zachowaj ręczny OCR)";
+                        const wrap = document.createElement("div"); wrap.className = "sugg-pair-card"; wrap.dataset.suggId = s.id;
+                        const pHead = document.createElement("div"); pHead.className = "sugg-pair-head";
+                        const rTxt = document.createElement("strong"); rTxt.textContent = s.reason;
+                        const pActs = document.createElement("div"); pActs.className = "action-group";
+                        const mergeBtn = document.createElement("button"); mergeBtn.type = "button"; mergeBtn.className = "btn btn-sm btn-active"; mergeBtn.textContent = "Scal oba zestawy";
                         mergeBtn.onclick = async () => {
                             mergeBtn.disabled = true;
                             const r = await rpc("rpc_admin_merge_paski", { p_ids: [s.item_a.id, s.item_b.id] });
-                            if (r && r.ok) {
-                                wrap.remove();
-                                refreshStats();
-                            } else {
-                                mergeBtn.disabled = false;
-                                alert((r && r.error) || "Błąd scalania");
-                            }
+                            if (r && r.ok) { wrap.remove(); refreshStats(); } else { mergeBtn.disabled = false; alert((r && r.error) || "Błąd scalania"); }
                         };
-
-                        const rejBtn = document.createElement("button");
-                        rejBtn.type = "button"; rejBtn.className = "btn-sugg-reject";
-                        rejBtn.textContent = "✕ Odrzuć (nie pokazuj ponownie)";
-                        rejBtn.onclick = async () => {
-                            rejBtn.disabled = true;
-                            await rpc("rpc_admin_reject_suggestion", { p_suggestion_id: s.id });
-                            wrap.remove();
-                            refreshStats();
-                        };
-
-                        pActs.append(mergeBtn, rejBtn);
-                        pHead.append(rTxt, pActs);
-                        wrap.appendChild(pHead);
-
-                        const onCardMutate = (action) => {
-                            if (action === "delete") { wrap.remove(); refreshStats(); }
-                        };
+                        const rejBtn = document.createElement("button"); rejBtn.type = "button"; rejBtn.className = "btn btn-sm btn-danger-hover"; rejBtn.textContent = "Odrzuć sugestię";
+                        rejBtn.onclick = async () => { rejBtn.disabled = true; await rpc("rpc_admin_reject_suggestion", { p_suggestion_id: s.id }); wrap.remove(); refreshStats(); };
+                        pActs.append(mergeBtn, rejBtn); pHead.append(rTxt, pActs); wrap.appendChild(pHead);
+                        const onCardMutate = (action) => { if (action === "delete") { wrap.remove(); refreshStats(); } };
                         wrap.appendChild(createCardElement(s.item_a, onCardMutate));
                         wrap.appendChild(createCardElement(s.item_b, onCardMutate));
                         feedEl.appendChild(wrap);
                     });
-                } finally {
-                    isLoading = false;
-                }
+                } finally { isLoading = false; }
             }
 
+            // KOMENTARZE
             async function openCommentsModal(item) {
                 activeModalPasekId = item.id;
-                modalTitle.textContent = `Komentarze • ${item.created_at}`;
+                modalTitle.textContent = `Komentarze — ${item.created_at}`;
                 modalImg.src = item.image_url;
                 if (!rootNick.value) rootNick.value = CURRENT_USER;
-                rootContent.value = "";
-                commentsModal.classList.add("open");
+                rootContent.value = ""; commentsModal.classList.add("open");
                 await loadComments(item.id);
             }
             modalCloseBtn.onclick = () => { commentsModal.classList.remove("open"); activeModalPasekId = null; };
             commentsModal.addEventListener("click", (e) => { if (e.target === commentsModal) { commentsModal.classList.remove("open"); activeModalPasekId = null; } });
 
             async function loadComments(pasekId) {
-                commentsTree.innerHTML = "<div style='color:#94a3b8;font-size:13px;'>Ładowanie...</div>";
+                commentsTree.innerHTML = `<div style="color:var(--muted);font-size:13px;">Ładowanie...</div>`;
                 const data = await rpc("rpc_get_comments", { p_pasek_id: pasekId });
                 const list = data.comments || [];
-                const btn = document.querySelector(`[data-comm-btn-id="${pasekId}"]`);
-                if (btn) btn.textContent = `💬 Komentarze (${list.length})`;
+                const btn = document.querySelector(`[data-comm-btn-id="${pasekId}"] span`);
+                if (btn) btn.textContent = `Komentarze (${list.length})`;
                 renderCommentTree(list);
             }
-
             function renderCommentTree(flatList) {
                 commentsTree.innerHTML = "";
-                if (flatList.length === 0) { commentsTree.innerHTML = "<div style='color:#94a3b8;font-size:13px;'>Brak komentarzy. Napisz pierwszy!</div>"; return; }
+                if (!flatList.length) { commentsTree.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak komentarzy.</div>`; return; }
                 const byId = {}, roots = [];
                 flatList.forEach(c => { byId[c.id] = Object.assign({}, c, { children: [] }); });
                 flatList.forEach(c => { if (c.parent_id && byId[c.parent_id]) byId[c.parent_id].children.push(byId[c.id]); else roots.push(byId[c.id]); });
-
                 function buildNode(node) {
                     const box = document.createElement("div"); box.className = "c-node";
                     const top = document.createElement("div"); top.className = "c-top";
-                    const nickEl = document.createElement("span"); nickEl.className = "c-nick"; nickEl.textContent = node.nickname;
-                    const timeEl = document.createElement("span"); timeEl.className = "c-time"; timeEl.textContent = node.created_at;
-                    top.append(nickEl, timeEl);
-
+                    const nk = document.createElement("span"); nk.className = "c-nick"; nk.textContent = node.nickname;
+                    const tm = document.createElement("span"); tm.className = "c-time"; tm.textContent = node.created_at;
+                    top.append(nk, tm);
                     const body = document.createElement("div"); body.className = "c-text"; body.textContent = node.content;
                     const acts = document.createElement("div"); acts.className = "c-actions";
-
-                    const likeBtn = document.createElement("button"); likeBtn.type = "button";
-                    likeBtn.className = "c-btn" + (node.user_liked ? " liked" : "");
-                    likeBtn.textContent = `👍 ${node.likes_count || 0}`;
-
-                    const listBtn = document.createElement("button"); listBtn.type = "button"; listBtn.className = "c-btn";
-                    listBtn.textContent = `Lista polubień (${(node.likes_list || []).length})`;
-
+                    const likeBtn = document.createElement("button"); likeBtn.type = "button"; likeBtn.className = "c-btn" + (node.user_liked ? " liked" : ""); likeBtn.textContent = `Lubię (${node.likes_count || 0})`;
+                    const listBtn = document.createElement("button"); listBtn.type = "button"; listBtn.className = "c-btn"; listBtn.textContent = `Polubienia (${(node.likes_list || []).length})`;
                     const likesBox = document.createElement("div"); likesBox.className = "c-likes-box";
                     const fillLikes = (arr) => { likesBox.textContent = (!arr || !arr.length) ? "Brak polubień." : "Polubili: " + arr.map(x => `${x.nickname} (${x.created_at})`).join(", "); };
                     fillLikes(node.likes_list);
-
                     likeBtn.onclick = async () => {
                         const r = await rpc("rpc_toggle_comment_like", { p_comment_id: node.id, p_nickname: rootNick.value.trim() || CURRENT_USER });
-                        likeBtn.classList.toggle("liked", Boolean(r.liked));
-                        likeBtn.textContent = `👍 ${r.likes_count}`;
-                        listBtn.textContent = `Lista polubień (${r.likes_count})`;
-                        fillLikes(r.likes_list);
+                        likeBtn.classList.toggle("liked", Boolean(r.liked)); likeBtn.textContent = `Lubię (${r.likes_count})`; listBtn.textContent = `Polubienia (${r.likes_count})`; fillLikes(r.likes_list);
                     };
                     listBtn.onclick = () => likesBox.classList.toggle("open");
-
-                    const replyBtn = document.createElement("button"); replyBtn.type = "button"; replyBtn.className = "c-btn"; replyBtn.textContent = "↳ Odpowiedz";
+                    const replyBtn = document.createElement("button"); replyBtn.type = "button"; replyBtn.className = "c-btn"; replyBtn.textContent = "Odpowiedz";
                     const replyBox = document.createElement("form"); replyBox.className = "c-reply-box";
                     const rNick = document.createElement("input"); rNick.type = "text"; rNick.className = "c-input"; rNick.value = rootNick.value || CURRENT_USER; rNick.required = true;
                     const rTxt = document.createElement("textarea"); rTxt.className = "c-textarea"; rTxt.placeholder = "Twoja odpowiedź..."; rTxt.required = true;
-                    const rSend = document.createElement("button"); rSend.type = "submit"; rSend.className = "c-submit"; rSend.textContent = "Wyślij";
-                    replyBox.append(rNick, rTxt, rSend);
-                    replyBtn.onclick = () => replyBox.classList.toggle("open");
+                    const rSend = document.createElement("button"); rSend.type = "submit"; rSend.className = "btn btn-sm btn-active"; rSend.style.alignSelf = "flex-start"; rSend.textContent = "Wyślij";
+                    replyBox.append(rNick, rTxt, rSend); replyBtn.onclick = () => replyBox.classList.toggle("open");
                     replyBox.onsubmit = async (e) => {
                         e.preventDefault();
                         const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rNick.value, p_content: rTxt.value, p_parent_id: node.id });
                         if (res.error) { alert(res.error); return; }
-                        const c = res.comments || [];
-                        const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"]`); if (b) b.textContent = `💬 Komentarze (${c.length})`;
+                        const c = res.comments || []; const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"] span`); if (b) b.textContent = `Komentarze (${c.length})`;
                         renderCommentTree(c);
                     };
-
                     acts.append(likeBtn, listBtn, replyBtn);
                     if (IS_ADMIN) {
-                        const db = document.createElement("button"); db.type = "button"; db.className = "c-btn c-btn-del"; db.textContent = "🗑 Usuń";
+                        const db = document.createElement("button"); db.type = "button"; db.className = "c-btn btn-danger-hover"; db.textContent = "Usuń";
                         db.onclick = async () => { if (!confirm("Usunąć komentarz?")) return; await rpc("rpc_admin_delete_comment", { p_comment_id: node.id }); await loadComments(activeModalPasekId); };
                         acts.appendChild(db);
                     }
                     box.append(top, body, acts, likesBox, replyBox);
-                    if (node.children.length > 0) {
-                        const cw = document.createElement("div"); cw.className = "c-children";
-                        node.children.forEach(ch => cw.appendChild(buildNode(ch)));
-                        box.appendChild(cw);
-                    }
+                    if (node.children.length > 0) { const cw = document.createElement("div"); cw.className = "c-children"; node.children.forEach(ch => cw.appendChild(buildNode(ch))); box.appendChild(cw); }
                     return box;
                 }
                 roots.forEach(r => commentsTree.appendChild(buildNode(r)));
             }
-
             rootCommentForm.onsubmit = async (e) => {
-                e.preventDefault();
-                if (!activeModalPasekId) return;
+                e.preventDefault(); if (!activeModalPasekId) return;
                 const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rootNick.value, p_content: rootContent.value });
                 if (res.error) { alert(res.error); return; }
-                rootContent.value = "";
-                const c = res.comments || [];
-                const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"]`); if (b) b.textContent = `💬 Komentarze (${c.length})`;
+                rootContent.value = ""; const c = res.comments || [];
+                const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"] span`); if (b) b.textContent = `Komentarze (${c.length})`;
                 renderCommentTree(c);
             };
 
+            // KOMPILACJA PNG & ŁĄCZENIE
             compModeBtn.onclick = () => { compMode = !compMode; if (compMode) mergeMode = false; saveSelection(); saveMergeSelection(); rerenderCurrentFeed(); };
             compClearBtn.onclick = () => {
                 selectedIds = []; saveSelection();
                 document.querySelectorAll(".pasek-card.selected-comp").forEach(el => el.classList.remove("selected-comp"));
-                document.querySelectorAll(".comp-check-wrap input").forEach(cb => { cb.checked = false; });
+                document.querySelectorAll(".select-chk input").forEach(cb => { cb.checked = false; });
             };
             compGenerateBtn.onclick = async () => {
                 if (selectedIds.length < 2 || selectedIds.length > 20) return;
-                const orig = compGenerateBtn.textContent;
-                compGenerateBtn.disabled = true; compGenerateBtn.textContent = "Sklejanie PNG...";
+                const orig = compGenerateBtn.textContent; compGenerateBtn.disabled = true; compGenerateBtn.textContent = "Sklejanie PNG...";
                 try {
                     const data = await rpc("rpc_get_paski_by_ids", { p_ids: selectedIds });
-                    const items = data.items || [];
-                    if (items.length < 2) { alert("Nie znaleziono wybranych pasków."); return; }
-                    const loadImg = (url) => new Promise((resolve, reject) => {
-                        const im = new Image(); im.crossOrigin = "anonymous";
-                        im.onload = () => resolve(im); im.onerror = () => reject(new Error("Błąd ładowania " + url));
-                        im.src = url;
-                    });
+                    const items = data.items || []; if (items.length < 2) { alert("Nie znaleziono wybranych pasków."); return; }
+                    const loadImg = (url) => new Promise((resolve, reject) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => resolve(im); im.onerror = () => reject(new Error("Błąd obrazu")); im.src = url; });
                     const imgs = await Promise.all(items.map(it => loadImg(it.image_url)));
-                    const targetW = 1080;
-                    const heights = imgs.map(im => Math.max(20, Math.round(im.height * targetW / im.width)));
-                    const totalH = heights.reduce((a, b) => a + b, 0);
-                    const canvas = document.createElement("canvas");
-                    canvas.width = targetW; canvas.height = totalH;
-                    const ctx = canvas.getContext("2d");
-                    let y = 0;
+                    const targetW = 1080, heights = imgs.map(im => Math.max(20, Math.round(im.height * targetW / im.width)));
+                    const canvas = document.createElement("canvas"); canvas.width = targetW; canvas.height = heights.reduce((a, b) => a + b, 0);
+                    const ctx = canvas.getContext("2d"); let y = 0;
                     for (let i = 0; i < imgs.length; i++) { ctx.drawImage(imgs[i], 0, y, targetW, heights[i]); y += heights[i]; }
                     canvas.toBlob((blob) => {
-                        const u = URL.createObjectURL(blob);
-                        const a = document.createElement("a"); a.href = u; a.download = `kompilacja_paskow_${Date.now()}.png`;
+                        const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.download = `kompilacja_paskow_${Date.now()}.png`;
                         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
                     }, "image/png");
-                } catch (e) {
-                    alert("Nie udało się wygenerować kompilacji: " + e.message);
-                } finally {
-                    compGenerateBtn.textContent = orig;
-                    compGenerateBtn.disabled = selectedIds.length < 2 || selectedIds.length > 20;
-                }
+                } catch (e) { alert("Nie udało się wygenerować kompilacji: " + e.message); }
+                finally { compGenerateBtn.textContent = orig; compGenerateBtn.disabled = selectedIds.length < 2 || selectedIds.length > 20; }
             };
 
             if (IS_ADMIN) {
-                mergeModeBtn.onclick = () => {
-                    mergeMode = !mergeMode;
-                    if (mergeMode) compMode = false;
-                    saveMergeSelection();
-                    saveSelection();
-                    if (currentStatus !== "suggestions") rerenderCurrentFeed();
-                };
+                mergeModeBtn.onclick = () => { mergeMode = !mergeMode; if (mergeMode) compMode = false; saveMergeSelection(); saveSelection(); if (currentStatus !== "suggestions") rerenderCurrentFeed(); };
                 mergeClearBtn.onclick = () => {
                     mergeIds = []; saveMergeSelection();
                     document.querySelectorAll(".pasek-card.selected-merge").forEach(el => el.classList.remove("selected-merge"));
-                    document.querySelectorAll(".merge-check-wrap input").forEach(cb => { cb.checked = false; });
+                    document.querySelectorAll(".select-chk input").forEach(cb => { cb.checked = false; });
                 };
                 mergeConfirmBtn.onclick = async () => {
                     if (mergeIds.length < 2) return;
-                    const orig = mergeConfirmBtn.textContent;
-                    mergeConfirmBtn.disabled = true; mergeConfirmBtn.textContent = "Łączenie...";
+                    const orig = mergeConfirmBtn.textContent; mergeConfirmBtn.disabled = true; mergeConfirmBtn.textContent = "Łączenie...";
                     try {
                         const r = await rpc("rpc_admin_merge_paski", { p_ids: mergeIds });
-                        if (r && r.ok) {
-                            mergeIds = []; mergeMode = false; saveMergeSelection();
-                            await loadPage(currentPage);
-                            alert(`Połączono! Zaktualizowano ${r.updated} wpisów` + (r.inherited_manual_ocr ? " (przeniesiono ręcznie poprawiony OCR!)." : "."));
-                        } else { alert((r && r.error) || "Błąd łączenia."); }
-                    } finally {
-                        mergeConfirmBtn.textContent = orig;
-                        mergeConfirmBtn.disabled = mergeIds.length < 2;
-                    }
+                        if (r && r.ok) { mergeIds = []; mergeMode = false; saveMergeSelection(); await loadPage(currentPage); alert(`Połączono. Zaktualizowano ${r.updated} wpisów.`); }
+                        else alert((r && r.error) || "Błąd łączenia.");
+                    } finally { mergeConfirmBtn.textContent = orig; mergeConfirmBtn.disabled = mergeIds.length < 2; }
                 };
             }
 
-            // PAGINACJA Z RĘCZNYM WPISYWANIEM NUMERU STRONY (pkt 6)
+            // PAGINACJA
             function renderPagination() {
-                pageSummary.innerHTML = `Strona <strong>${currentPage}</strong> z <strong>${totalPages}</strong> &bull; Wyników: <strong>${totalMatching}</strong>`;
+                pageSummary.innerHTML = `Strona <strong>${currentPage}</strong> z <strong>${totalPages}</strong> &middot; Wyników: <strong>${totalMatching}</strong>`;
                 pageButtons.innerHTML = "";
                 const mkBtn = (label, target, disabled, active) => {
-                    const b = document.createElement("button"); b.type = "button";
-                    b.className = "pg-btn" + (active ? " active" : ""); b.textContent = label; b.disabled = disabled;
+                    const b = document.createElement("button"); b.type = "button"; b.className = "pg-btn" + (active ? " active" : ""); b.textContent = label; b.disabled = disabled;
                     if (!disabled && !active) b.onclick = () => { loadPage(target); window.scrollTo({ top: 0, behavior: "smooth" }); };
                     return b;
                 };
                 pageButtons.appendChild(mkBtn("«", 1, currentPage <= 1, false));
                 pageButtons.appendChild(mkBtn("‹", currentPage - 1, currentPage <= 1, false));
-                const pages = [];
-                for (let p = 1; p <= totalPages; p++) if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) pages.push(p);
+                const pages = []; for (let p = 1; p <= totalPages; p++) if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) pages.push(p);
                 let prev = 0;
                 for (const p of pages) {
                     if (prev && p - prev > 1) { const d = document.createElement("span"); d.className = "pg-dots"; d.textContent = "..."; pageButtons.appendChild(d); }
@@ -1596,33 +1623,12 @@ programFilterSelect.onchange = () => {
                 pageButtons.appendChild(mkBtn("›", currentPage + 1, currentPage >= totalPages, false));
                 pageButtons.appendChild(mkBtn("»", totalPages, currentPage >= totalPages, false));
 
-                const jumpForm = document.createElement("form");
-                jumpForm.className = "pg-jump";
-                const lbl = document.createElement("span");
-                lbl.textContent = "Idź do:";
-                const inp = document.createElement("input");
-                inp.type = "number";
-                inp.min = "1";
-                inp.max = String(totalPages);
-                inp.value = String(currentPage);
-                inp.className = "pg-jump-input";
-                inp.ariaLabel = "Numer strony";
-                inp.disabled = totalPages <= 1;
-                const goBtn = document.createElement("button");
-                goBtn.type = "submit";
-                goBtn.className = "pg-btn";
-                goBtn.textContent = "OK";
-                goBtn.disabled = totalPages <= 1;
-                jumpForm.onsubmit = (e) => {
-                    e.preventDefault();
-                    let target = parseInt(inp.value, 10);
-                    if (isNaN(target)) return;
-                    target = Math.max(1, Math.min(totalPages, target));
-                    loadPage(target);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                };
-                jumpForm.append(lbl, inp, goBtn);
-                pageButtons.appendChild(jumpForm);
+                const jumpForm = document.createElement("form"); jumpForm.className = "pg-jump";
+                const lbl = document.createElement("span"); lbl.textContent = "Strona:";
+                const inp = document.createElement("input"); inp.type = "number"; inp.min = "1"; inp.max = String(totalPages); inp.value = String(currentPage); inp.className = "pg-jump-input"; inp.disabled = totalPages <= 1;
+                const goBtn = document.createElement("button"); goBtn.type = "submit"; goBtn.className = "pg-btn"; goBtn.textContent = "Idź"; goBtn.disabled = totalPages <= 1;
+                jumpForm.onsubmit = (e) => { e.preventDefault(); let t = parseInt(inp.value, 10); if (isNaN(t)) return; loadPage(Math.max(1, Math.min(totalPages, t))); window.scrollTo({ top: 0, behavior: "smooth" }); };
+                jumpForm.append(lbl, inp, goBtn); pageButtons.appendChild(jumpForm);
             }
 
             async function loadPage(pageNum) {
@@ -1631,35 +1637,30 @@ programFilterSelect.onchange = () => {
                 isLoading = true; currentPage = Math.max(1, pageNum); highestId = 0; feedEl.innerHTML = "";
                 try {
                     let data;
-if (currentProgramId) {
-    data = await rpc("rpc_get_program_paski", {
-        p_program_id: parseInt(currentProgramId, 10),
-        p_q: currentQuery,
-        p_date: currentDate,
-        p_hide_duplicates: hideDupChk.checked,
-        p_page: currentPage,
-        p_per_page: 20
-    });
-} else {
-    data = await rpc("rpc_get_paski", {
-        p_q: currentQuery, p_date: currentDate, p_sort: currentSort,
-        p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20,
-        p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked,
-        p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
-    });
-}
-                   
+                    if (currentProgramId) {
+                        data = await rpc("rpc_get_program_paski", {
+                            p_program_id: parseInt(currentProgramId, 10),
+                            p_q: currentQuery, p_date: currentDate, p_hide_duplicates: hideDupChk.checked,
+                            p_page: currentPage, p_per_page: 20
+                        });
+                    } else {
+                        data = await rpc("rpc_get_paski", {
+                            p_q: currentQuery, p_date: currentDate, p_sort: currentSort,
+                            p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20,
+                            p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked,
+                            p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
+                        });
+                    }
                     totalMatching = data.total || 0; totalPages = data.total_pages || 1;
                     if (currentPage > totalPages) currentPage = totalPages;
                     const items = applyManualGroupKnowledge(data.items || []);
                     lastLoadedItems = items;
-                    if (items.length === 0) {
+                    if (!items.length) {
                         const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków spełniających wybrane kryteria."; feedEl.appendChild(empty);
                     } else {
                         for (const item of items) { if (item.id > highestId) highestId = item.id; feedEl.appendChild(createCardElement(item)); }
+                        hydrateProgramTagsForCards(items);
                     }
-                    
-                    hydrateProgramTagsForCards(items);
                     renderPagination();
                 } finally { isLoading = false; }
             }
@@ -1667,16 +1668,12 @@ if (currentProgramId) {
             function rerenderCurrentFeed() {
                 if (currentStatus === "suggestions") return;
                 feedEl.innerHTML = "";
-                if (!lastLoadedItems.length) {
-                    const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków."; feedEl.appendChild(empty);
-                } else {
-                    applyManualGroupKnowledge(lastLoadedItems).forEach(it => feedEl.appendChild(createCardElement(it)));
-                }
+                if (!lastLoadedItems.length) { const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków."; feedEl.appendChild(empty); }
+                else { applyManualGroupKnowledge(lastLoadedItems).forEach(it => feedEl.appendChild(createCardElement(it))); hydrateProgramTagsForCards(lastLoadedItems); }
             }
 
             async function pollLiveUpdates() {
-                if (currentProgramId) return; // Nie wtrącaj pasków spoza wybranego programu!
-                if (!liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || currentStatus === "suggestions" || document.hidden) return;
+                if (currentProgramId || !liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || currentStatus === "suggestions" || document.hidden) return;
                 if (document.querySelector(".admin-ocr-editor.open")) return;
                 try {
                     const data = await rpc("rpc_get_paski", {
@@ -1696,10 +1693,9 @@ if (currentProgramId) {
                                 feedEl.prepend(createCardElement(item));
                             }
                         }
+                        hydrateProgramTagsForCards(items);
                         renderPagination();
-                        if (window.runAutoProgramTagger) {
-    setTimeout(() => window.runAutoProgramTagger({ forcePrograms: false }), 150);
-}
+                        if (window.runAutoProgramTagger) setTimeout(() => window.runAutoProgramTagger({ forcePrograms: false }), 150);
                     }
                 } catch (e) {}
             }
@@ -1710,23 +1706,21 @@ if (currentProgramId) {
                     const stats = await rpc("rpc_get_stats");
                     totalCountEl.textContent = stats.total_count; todayCountEl.textContent = stats.today_count;
                     liveDot.classList.toggle("online", Boolean(stats.worker_alive));
-                    liveTxt.textContent = stats.worker_alive ? "NA ŻYWO" : "OFFLINE";
+                    liveTxt.textContent = stats.worker_alive ? "Na żywo" : "Offline";
                     moderationEnabled = Boolean(stats.moderation_mode);
                     updateModerationUI();
 
                     if (stats.daily_summary && stats.daily_summary.text) {
-                        summaryTime.textContent = `Aktualizacja: ${stats.daily_summary.updated_at || "-"}`;
+                        summaryTime.textContent = stats.daily_summary.updated_at || "";
                         summaryBody.textContent = stats.daily_summary.text;
                         summaryCard.classList.add("visible");
-                    } else {
-                        summaryCard.classList.remove("visible");
-                    }
+                    } else summaryCard.classList.remove("visible");
 
                     if (IS_ADMIN) {
                         pendingTabCount.textContent = stats.pending_count || 0;
                         rejectedTabCount.textContent = stats.rejected_count || 0;
                         suggTabCount.textContent = stats.suggestions_count || 0;
-                        navPendingBadge.style.display = stats.pending_count > 0 ? "inline-block" : "none";
+                        navPendingBadge.style.display = stats.pending_count > 0 ? "inline-flex" : "none";
                         navPendingBadge.textContent = stats.pending_count;
                     }
                 } catch (e) {}
@@ -1743,6 +1737,11 @@ if (currentProgramId) {
                 };
             }
 
+            programFilterSelect.onchange = () => {
+                currentProgramId = programFilterSelect.value || "";
+                updateActiveProgramBar();
+                loadPage(1);
+            };
             hidePersonChk.onchange = () => { localStorage.setItem("paski_hide_person", hidePersonChk.checked ? "1" : "0"); loadPage(1); };
             hideAuthorChk.onchange = () => { localStorage.setItem("paski_hide_author", hideAuthorChk.checked ? "1" : "0"); loadPage(1); };
             hideNewsChk.onchange = () => { localStorage.setItem("paski_hide_news", hideNewsChk.checked ? "1" : "0"); loadPage(1); };
@@ -1755,6 +1754,14 @@ if (currentProgramId) {
             btnYesterday.onclick = () => { currentDate = formatLocalDate(-1); dateInput.value = currentDate; updateQuickButtons(); loadPage(1); };
             btnAllDays.onclick = () => { currentDate = ""; dateInput.value = ""; updateQuickButtons(); loadPage(1); };
 
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    progAssignModal.classList.remove("open");
+                    commentsModal.classList.remove("open");
+                    welcomeModal.classList.remove("open");
+                }
+            });
+
             setInterval(() => { refreshStats(); if (liveToggle.checked) pollLiveUpdates(); }, 15000);
             if (IS_ADMIN) {
                 setTimeout(runSuggestionsGuardWatchdog, 1500);
@@ -1762,177 +1769,9 @@ if (currentProgramId) {
                 setTimeout(runBackgroundSimilarityScan, 3500);
                 setInterval(runBackgroundSimilarityScan, 90000);
             }
-            saveSelection(); saveMergeSelection(); updateQuickButtons(); updateAdminTabs(); loadProgramsFilter(); refreshStats(); loadPage(1);
-        
-        // ==========================================
-            // MODAL: RĘCZNE PRZYPISANIE PASKA DO PROGRAMU
-            // ==========================================
-            const progAssignModal = document.getElementById("progAssignModal");
-            const progAssignTitle = document.getElementById("progAssignTitle");
-            const progAssignImg = document.getElementById("progAssignImg");
-            const progAssignList = document.getElementById("progAssignList");
-            const progAssignStatus = document.getElementById("progAssignStatus");
-
-            const closeProgAssignModal = () => progAssignModal.classList.remove("open");
-            document.getElementById("progAssignCloseBtn").onclick = closeProgAssignModal;
-            progAssignModal.addEventListener("click", (e) => { if (e.target === progAssignModal) closeProgAssignModal(); });
-
-            async function openProgAssignModal(item) {
-                if (!IS_ADMIN) return;
-                progAssignTitle.textContent = `🏷️ Programy dla paska #${item.id}`;
-                if (item.image_url) { progAssignImg.src = item.image_url; progAssignImg.style.display = "block"; }
-                else progAssignImg.style.display = "none";
-                progAssignStatus.textContent = "";
-                progAssignList.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Ładowanie listy programów...</div>`;
-                progAssignModal.classList.add("open");
-
-                const [pr, tr] = await Promise.all([
-                    rpc("rpc_list_programs"),
-                    rpc("rpc_get_paski_program_tags", { p_pasek_ids: [item.id] })
-                ]);
-                const allProgs = (pr && pr.ok && Array.isArray(pr.items)) ? pr.items : [];
-                const currentTags = (tr && tr.ok && tr.tags && tr.tags[String(item.id)]) ? tr.tags[String(item.id)] : [];
-                const assignedMap = new Map(currentTags.map(t => [Number(t.id), t]));
-
-                progAssignList.innerHTML = "";
-                if (!allProgs.length) {
-                    progAssignList.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Brak zdefiniowanych programów. Utwórz je najpierw w <a href="./programs.html" style="color:#93c5fd;">Studiu Programów TV</a>.</div>`;
-                    return;
-                }
-
-                allProgs.forEach(p => {
-                    const row = document.createElement("div");
-                    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;background:#0b0e16;border:1px solid #232b3d;";
-
-                    const left = document.createElement("div");
-                    left.style.cssText = "display:flex;align-items:center;gap:8px;min-width:0;";
-                    const dot = document.createElement("span");
-                    dot.style.cssText = `width:11px;height:11px;border-radius:50%;background:${p.color || "#3b82f6"};flex-shrink:0;`;
-                    const nm = document.createElement("strong");
-                    nm.style.cssText = "font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
-                    nm.textContent = p.name;
-                    left.append(dot, nm);
-
-                    const btn = document.createElement("button");
-                    btn.type = "button";
-                    const syncBtn = () => {
-                        const existing = assignedMap.get(Number(p.id));
-                        if (existing) {
-                            btn.className = "action-btn action-btn-del";
-                            btn.textContent = existing.assigned_by === "manual" ? "✕ Usuń (ręcznie)" : "✕ Usuń (auto)";
-                            row.style.borderColor = (p.color || "#3b82f6") + "88";
-                        } else {
-                            btn.className = "action-btn action-btn-approve";
-                            btn.textContent = "+ Dodaj";
-                            row.style.borderColor = "#232b3d";
-                        }
-                    };
-                    syncBtn();
-
-                    btn.onclick = async () => {
-                        btn.disabled = true;
-                        const existing = assignedMap.get(Number(p.id));
-                        if (existing) {
-                            const r = await rpc("rpc_admin_exclude_program_pasek", { p_program_id: p.id, p_pasek_id: item.id });
-                            if (r && r.ok) {
-                                assignedMap.delete(Number(p.id));
-                                progAssignStatus.style.color = "#fcd34d";
-                                progAssignStatus.textContent = `Usunięto z programu „${p.name}”.`;
-                            }
-                        } else {
-                            const r = await rpc("rpc_admin_assign_program_paski", {
-                                p_program_id: p.id,
-                                p_items: [{ pasek_id: item.id, score: 1.0 }],
-                                p_mode: "manual"
-                            });
-                            if (r && r.ok) {
-                                assignedMap.set(Number(p.id), { id: p.id, name: p.name, color: p.color, assigned_by: "manual" });
-                                progAssignStatus.style.color = "#86efac";
-                                progAssignStatus.textContent = `✓ Przypisano do programu „${p.name}”.`;
-                            }
-                        }
-                        syncBtn();
-                        btn.disabled = false;
-                        // Natychmiast odśwież tagi na widocznej karcie i liczniki w filtrze
-                        if (typeof hydrateProgramTagsForCards === "function") hydrateProgramTagsForCards([item]);
-                        if (typeof loadProgramsFilter === "function") loadProgramsFilter();
-                    };
-
-                    row.append(left, btn);
-                    progAssignList.appendChild(row);
-                });
-            }
-
-            // ==========================================
-            // MODAL: WYMUSZENIE SKANU PROGRAMÓW DLA OKRESU
-            // ==========================================
-            const forceScanModal = document.getElementById("forceScanModal");
-            const forceScanBtn = document.getElementById("forceScanProgramsBtn");
-            const fsDateFrom = document.getElementById("fsDateFrom");
-            const fsDateTo = document.getElementById("fsDateTo");
-            const fsOnlyUntagged = document.getElementById("fsOnlyUntagged");
-            const fsStatus = document.getElementById("fsStatus");
-            const fsStartBtn = document.getElementById("fsStartBtn");
-
-            const closeForceScan = () => forceScanModal.classList.remove("open");
-            if (forceScanBtn) forceScanBtn.onclick = () => {
-                if (!fsDateFrom.value) fsDateFrom.value = formatLocalDate(-3);
-                fsStatus.textContent = "";
-                forceScanModal.classList.add("open");
-            };
-            document.getElementById("forceScanCloseBtn").onclick = closeForceScan;
-            document.getElementById("fsCancelBtn").onclick = closeForceScan;
-            forceScanModal.addEventListener("click", (e) => { if (e.target === forceScanModal) closeForceScan(); });
-
-            forceScanModal.querySelectorAll("[data-fs-days]").forEach(b => {
-                b.onclick = () => {
-                    const v = b.dataset.fsDays;
-                    if (v === "all") { fsDateFrom.value = ""; fsDateTo.value = ""; }
-                    else { fsDateFrom.value = formatLocalDate(-parseInt(v, 10)); fsDateTo.value = ""; }
-                };
-            });
-
-            fsStartBtn.onclick = async () => {
-                fsStartBtn.disabled = true;
-                fsStatus.style.color = "#93c5fd";
-                fsStatus.textContent = "⏳ Kolejkowanie pasków w wybranym okresie...";
-                try {
-                    const r = await rpc("rpc_admin_reset_programs_checked_range", {
-                        p_date_from: fsDateFrom.value || "",
-                        p_date_to: fsDateTo.value || "",
-                        p_only_untagged: fsOnlyUntagged.checked
-                    });
-                    if (!r || !r.ok) {
-                        fsStatus.style.color = "#fca5a5";
-                        fsStatus.textContent = "Błąd: " + ((r && r.error) || "nieznany błąd");
-                        return;
-                    }
-                    if (!r.queued) {
-                        fsStatus.style.color = "#fcd34d";
-                        fsStatus.textContent = "Brak pasków do ponownego sprawdzenia w tym zakresie.";
-                        return;
-                    }
-                    fsStatus.style.color = "#86efac";
-                    fsStatus.textContent = `✓ Zakolejkowano ${r.queued} pasków — uruchamiam skanowanie w tle...`;
-                    if (window.runAutoProgramTagger) {
-                        setTimeout(() => window.runAutoProgramTagger({ forcePrograms: true }), 150);
-                    }
-                    setTimeout(closeForceScan, 1400);
-                } catch (err) {
-                    fsStatus.style.color = "#fca5a5";
-                    fsStatus.textContent = "Błąd połączenia: " + (err.message || err);
-                } finally {
-                    fsStartBtn.disabled = false;
-                }
-            };
-
-            document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape") {
-                    progAssignModal.classList.remove("open");
-                    forceScanModal.classList.remove("open");
-                }
-            });
-            })();
+            saveSelection(); saveMergeSelection(); updateQuickButtons(); updateAdminTabs();
+            refreshStats(); loadProgramsFilter(); loadPage(1);
+        })();
     </script>
 </body>
 </html>
