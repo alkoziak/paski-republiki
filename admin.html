@@ -4,645 +4,776 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Konsola Administratora — Paski Republiki</title>
-<script src="./auto-tagger.js?v=2" defer></script>
+<title>Panel Admina — Paski Republiki</title>
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
 <script src="./config.js"></script>
+<script src="./auto-tagger.js?v=2" defer></script>
 <style>
 :root {
-    --bg: #07090e;
-    --sidebar: #0b0e16;
-    --surface: #111622;
-    --surface-2: #161d2d;
-    --input: #0a0e18;
-    --border: rgba(148,163,184,0.14);
-    --border-strong: rgba(148,163,184,0.24);
-    --text: #f8fafc;
-    --text-2: #cbd5e1;
-    --muted: #64748b;
-    --muted-2: #94a3b8;
-    --accent: #ef4444;
-    --accent-soft: rgba(239,68,68,0.14);
-    --blue: #3b82f6;
-    --blue-soft: rgba(59,130,246,0.14);
-    --green: #22c55e;
-    --green-soft: rgba(34,197,94,0.14);
-    --amber: #f59e0b;
-    --amber-soft: rgba(245,158,11,0.14);
-    --purple: #a855f7;
-    --purple-soft: rgba(168,85,247,0.14);
-    --radius: 12px;
+    --bg: #080a0f;
+    --sidebar: #0b0d13;
+    --surface: #0e1118;
+    --surface-2: #141821;
+    --surface-3: #1b212d;
+    --input: #0a0d13;
+    --border: #202632;
+    --border-strong: #323b4d;
+    --text: #eef2f6;
+    --text-2: #b4becd;
+    --muted: #7b8698;
+    --accent: #dc2626;
+    --live: #22c55e;
+    --warn: #d97706;
+    --radius: 8px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--text); }
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    display: flex;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
 }
+a { color: inherit; }
 
-/* SIDEBAR */
+/* CIEMNE, SUBTELNE SUWAKI (SIDEBAR + KONSOLA) */
+* { scrollbar-width: thin; scrollbar-color: #283040 transparent; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #262e3d; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #3b465c; }
+
+/* GÓRNY PASEK GŁÓWNY (IDENTYCZNY JAK NA STRONIE GŁÓWNEJ) */
+.site-header {
+    background: rgba(10, 12, 18, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 70;
+    height: 54px;
+}
+.header-inner {
+    height: 100%;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.brand-group { display: flex; align-items: center; gap: 10px; }
+.menu-btn {
+    display: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 34px; height: 34px;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+}
+.brand-link {
+    display: inline-flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--text);
+    font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+}
+.brand-mark { width: 3px; height: 18px; background: var(--accent); border-radius: 1px; flex-shrink: 0; }
+.header-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.status-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); font-size: 11.5px; font-weight: 600;
+    color: var(--text-2); letter-spacing: 0.02em; text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.dot.online { background: var(--live); }
+.h-nav {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border);
+    background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 500;
+    text-decoration: none; cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s;
+    white-space: nowrap;
+}
+.h-nav:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+.h-nav-active { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); font-weight: 600; }
+
+/* UKŁAD KONSOLI: LEWY SIDEBAR + PRAWA PRZESTRZEŃ ROBOCZA */
+.console-shell { display: flex; min-height: calc(100vh - 54px); }
+
 .sidebar {
-    width: 256px;
+    width: 248px;
     flex-shrink: 0;
     background: var(--sidebar);
     border-right: 1px solid var(--border);
+    position: fixed;
+    top: 54px; bottom: 0; left: 0;
+    z-index: 60;
     display: flex;
     flex-direction: column;
-    position: fixed;
-    top: 0; bottom: 0; left: 0;
-    z-index: 60;
     transition: transform 0.2s ease;
 }
-.sb-brand {
-    padding: 18px 18px 16px;
-    border-bottom: 1px solid var(--border);
+.sb-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px 18px;
     display: flex;
-    align-items: center;
-    gap: 10px;
+    flex-direction: column;
+    gap: 2px;
 }
-.sb-logo {
-    width: 34px; height: 34px; border-radius: 9px;
-    background: linear-gradient(135deg, #dc2626, #991b1b);
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 13px; color: #fff;
-    box-shadow: 0 4px 14px rgba(220,38,38,0.35);
-}
-.sb-brand-txt strong { display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
-.sb-brand-txt span { display: block; font-size: 11px; color: var(--muted-2); }
-
-.sb-nav { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
 .sb-sec {
-    font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--muted); padding: 12px 10px 5px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); padding: 14px 10px 5px;
 }
+.sb-sec:first-child { padding-top: 4px; }
 .sb-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     width: 100%; background: transparent; border: 1px solid transparent;
-    color: var(--text-2); padding: 8.5px 10px; border-radius: 9px;
-    font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
-    transition: all 0.14s ease; text-align: left;
+    color: var(--text-2); padding: 8px 10px; border-radius: 6px;
+    font-size: 13px; font-weight: 500; font-family: inherit;
+    cursor: pointer; text-decoration: none; text-align: left;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
-.sb-item:hover { background: rgba(255,255,255,0.04); color: #fff; }
+.sb-item:hover { background: var(--surface-2); color: var(--text); }
 .sb-item.active {
-    background: rgba(239,68,68,0.12);
-    border-color: rgba(239,68,68,0.32);
-    color: #fff;
+    background: var(--surface-3);
+    border-color: var(--border-strong);
+    color: var(--text);
+    font-weight: 600;
 }
-.sb-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.sb-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
 .sb-badge {
-    font-size: 10.5px; font-weight: 800; padding: 1.5px 7px; border-radius: 999px;
-    background: rgba(148,163,184,0.16); color: var(--text-2); font-variant-numeric: tabular-nums;
+    font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-2); font-variant-numeric: tabular-nums;
 }
-.sb-badge.warn { background: var(--amber); color: #111827; }
-.sb-badge.ok { background: var(--green-soft); color: #86efac; }
+.sb-badge-warn { border-color: rgba(217,119,6,0.45); color: #e6c68a; background: rgba(217,119,6,0.08); }
+.sb-badge-ok { border-color: rgba(34,197,94,0.35); color: #a7d7b8; }
 
-.sb-foot {
-    padding: 12px 12px 14px;
-    border-top: 1px solid var(--border);
-    display: flex; flex-direction: column; gap: 6px;
+.main-wrap {
+    flex: 1;
+    margin-left: 248px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
-
-/* MAIN AREA */
-.main-wrap { flex: 1; margin-left: 256px; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
-.topbar {
-    position: sticky; top: 0; z-index: 40;
-    background: rgba(11,14,22,0.86); backdrop-filter: blur(12px);
+.subbar {
+    padding: 14px 24px;
     border-bottom: 1px solid var(--border);
-    padding: 13px 24px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--bg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
-.tb-left { display: flex; align-items: center; gap: 12px; }
-.menu-btn { display: none; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 36px; height: 36px; border-radius: 9px; font-size: 18px; cursor: pointer; }
-.tb-title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
-.tb-sub { font-size: 12px; color: var(--muted-2); }
-.tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.subbar-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.subbar-desc { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.subbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-.content { padding: 22px 24px 60px; max-width: 1220px; width: 100%; margin: 0 auto; }
-.view { display: none; flex-direction: column; gap: 18px; animation: fadeIn 0.16s ease; }
+.content {
+    padding: 20px 24px 48px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.content.content-wide { max-width: none; padding: 16px 20px 24px; }
+
+.view { display: none; flex-direction: column; gap: 16px; }
 .view.active { display: flex; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
 /* PRIMITIVES */
 .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border-strong);
-    background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 600;
-    text-decoration: none; cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+    padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 500;
+    font-family: inherit; text-decoration: none; cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, color 0.14s; white-space: nowrap;
 }
-.btn:hover:not(:disabled) { border-color: rgba(148,163,184,0.45); background: #1e273c; }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: #dc2626; border-color: #ef4444; color: #fff; }
-.btn-primary:hover:not(:disabled) { background: #b91c1c; }
-.btn-blue { background: var(--blue-soft); border-color: rgba(59,130,246,0.45); color: #93c5fd; }
-.btn-ok { background: var(--green-soft); border-color: rgba(34,197,94,0.45); color: #86efac; }
-.btn-warn { background: var(--amber-soft); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
-.btn-danger { background: var(--accent-soft); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-.btn-purple { background: var(--purple-soft); border-color: rgba(168,85,247,0.45); color: #e9d5ff; }
-.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+.btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); color: var(--text); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-active { background: var(--text); border-color: var(--text); color: #0b0e14; font-weight: 600; }
+.btn-active:hover:not(:disabled) { background: #dbe3ee; border-color: #dbe3ee; color: #0b0e14; }
+.btn-danger-hover:hover:not(:disabled) { border-color: rgba(220,38,38,0.65); color: #fca5a5; background: rgba(220,38,38,0.1); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
 
-.card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 18px 20px;
-}
-.card-head {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 14px;
-}
-.card-title { font-size: 14.5px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
-.card-desc { font-size: 12.5px; color: var(--muted-2); margin-top: 2px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.card-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
 .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px 18px; display: flex; flex-direction: column; gap: 6px;
-    cursor: pointer; transition: border-color 0.14s;
+    background: var(--surface); padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: background 0.14s;
 }
-.kpi:hover { border-color: var(--border-strong); }
-.kpi-lbl { font-size: 11.5px; font-weight: 600; color: var(--muted-2); }
-.kpi-val { font-size: 27px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.kpi-sub { font-size: 11px; color: var(--muted); }
+.kpi:hover { background: var(--surface-2); }
+.kpi-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.kpi-val { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.kpi-sub { font-size: 11.5px; color: var(--muted); }
 
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 
 .studio-card {
-    background: linear-gradient(145deg, var(--surface-2), var(--surface));
-    border: 1px solid var(--border); border-radius: 14px; padding: 20px;
-    display: flex; flex-direction: column; gap: 10px;
-    transition: border-color 0.16s, transform 0.16s;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.14s;
 }
-.studio-card:hover { border-color: rgba(148,163,184,0.35); transform: translateY(-1px); }
-.studio-ico { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.studio-card:hover { border-color: var(--border-strong); }
 
 .input, .select {
-    background: var(--input); border: 1px solid var(--border-strong); color: var(--text);
-    padding: 8.5px 12px; border-radius: 9px; font-size: 13px; outline: none; font-family: inherit;
+    background: var(--input); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 11px; border-radius: 6px; font-size: 13px; font-family: inherit; outline: none;
 }
-.input:focus, .select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.16); }
+.input:focus, .select:focus { border-color: var(--border-strong); }
 
-.pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-.pill-ok { background: var(--green-soft); color: #86efac; }
-.pill-err { background: var(--accent-soft); color: #fca5a5; }
-.pill-warn { background: var(--amber-soft); color: #fcd34d; }
-.pill-blue { background: var(--blue-soft); color: #93c5fd; }
-.pill-neutral { background: rgba(148,163,184,0.14); color: #cbd5e1; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
-.dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.pill {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    font-size: 11px; font-weight: 600; color: var(--text-2);
+}
+.pill-ok { color: #a7d7b8; border-color: rgba(34,197,94,0.35); }
+.pill-err { color: #e8a8a8; border-color: rgba(220,38,38,0.45); }
+.pill-warn { color: #e6c68a; border-color: rgba(217,119,6,0.4); }
 
-.progress-bg { width: 100%; height: 10px; background: var(--input); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-.progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); transition: width 0.4s ease; }
+.progress-bg { width: 100%; height: 8px; background: var(--input); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.progress-fill { height: 100%; background: var(--text); transition: width 0.35s ease; }
 
-.table-wrap { overflow-x: auto; margin: 0 -4px; }
+.list-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-radius: 6px; background: var(--input); border: 1px solid var(--border);
+}
+
+.table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 th { color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 tr:last-child td { border-bottom: none; }
-tbody tr:hover { background: rgba(255,255,255,0.02); }
+tbody tr:hover { background: rgba(255,255,255,0.015); }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-
-.list-row {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.02);
-    border: 1px solid var(--border);
-}
 
 .pager {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    padding-top: 12px; margin-top: 6px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-2);
+    padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);
 }
 .pager-btns { display: flex; gap: 6px; }
 
-.mod-item {
-    border: 1px solid var(--border); border-left: 3px solid var(--amber);
-    border-radius: 11px; overflow: hidden; background: var(--input);
-}
-.mod-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
-.mod-item img { width: 100%; height: auto; display: block; }
-.mod-txt { padding: 10px 14px; font-size: 13.5px; font-weight: 700; }
+.mod-item { border: 1px solid var(--border); border-left: 2px solid var(--warn); border-radius: var(--radius); overflow: hidden; background: var(--input); }
+.mod-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.mod-item img { width: 100%; height: auto; display: block; background: #040508; }
+.mod-txt { padding: 10px 14px; font-size: 13.5px; font-weight: 600; color: var(--text-2); }
 
-.chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
 .bw-chip {
-    display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
-    border-radius: 999px; background: var(--accent-soft); border: 1px solid rgba(239,68,68,0.35);
-    color: #fecaca; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px;
+    border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border-strong);
+    color: var(--text-2); font-size: 12px; font-weight: 500;
 }
-.bw-chip button { background: none; border: none; color: #fca5a5; cursor: pointer; font-weight: 900; font-size: 13px; }
+.bw-chip button { background: none; border: none; color: var(--muted); cursor: pointer; font-weight: 700; font-size: 13px; }
+.bw-chip button:hover { color: #fca5a5; }
 
-/* TOAST & MODAL */
+/* SUB-TABS & EMBEDDED STUDIO FRAMES */
+.subtabs {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.seg-tabs {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--input);
+}
+.seg-tab {
+    background: transparent; border: none; border-right: 1px solid var(--border);
+    color: var(--muted); padding: 7px 14px; font-size: 12.5px; font-weight: 500;
+    font-family: inherit; cursor: pointer;
+}
+.seg-tab:last-child { border-right: none; }
+.seg-tab:hover { color: var(--text); background: var(--surface-2); }
+.seg-tab.active { background: var(--surface-3); color: var(--text); font-weight: 600; }
+
+.embed-frame {
+    width: 100%;
+    height: calc(100vh - 150px);
+    min-height: 640px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    display: block;
+}
+
 .toast {
     position: fixed; bottom: 20px; right: 20px; z-index: 200;
-    padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    padding: 11px 16px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+    background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
     box-shadow: 0 12px 32px rgba(0,0,0,0.55); display: none; max-width: 380px;
 }
-.toast.ok { display: block; background: #14532d; border: 1px solid #22c55e; color: #dcfce7; }
-.toast.err { display: block; background: #7f1d1d; border: 1px solid #ef4444; color: #fee2e2; }
+.toast.ok { display: block; border-color: rgba(34,197,94,0.55); color: #a7d7b8; }
+.toast.err { display: block; border-color: rgba(220,38,38,0.6); color: #e8a8a8; }
 
-.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 150; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 150; display: none; align-items: center; justify-content: center; padding: 16px; }
 .modal-bg.open { display: flex; }
-.modal-box { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-.sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 55; }
+.modal-box { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 55; }
 
-@media (max-width: 900px) {
-    .sidebar { transform: translateX(-100%); }
+@media (max-width: 960px) {
+    .menu-btn { display: inline-flex; }
+    .sidebar { top: 0; z-index: 90; transform: translateX(-100%); }
     .sidebar.open { transform: translateX(0); }
     .sb-backdrop.open { display: block; }
     .main-wrap { margin-left: 0; }
-    .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
-    .topbar { padding: 12px 16px; }
-    .content { padding: 16px 14px 60px; }
+    .header-inner { padding: 0 14px; }
+    .subbar { padding: 12px 14px; }
+    .content { padding: 14px 12px 48px; }
+    .content.content-wide { padding: 10px 10px 24px; }
+    .embed-frame { height: calc(100vh - 140px); min-height: 540px; }
+    .hide-sm { display: none; }
 }
 </style>
 </head>
 <body>
 
+<header class="site-header">
+    <div class="header-inner">
+        <div class="brand-group">
+            <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu">&#9776;</button>
+            <a href="./index.html" class="brand-link">
+                <span class="brand-mark"></span>
+                <span>Paski Republiki</span>
+            </a>
+        </div>
+        <div class="header-meta">
+            <div class="status-chip"><span class="dot" id="workerDot"></span><span id="workerPillTxt">Łączenie</span></div>
+            <a href="./index.html" class="h-nav">Archiwum</a>
+            <a href="./news.html" class="h-nav">Aktualności</a>
+            <a href="./admin.html" class="h-nav h-nav-active hide-sm">Panel Admina</a>
+            <button type="button" id="logoutBtn" class="h-nav">Wyloguj</button>
+        </div>
+    </div>
+</header>
+
 <div class="sb-backdrop" id="sbBackdrop"></div>
 
-<aside class="sidebar" id="sidebar">
-    <div class="sb-brand">
-        <div class="sb-logo">PR</div>
-        <div class="sb-brand-txt">
-            <strong>Paski Republiki</strong>
-            <span>Konsola administratora</span>
-        </div>
-    </div>
+<div class="console-shell">
+    <aside class="sidebar" id="sidebar">
+        <nav class="sb-nav" id="sbNav">
+            <div class="sb-sec">Główne</div>
+            <button class="sb-item active" data-view="overview"><span>Przegląd</span></button>
+            <button class="sb-item" data-view="moderation"><span>Moderacja</span><span class="sb-badge sb-badge-warn" id="sbPendingBadge" style="display:none">0</span></button>
+            <button class="sb-item" data-view="ai"><span>AI i słowa zakazane</span></button>
+            <button class="sb-item" data-view="streams"><span>Transmisja</span></button>
 
-    <nav class="sb-nav" id="sbNav">
-        <div class="sb-sec">Główne</div>
-        <button class="sb-item active" data-view="overview"><span class="sb-item-left"><span class="sb-icon">📊</span>Przegląd</span></button>
-        <button class="sb-item" data-view="moderation"><span class="sb-item-left"><span class="sb-icon">🛡️</span>Moderacja</span><span class="sb-badge warn" id="sbPendingBadge" style="display:none">0</span></button>
-        <button class="sb-item" data-view="ai"><span class="sb-item-left"><span class="sb-icon">🤖</span>AI i słowa zakazane</span></button>
-        <button class="sb-item" data-view="streams"><span class="sb-item-left"><span class="sb-icon">📡</span>Transmisja</span></button>
+            <div class="sb-sec">Narzędzia i studia</div>
+            <button class="sb-item" data-view="review"><span>Szybka edycja OCR</span></button>
+            <button class="sb-item" data-view="programs"><span>Programy TV</span><span class="sb-badge" id="sbProgBadge">0</span></button>
+            <button class="sb-item" data-view="graphics"><span>Projektant grafik</span><span class="sb-badge" id="sbGfxBadge">0</span></button>
+            <button class="sb-item" data-view="templates"><span>Szablony wycinania OCR</span><span class="sb-badge" id="sbTplBadge">0</span></button>
 
-        <div class="sb-sec">Studia i narzędzia</div>
-        <button class="sb-item" data-view="programs"><span class="sb-item-left"><span class="sb-icon">📺</span>Programy TV</span><span class="sb-badge" id="sbProgBadge">0</span></button>
-        <button class="sb-item" data-view="graphics"><span class="sb-item-left"><span class="sb-icon">🎨</span>Projektant grafik</span><span class="sb-badge" id="sbGfxBadge">0</span></button>
-        <button class="sb-item" data-view="templates"><span class="sb-item-left"><span class="sb-icon">🎯</span>Szablony OCR</span><span class="sb-badge" id="sbTplBadge">0</span></button>
-        <a class="sb-item" href="./review.html"><span class="sb-item-left"><span class="sb-icon">⚡</span>Szybka edycja OCR</span></a>
+            <div class="sb-sec">Bezpieczeństwo</div>
+            <button class="sb-item" data-view="users"><span>Użytkownicy</span><span class="sb-badge" id="sbUsersBadge">0</span></button>
+            <button class="sb-item" data-view="sessions"><span>Aktywne sesje</span><span class="sb-badge sb-badge-ok" id="sbSessBadge">0</span></button>
+            <button class="sb-item" data-view="logs"><span>Historia logowań</span></button>
+        </nav>
+    </aside>
 
-        <div class="sb-sec">Bezpieczeństwo</div>
-        <button class="sb-item" data-view="users"><span class="sb-item-left"><span class="sb-icon">👥</span>Użytkownicy</span><span class="sb-badge" id="sbUsersBadge">0</span></button>
-        <button class="sb-item" data-view="sessions"><span class="sb-item-left"><span class="sb-icon">🔑</span>Aktywne sesje</span><span class="sb-badge ok" id="sbSessBadge">0</span></button>
-        <button class="sb-item" data-view="logs"><span class="sb-item-left"><span class="sb-icon">📜</span>Historia logowań</span></button>
-    </nav>
-
-    <div class="sb-foot">
-        <a class="btn btn-sm" href="./index.html" style="width:100%;">← Archiwum pasków</a>
-        <a class="btn btn-sm" href="./news.html" style="width:100%;">📰 Aktualności</a>
-        <button class="btn btn-sm btn-danger" id="logoutBtn" style="width:100%;">Wyloguj</button>
-    </div>
-</aside>
-
-<div class="main-wrap">
-    <header class="topbar">
-        <div class="tb-left">
-            <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+    <div class="main-wrap">
+        <div class="subbar">
             <div>
-                <div class="tb-title" id="tbTitle">Przegląd systemu</div>
-                <div class="tb-sub" id="tbSub">Stan workera, AI i podsumowanie operacyjne</div>
+                <div class="subbar-title" id="tbTitle">Przegląd systemu</div>
+                <div class="subbar-desc" id="tbSub">Stan workera, weryfikacji AI i podsumowanie operacyjne</div>
+            </div>
+            <div class="subbar-actions">
+                <a class="btn btn-sm" id="openNewTabBtn" href="./review.html" target="_blank" style="display:none;">Otwórz w nowej karcie</a>
+                <button type="button" class="btn btn-sm" id="refreshBtn">Odśwież</button>
             </div>
         </div>
-        <div class="tb-right">
-            <span class="pill pill-neutral" id="workerPill"><span class="dot" id="workerDot"></span><span id="workerPillTxt">Łączenie...</span></span>
-            <button class="btn btn-sm" id="refreshBtn">🔄 Odśwież</button>
-        </div>
-    </header>
 
-    <main class="content">
+        <main class="content" id="mainContent">
 
-        <!-- 1. PRZEGLĄD -->
-        <section class="view active" id="view-overview">
-            <div class="kpi-grid" id="overviewKpis"></div>
+            <!-- 1. PRZEGLĄD -->
+            <section class="view active" id="view-overview">
+                <div class="kpi-grid" id="overviewKpis"></div>
 
-            <div class="grid-2">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">Weryfikacja AI</div>
+                                <div class="card-desc" id="ovAiLastAction">Oczekiwanie na dane...</div>
+                            </div>
+                            <span class="pill pill-ok" id="ovAiPill">OK</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;color:var(--text-2);">
+                            <span>Postęp bazy</span>
+                            <strong id="ovAiProgressTxt">-</strong>
+                        </div>
+                        <div class="progress-bg"><div class="progress-fill" id="ovAiBar" style="width:0%"></div></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">Źródło transmisji</div>
+                                <div class="card-desc" id="ovStreamMode">-</div>
+                            </div>
+                            <button class="btn btn-sm" data-goto="streams">Zarządzaj</button>
+                        </div>
+                        <div class="mono" id="ovStreamUrl" style="color:var(--text-2);word-break:break-all;margin-bottom:6px;">-</div>
+                        <div style="font-size:11.5px;color:var(--muted);" id="ovStreamHb">-</div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-left:2px solid var(--accent);">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Ostatni przegląd dnia AI</div>
+                            <div class="card-desc" id="ovSumMeta">-</div>
+                        </div>
+                        <button class="btn btn-sm" id="ovGenSumBtn">Wygeneruj teraz</button>
+                    </div>
+                    <div id="ovSumText" style="font-size:13.5px;color:var(--text-2);line-height:1.65;">Brak przeglądu na dzisiaj.</div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="studio-card">
+                        <strong style="font-size:14.5px;">Szybka edycja OCR</strong>
+                        <div style="font-size:12.5px;color:var(--muted);flex:1;">Przeglądanie nieedytowanych pasków slajd po slajdzie z lokalnym OCR i AI.</div>
+                        <button class="btn btn-sm" data-goto="review">Otwórz edycję</button>
+                    </div>
+                    <div class="studio-card">
+                        <strong style="font-size:14.5px;">Programy TV</strong>
+                        <div style="font-size:12.5px;color:var(--muted);flex:1;">Reguły wizualne programów, skanowanie okresów i ręczne tagowanie.</div>
+                        <button class="btn btn-sm" data-goto="programs">Otwórz studio</button>
+                    </div>
+                    <div class="studio-card">
+                        <strong style="font-size:14.5px;">Projektant grafik 1:1</strong>
+                        <div style="font-size:12.5px;color:var(--muted);flex:1;">Szablony 1080×1080 z tekstami, datą, polami na paski i eksportem PNG.</div>
+                        <button class="btn btn-sm" data-goto="graphics">Otwórz projektant</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. MODERACJA -->
+            <section class="view" id="view-moderation">
+                <div class="card">
+                    <div class="list-row">
+                        <div>
+                            <strong style="font-size:13.5px;">Tryb moderacji automatycznej</strong>
+                            <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="modDesc">-</div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-danger-hover btn-sm" id="clearRejBtn" style="display:none">Usuń odrzucone</button>
+                            <button class="btn" id="modToggleBtn">-</button>
+                        </div>
+                    </div>
+                </div>
                 <div class="card">
                     <div class="card-head">
                         <div>
-                            <div class="card-title">🤖 Status weryfikacji AI</div>
-                            <div class="card-desc" id="ovAiLastAction">Oczekiwanie na dane...</div>
+                            <div class="card-title">Kolejka oczekujących pasków</div>
+                            <div class="card-desc">Wpisy zatrzymane przez moderację, słowa zakazane lub niepewność AI</div>
                         </div>
-                        <span class="pill pill-ok" id="ovAiPill">OK</span>
+                        <span class="pill pill-warn" id="modQueueCount">0 oczekujących</span>
                     </div>
-                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
-                        <span style="color:var(--muted-2)">Postęp bazy</span>
-                        <strong id="ovAiProgressTxt">-</strong>
+                    <div id="pendingList" style="display:flex;flex-direction:column;gap:12px;"></div>
+                </div>
+            </section>
+
+            <!-- 3. AI I SŁOWA ZAKAZANE -->
+            <section class="view" id="view-ai">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Status AI i przegląd dnia</div>
+                            <div class="card-desc">Zabezpieczenie kompletności zdań aktywne</div>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <span class="pill pill-ok" id="aiStatusPill">OK</span>
+                            <button class="btn btn-sm" id="genSummaryBtn">Wygeneruj przegląd</button>
+                        </div>
                     </div>
-                    <div class="progress-bg"><div class="progress-fill" id="ovAiBar" style="width:0%"></div></div>
+                    <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;color:var(--text-2);">
+                        <span>Postęp weryfikacji bazy</span>
+                        <strong id="aiProgressText">-</strong>
+                    </div>
+                    <div class="progress-bg"><div class="progress-fill" id="aiProgressBar" style="width:0%"></div></div>
+                    <div class="list-row" style="margin-top:14px;">
+                        <div>
+                            <div style="font-size:13px;"><strong>Ostatnia akcja:</strong> <span id="aiLastAction">-</span></div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:3px;">Status API: <span id="aiLastErrorText">-</span></div>
+                        </div>
+                    </div>
+                    <div class="list-row" style="margin-top:10px;border-left:2px solid var(--accent);display:block;">
+                        <div style="font-size:12px;font-weight:700;margin-bottom:5px;color:var(--muted);">Aktualny przegląd <span id="sumAdminTime"></span></div>
+                        <div id="sumAdminText" style="font-size:13.5px;color:var(--text-2);line-height:1.65;">Brak przeglądu.</div>
+                    </div>
                 </div>
 
                 <div class="card">
                     <div class="card-head">
                         <div>
-                            <div class="card-title">📡 Źródło transmisji</div>
-                            <div class="card-desc" id="ovStreamMode">-</div>
+                            <div class="card-title">Słowa zakazane (bezwzględna moderacja)</div>
+                            <div class="card-desc">Pasek zawierający fragment z listy zawsze trafia do moderacji</div>
                         </div>
-                        <button class="btn btn-sm" data-goto="streams">Zarządzaj →</button>
+                        <input class="input" type="search" id="bwSearch" placeholder="Filtruj słowa..." style="width:200px;">
                     </div>
-                    <div class="mono" id="ovStreamUrl" style="color:var(--text-2);word-break:break-all;margin-bottom:6px;">-</div>
-                    <div style="font-size:11.5px;color:var(--muted);" id="ovStreamHb">-</div>
+                    <form id="bannedWordForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                        <input class="input" type="text" id="newBannedWord" placeholder="Dodaj słowo lub fragment..." required style="flex:1 1 240px;">
+                        <button type="submit" class="btn btn-active">Dodaj słowo</button>
+                    </form>
+                    <div id="bannedWordsList" class="chips-wrap"></div>
                 </div>
-            </div>
+            </section>
 
-            <div class="card" style="border-left:3px solid var(--blue);">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">📺 Ostatni przegląd „O czym dzisiaj w Republice?”</div>
-                        <div class="card-desc" id="ovSumMeta">-</div>
+            <!-- 4. TRANSMISJA -->
+            <section class="view" id="view-streams">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Źródło transmisji TV Republika</div>
+                            <div class="card-desc">Przełączanie między trybem AUTO a ręcznym adresem YouTube</div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-sm" id="setAutoBtn">Przywróć AUTO</button>
+                            <button class="btn btn-sm" id="scanStreamsBtn">Skanuj transmisje</button>
+                        </div>
                     </div>
-                    <button class="btn btn-blue btn-sm" id="ovGenSumBtn">✨ Wygeneruj teraz</button>
+                    <div class="list-row" style="margin-bottom:14px;">
+                        <div>
+                            <div style="font-size:13px;"><strong>Aktualny URL:</strong> <span class="mono" id="activeUrlText">-</span></div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Tryb: <strong id="overrideText">AUTO</strong> &middot; Sygnał: <span id="hbText">-</span></div>
+                        </div>
+                    </div>
+                    <form id="manualStreamForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+                        <input class="input" type="text" id="manualStreamInput" style="flex:1 1 280px;" placeholder="Wklej 11-znakowe ID filmu lub pełny link YouTube..." required>
+                        <button type="submit" class="btn btn-active">Ustaw ręcznie</button>
+                    </form>
+                    <div id="streamsList" style="display:flex;flex-direction:column;gap:8px;"></div>
                 </div>
-                <div id="ovSumText" style="font-size:13.5px;color:var(--text-2);line-height:1.6;">Brak przeglądu na dzisiaj.</div>
-            </div>
+            </section>
 
-            <div class="grid-3">
-                <div class="studio-card">
-                    <div class="studio-ico" style="background:var(--blue-soft);color:#93c5fd;">📺</div>
-                    <strong style="font-size:15px;">Programy TV</strong>
-                    <div style="font-size:12.5px;color:var(--muted-2);flex:1;">Wizualne rozpoznawanie i tagowanie pasków według logo/elementów programu.</div>
-                    <a class="btn btn-blue btn-sm" href="./programs.html">Otwórz studio →</a>
-                </div>
-                <div class="studio-card">
-                    <div class="studio-ico" style="background:var(--purple-soft);color:#e9d5ff;">🎨</div>
-                    <strong style="font-size:15px;">Projektant grafik 1:1</strong>
-                    <div style="font-size:12.5px;color:var(--muted-2);flex:1;">Twórz szablony 1080×1080 z tekstami, emotkami, datą i polami na paski.</div>
-                    <a class="btn btn-purple btn-sm" href="./graphics-studio.html">Otwórz projektant →</a>
-                </div>
-                <div class="studio-card">
-                    <div class="studio-ico" style="background:var(--green-soft);color:#86efac;">🎯</div>
-                    <strong style="font-size:15px;">Szablony wycinania OCR</strong>
-                    <div style="font-size:12.5px;color:var(--muted-2);flex:1;">Wycinaj ikonki programów przed OCR w workerze i lokalnym edytorze.</div>
-                    <a class="btn btn-ok btn-sm" href="./ocr-templates.html">Otwórz edytor →</a>
-                </div>
-            </div>
-        </section>
+            <!-- 5. SZYBKA EDYCJA OCR (OSADZONA Z ZACHOWANIEM SIDEBARA) -->
+            <section class="view" id="view-review">
+                <iframe class="embed-frame" id="reviewFrame" title="Szybka edycja OCR"></iframe>
+            </section>
 
-        <!-- 2. MODERACJA -->
-        <section class="view" id="view-moderation">
-            <div class="card">
-                <div class="list-row">
-                    <div>
-                        <strong style="font-size:14px;">Tryb moderacji automatycznej</strong>
-                        <div style="font-size:12px;color:var(--muted-2);margin-top:2px;" id="modDesc">-</div>
-                    </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <button class="btn btn-danger btn-sm" id="clearRejBtn" style="display:none">Usuń odrzucone</button>
-                        <button class="btn" id="modToggleBtn">-</button>
+            <!-- 6. PROGRAMY TV (LISTA + SKAN OKRESU + OSADZONE STUDIO) -->
+            <section class="view" id="view-programs">
+                <div class="subtabs">
+                    <div class="seg-tabs">
+                        <button type="button" class="seg-tab active" data-prog-sub="overview">Lista i skanowanie okresu</button>
+                        <button type="button" class="seg-tab" data-prog-sub="studio">Studio reguł programów</button>
                     </div>
                 </div>
-            </div>
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">Kolejka oczekujących pasków</div>
-                        <div class="card-desc">Wpisy zatrzymane przez moderację, słowa zakazane lub AI</div>
-                    </div>
-                    <span class="pill pill-warn" id="modQueueCount">0 oczekujących</span>
-                </div>
-                <div id="pendingList" style="display:flex;flex-direction:column;gap:12px;"></div>
-            </div>
-        </section>
 
-        <!-- 3. AI I SŁOWA ZAKAZANE -->
-        <section class="view" id="view-ai">
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">🤖 Status AI & Przegląd Dnia</div>
-                        <div class="card-desc">Zabezpieczenie kompletności zdań aktywne — urwane przeglądy są automatycznie odrzucane</div>
+                <div id="progSub-overview" style="display:flex;flex-direction:column;gap:16px;">
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">Wymuszone skanowanie okresu</div>
+                                <div class="card-desc">Kolejkuje paski z wybranego zakresu dat i uruchamia automatyczne przypisywanie w przeglądarce. Ręczne przypisania i wykluczenia pozostają nienaruszone.</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                            <button type="button" class="btn btn-sm" data-adm-fs="0">Dzisiaj</button>
+                            <button type="button" class="btn btn-sm" data-adm-fs="3">Ostatnie 3 dni</button>
+                            <button type="button" class="btn btn-sm" data-adm-fs="7">Ostatnie 7 dni</button>
+                            <button type="button" class="btn btn-sm" data-adm-fs="30">Ostatnie 30 dni</button>
+                            <button type="button" class="btn btn-sm" data-adm-fs="all">Cały okres</button>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;">
+                            <div>
+                                <label style="display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:5px;">Data od</label>
+                                <input type="date" id="admFsFrom" class="input" style="width:100%;color-scheme:dark;">
+                            </div>
+                            <div>
+                                <label style="display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:5px;">Data do (puste = do teraz)</label>
+                                <input type="date" id="admFsTo" class="input" style="width:100%;color-scheme:dark;">
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                            <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
+                                <input type="checkbox" id="admFsOnlyUntagged" checked> Tylko paski bez przypisanego jeszcze programu
+                            </label>
+                            <button type="button" class="btn btn-active" id="admFsStartBtn">Uruchom skanowanie</button>
+                        </div>
+                        <div id="admFsStatus" style="margin-top:10px;font-size:12.5px;color:var(--text-2);"></div>
                     </div>
-                    <div style="display:flex;gap:8px;align-items:center;">
-                        <span class="pill pill-ok" id="aiStatusPill">OK</span>
-                        <button class="btn btn-blue btn-sm" id="genSummaryBtn">✨ Wygeneruj przegląd</button>
-                    </div>
-                </div>
-                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
-                    <span>Postęp weryfikacji bazy</span>
-                    <strong id="aiProgressText">-</strong>
-                </div>
-                <div class="progress-bg"><div class="progress-fill" id="aiProgressBar" style="width:0%"></div></div>
-                <div class="list-row" style="margin-top:14px;">
-                    <div>
-                        <div style="font-size:13px;"><strong>Ostatnia akcja:</strong> <span id="aiLastAction">-</span></div>
-                        <div style="font-size:12px;color:var(--muted-2);margin-top:3px;">Status API: <span id="aiLastErrorText">-</span></div>
-                    </div>
-                </div>
-                <div class="list-row" style="margin-top:10px;border-left:3px solid var(--blue);display:block;">
-                    <div style="font-size:12.5px;font-weight:700;margin-bottom:5px;">Aktualny przegląd <span id="sumAdminTime" style="color:#93c5fd;"></span></div>
-                    <div id="sumAdminText" style="font-size:13.5px;color:var(--text-2);line-height:1.6;">Brak przeglądu.</div>
-                </div>
-            </div>
 
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">🚫 Słowa zakazane (bezwzględna moderacja)</div>
-                        <div class="card-desc">Pasek zawierający dowolny fragment z listy zawsze trafia do kolejki moderacji</div>
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">Zdefiniowane programy TV</div>
+                                <div class="card-desc">Kliknij program, aby edytować jego reguły wizualne lub przypisane paski</div>
+                            </div>
+                            <button type="button" class="btn btn-sm" id="openProgStudioBtn">Otwórz studio</button>
+                        </div>
+                        <div id="programsSummaryList" style="display:flex;flex-direction:column;gap:8px;">Ładowanie...</div>
                     </div>
-                    <input class="input" type="search" id="bwSearch" placeholder="Filtruj słowa..." style="width:200px;">
                 </div>
-                <form id="bannedWordForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-                    <input class="input" type="text" id="newBannedWord" placeholder="Dodaj słowo lub fragment..." required style="flex:1 1 240px;">
-                    <button type="submit" class="btn btn-primary">+ Dodaj słowo</button>
-                </form>
-                <div id="bannedWordsList" class="chips-wrap"></div>
-            </div>
-        </section>
 
-        <!-- 4. TRANSMISJA -->
-        <section class="view" id="view-streams">
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">📡 Źródło transmisji TV Republika</div>
-                        <div class="card-desc">Przełączanie między trybem AUTO a ręcznym adresem YouTube</div>
-                    </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <button class="btn btn-ok btn-sm" id="setAutoBtn">Przywróć AUTO</button>
-                        <button class="btn btn-blue btn-sm" id="scanStreamsBtn">🔍 Skanuj aktywne transmisje</button>
-                    </div>
+                <div id="progSub-studio" style="display:none;">
+                    <iframe class="embed-frame" id="programsFrame" title="Studio Programów TV"></iframe>
                 </div>
-                <div class="list-row" style="margin-bottom:14px;">
-                    <div>
-                        <div style="font-size:13px;"><strong>Aktualny URL:</strong> <span class="mono" id="activeUrlText">-</span></div>
-                        <div style="font-size:12px;color:var(--muted-2);margin-top:4px;">Tryb: <strong id="overrideText">AUTO</strong> • Sygnał: <span id="hbText">-</span></div>
-                    </div>
-                </div>
-                <form id="manualStreamForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-                    <input class="input" type="text" id="manualStreamInput" style="flex:1 1 280px;" placeholder="Wklej 11-znakowe ID filmu lub pełny link YouTube..." required>
-                    <button type="submit" class="btn btn-primary">Ustaw ręcznie</button>
-                </form>
-                <div id="streamsList" style="display:flex;flex-direction:column;gap:8px;"></div>
-            </div>
-        </section>
+            </section>
 
-        <!-- 5. PROGRAMY TV -->
-        <section class="view" id="view-programs">
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">📺 Programy TV i automatyczne tagowanie</div>
-                        <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">Wymuszone skanowanie okresu (przypisywanie do programów)</div>
-                        <div class="card-desc">Kolejkuje paski z wybranego zakresu dat i natychmiast uruchamia automatyczne dopasowanie w przeglądarce. Ręczne przypisania oraz wykluczenia pozostają nienaruszone.</div>
+            <!-- 7. PROJEKTANT GRAFIK (LISTA + OSADZONE STUDIO) -->
+            <section class="view" id="view-graphics">
+                <div class="subtabs">
+                    <div class="seg-tabs">
+                        <button type="button" class="seg-tab active" data-gfx-sub="overview">Zapisane szablony</button>
+                        <button type="button" class="seg-tab" data-gfx-sub="studio">Projektant 1:1</button>
                     </div>
                 </div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-                    <button type="button" class="btn btn-sm" data-adm-fs="0">Dzisiaj</button>
-                    <button type="button" class="btn btn-sm" data-adm-fs="3">Ostatnie 3 dni</button>
-                    <button type="button" class="btn btn-sm" data-adm-fs="7">Ostatnie 7 dni</button>
-                    <button type="button" class="btn btn-sm" data-adm-fs="30">Ostatnie 30 dni</button>
-                    <button type="button" class="btn btn-sm" data-adm-fs="all">Cały okres</button>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;">
-                    <div>
-                        <label style="display:block;font-size:11.5px;color:var(--muted-2);font-weight:600;margin-bottom:5px;">Data od</label>
-                        <input type="date" id="admFsFrom" class="input" style="width:100%;color-scheme:dark;">
-                    </div>
-                    <div>
-                        <label style="display:block;font-size:11.5px;color:var(--muted-2);font-weight:600;margin-bottom:5px;">Data do (puste = do teraz)</label>
-                        <input type="date" id="admFsTo" class="input" style="width:100%;color-scheme:dark;">
-                    </div>
-                </div>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-                    <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
-                        <input type="checkbox" id="admFsOnlyUntagged" checked> Tylko paski bez przypisanego jeszcze programu
-                    </label>
-                    <button type="button" class="btn btn-blue" id="admFsStartBtn">Uruchom skanowanie</button>
-                </div>
-                <div id="admFsStatus" style="margin-top:10px;font-size:12.5px;color:var(--muted-2);"></div>
-            </div>
-                        <div class="card-desc">Zdefiniuj programy po charakterystycznych grafikach z pasków, przypisz archiwum i zarządzaj ręcznie</div>
-                    </div>
-                    <a class="btn btn-blue" href="./programs.html">+ Otwórz studio programów</a>
-                </div>
-                <div id="programsSummaryList" style="display:flex;flex-direction:column;gap:8px;">Ładowanie...</div>
-            </div>
-        </section>
-        
 
-        <!-- 6. PROJEKTANT GRAFIK -->
-        <section class="view" id="view-graphics">
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">🎨 Projektant grafik 1:1 do pobrania</div>
-                        <div class="card-desc">Projektuj kwadratowe grafiki 1080×1080, wypełniaj paskami z bazy, obracaj, dodawaj daty i pobieraj PNG/JPG</div>
+                <div id="gfxSub-overview">
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">Szablony grafik 1080×1080</div>
+                                <div class="card-desc">Projektowanie grafik kwadratowych, wypełnianie paskami z bazy i eksport PNG/JPG</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-active" id="openGfxStudioBtn">Otwórz projektant</button>
+                        </div>
+                        <div id="graphicsSummaryList" style="display:flex;flex-direction:column;gap:8px;">Ładowanie...</div>
                     </div>
-                    <a class="btn btn-purple" href="./graphics-studio.html">+ Otwórz projektant grafik</a>
                 </div>
-                <div id="graphicsSummaryList" style="display:flex;flex-direction:column;gap:8px;">Ładowanie...</div>
-            </div>
-        </section>
 
-        <!-- 7. SZABLONY OCR -->
-        <section class="view" id="view-templates">
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">🎯 Szablony wycinania OCR</div>
-                        <div class="card-desc">Maskowanie powtarzalnych elementów graficznych przed odczytem OCR</div>
-                    </div>
-                    <a class="btn btn-ok" href="./ocr-templates.html">+ Otwórz edytor szablonów</a>
+                <div id="gfxSub-studio" style="display:none;">
+                    <iframe class="embed-frame" id="graphicsFrame" title="Projektant grafik 1:1"></iframe>
                 </div>
-                <div id="ocrTemplatesList" style="display:flex;flex-direction:column;gap:8px;">Ładowanie...</div>
-            </div>
-        </section>
+            </section>
 
-        <!-- 8. UŻYTKOWNICY -->
-        <section class="view" id="view-users">
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">Dodaj nowe konto</div>
-                        <div class="card-desc">Użytkownicy otrzymują dostęp wyłącznie przez administratora</div>
+            <!-- 8. SZABLONY OCR (LISTA + OSADZONY EDYTOR) -->
+            <section class="view" id="view-templates">
+                <div class="subtabs">
+                    <div class="seg-tabs">
+                        <button type="button" class="seg-tab active" data-tpl-sub="overview">Lista szablonów</button>
+                        <button type="button" class="seg-tab" data-tpl-sub="studio">Edytor szablonów</button>
                     </div>
                 </div>
-                <form id="createUserForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-                    <input class="input" type="text" id="newUsername" placeholder="Nowy login" required minlength="2">
-                    <input class="input" type="password" id="newPassword" placeholder="Hasło (min. 6 znaków)" required minlength="6">
-                    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox" id="newIsAdmin"> Administrator</label>
-                    <button type="submit" class="btn btn-primary">+ Utwórz konto</button>
-                </form>
-            </div>
-            <div class="card">
-                <div class="card-head">
-                    <div class="card-title">Konta użytkowników (<span id="usersCountLbl">0</span>)</div>
-                    <input class="input" type="search" id="usersSearch" placeholder="Szukaj loginu..." style="width:200px;">
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Login</th><th>Rola</th><th>Status</th><th>Logowania / Sesje</th><th>Ostatnie logowanie</th><th>Akcje</th></tr></thead>
-                        <tbody id="usersTbody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
 
-        <!-- 9. SESJE -->
-        <section class="view" id="view-sessions">
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">Aktywne sesje (<span id="sessCountLbl">0</span>)</div>
-                        <div class="card-desc">Podgląd urządzeń zalogowanych użytkowników z paginacją</div>
-                    </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <input class="input" type="search" id="sessSearch" placeholder="Filtruj użytkownika..." style="width:190px;">
-                        <button class="btn btn-danger btn-sm" id="revokeAllBtn">🚪 Wyloguj wszystkie inne</button>
+                <div id="tplSub-overview">
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <div class="card-title">Szablony wycinania OCR</div>
+                                <div class="card-desc">Maskowanie ikon programów przed automatycznym OCR</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-active" id="openTplStudioBtn">Otwórz edytor</button>
+                        </div>
+                        <div id="ocrTemplatesList" style="display:flex;flex-direction:column;gap:8px;">Ładowanie...</div>
                     </div>
                 </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>ID</th><th>Użytkownik</th><th>Urządzenie</th><th>Utworzono</th><th>Ostatnia aktywność</th><th>Akcja</th></tr></thead>
-                        <tbody id="sessionsTbody"></tbody>
-                    </table>
-                </div>
-                <div class="pager" id="sessPager"></div>
-            </div>
-        </section>
 
-        <!-- 10. HISTORIA LOGOWAŃ -->
-        <section class="view" id="view-logs">
-            <div class="card">
-                <div class="card-head">
-                    <div>
-                        <div class="card-title">Historia logowań</div>
-                        <div class="card-desc">Ostatnie 100 prób logowania z wyszukiwarką i filtrami</div>
-                    </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <input class="input" type="search" id="logsSearch" placeholder="Szukaj loginu..." style="width:180px;">
-                        <select class="select" id="logsFilter">
-                            <option value="all">Wszystkie wyniki</option>
-                            <option value="ok">Tylko udane</option>
-                            <option value="err">Tylko błędy</option>
-                        </select>
-                    </div>
+                <div id="tplSub-studio" style="display:none;">
+                    <iframe class="embed-frame" id="templatesFrame" title="Edytor szablonów OCR"></iframe>
                 </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Data i godzina</th><th>Login</th><th>Wynik</th><th>Urządzenie</th></tr></thead>
-                        <tbody id="logsTbody"></tbody>
-                    </table>
-                </div>
-                <div class="pager" id="logsPager"></div>
-            </div>
-        </section>
+            </section>
 
-    </main>
+            <!-- 9. UŻYTKOWNICY -->
+            <section class="view" id="view-users">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Dodaj nowe konto</div>
+                            <div class="card-desc">Konta tworzone ręcznie przez administratora</div>
+                        </div>
+                    </div>
+                    <form id="createUserForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                        <input class="input" type="text" id="newUsername" placeholder="Nowy login" required minlength="2">
+                        <input class="input" type="password" id="newPassword" placeholder="Hasło (min. 6 znaków)" required minlength="6">
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2);cursor:pointer;"><input type="checkbox" id="newIsAdmin"> Administrator</label>
+                        <button type="submit" class="btn btn-active">Utwórz konto</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">Konta użytkowników (<span id="usersCountLbl">0</span>)</div>
+                        <input class="input" type="search" id="usersSearch" placeholder="Szukaj loginu..." style="width:200px;">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Login</th><th>Rola</th><th>Status</th><th>Logowania / Sesje</th><th>Ostatnie logowanie</th><th>Akcje</th></tr></thead>
+                            <tbody id="usersTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10. SESJE -->
+            <section class="view" id="view-sessions">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Aktywne sesje (<span id="sessCountLbl">0</span>)</div>
+                            <div class="card-desc">Zalogowane urządzenia użytkowników</div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <input class="input" type="search" id="sessSearch" placeholder="Filtruj użytkownika..." style="width:190px;">
+                            <button class="btn btn-danger-hover btn-sm" id="revokeAllBtn">Wyloguj wszystkie inne</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>ID</th><th>Użytkownik</th><th>Urządzenie</th><th>Utworzono</th><th>Ostatnia aktywność</th><th>Akcja</th></tr></thead>
+                            <tbody id="sessionsTbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="pager" id="sessPager"></div>
+                </div>
+            </section>
+
+            <!-- 11. HISTORIA LOGOWAŃ -->
+            <section class="view" id="view-logs">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Historia logowań</div>
+                            <div class="card-desc">Ostatnie 100 prób logowania</div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <input class="input" type="search" id="logsSearch" placeholder="Szukaj loginu..." style="width:180px;">
+                            <select class="select" id="logsFilter">
+                                <option value="all">Wszystkie wyniki</option>
+                                <option value="ok">Tylko udane</option>
+                                <option value="err">Tylko błędy</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Data i godzina</th><th>Login</th><th>Wynik</th><th>Urządzenie</th></tr></thead>
+                            <tbody id="logsTbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="pager" id="logsPager"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
 </div>
 
 <!-- MODAL ZMIANY HASŁA -->
 <div class="modal-bg" id="pwModal">
     <div class="modal-box">
-        <strong style="font-size:15.5px;" id="pwModalTitle">Zmień hasło</strong>
+        <strong style="font-size:15px;" id="pwModalTitle">Zmień hasło</strong>
         <input class="input" type="password" id="pwModalInput" placeholder="Nowe hasło (min. 6 znaków)" minlength="6">
         <div style="display:flex;justify-content:flex-end;gap:8px;">
             <button class="btn btn-sm" id="pwModalCancel">Anuluj</button>
-            <button class="btn btn-primary btn-sm" id="pwModalSave">Zapisz hasło</button>
+            <button class="btn btn-active btn-sm" id="pwModalSave">Zapisz hasło</button>
         </div>
     </div>
 </div>
@@ -662,27 +793,36 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
             body: JSON.stringify(Object.assign({ p_token: TOKEN }, params || {}))
         });
-        const raw = await res.text();
-        let d = {};
+        const raw = await res.text(); let d = {};
         try { d = raw ? JSON.parse(raw) : {}; } catch (e) { d = { error: `HTTP ${res.status}` }; }
         if (!res.ok && !d.error) d.error = `HTTP ${res.status}`;
         return d;
     }
 
-    const toastEl = document.getElementById("toast");
-    let toastTimer = null;
+    const me = await rpc("rpc_me");
+    if (!me || !me.ok || !me.user.is_admin) { location.replace("./index.html"); return; }
+
+    document.getElementById("logoutBtn").textContent = `Wyloguj (${me.user.username})`;
+    document.getElementById("logoutBtn").onclick = async () => {
+        await rpc("rpc_logout");
+        sessionStorage.removeItem("paski_session_token");
+        localStorage.removeItem("paski_session_token");
+        location.replace("./login.html");
+    };
+
+    const toastEl = document.getElementById("toast"); let toastTimer = null;
     function toast(msg, isErr) {
         toastEl.textContent = msg;
         toastEl.className = "toast " + (isErr ? "err" : "ok");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { toastEl.className = "toast"; }, 4500);
+        toastTimer = setTimeout(() => { toastEl.className = "toast"; }, 4200);
     }
 
     function shortUA(ua) {
         if (!ua) return "-";
         const br = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Przeglądarka";
         const os = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "";
-        return os ? `${br} • ${os}` : br;
+        return os ? `${br} · ${os}` : br;
     }
 
     function mkTd(txt, bold, cls, title) {
@@ -694,25 +834,62 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
         return td;
     }
 
-    // NAWIGACJA WIDOKÓW
+    // NAWIGACJA I OSADZONE STUDIA
     const VIEW_META = {
-        overview: ["Przegląd systemu", "Stan workera, AI i podsumowanie operacyjne"],
-        moderation: ["Moderacja pasków", "Kolejka oczekujących i tryb moderacji"],
-        ai: ["AI i słowa zakazane", "Weryfikacja, przegląd dnia i bezwzględne filtry"],
-        streams: ["Źródło transmisji", "Zarządzanie strumieniem TV Republika"],
-        programs: ["Programy TV", "Wizualne reguły przypisywania pasków do programów"],
-        graphics: ["Projektant grafik 1:1", "Szablony 1080×1080 i eksport PNG/JPG"],
-        templates: ["Szablony wycinania OCR", "Maskowanie ikon programów przed OCR"],
-        users: ["Użytkownicy", "Zarządzanie kontami, rolami i hasłami"],
-        sessions: ["Aktywne sesje", "Podgląd i kończenie zalogowanych urządzeń"],
-        logs: ["Historia logowań", "Dziennik prób logowania z wyszukiwarką i filtrami"]
+        overview: ["Przegląd systemu", "Stan workera, weryfikacji AI i podsumowanie operacyjne", null],
+        moderation: ["Moderacja pasków", "Kolejka oczekujących i tryb moderacji", null],
+        ai: ["AI i słowa zakazane", "Weryfikacja, przegląd dnia i bezwzględne filtry", null],
+        streams: ["Źródło transmisji", "Zarządzanie strumieniem TV Republika", null],
+        review: ["Szybka edycja OCR", "Przeglądanie nieedytowanych pasków slajd po slajdzie", "./review.html"],
+        programs: ["Programy TV", "Reguły wizualne, skanowanie okresów i przypisywanie pasków", "./programs.html"],
+        graphics: ["Projektant grafik 1:1", "Szablony 1080×1080 i eksport PNG/JPG", "./graphics-studio.html"],
+        templates: ["Szablony wycinania OCR", "Maskowanie ikon programów przed automatycznym OCR", "./ocr-templates.html"],
+        users: ["Użytkownicy", "Zarządzanie kontami, rolami i hasłami", null],
+        sessions: ["Aktywne sesje", "Podgląd i kończenie zalogowanych urządzeń", null],
+        logs: ["Historia logowań", "Dziennik prób logowania z wyszukiwarką i filtrami", null]
     };
 
     const sidebar = document.getElementById("sidebar");
     const sbBackdrop = document.getElementById("sbBackdrop");
+    const mainContent = document.getElementById("mainContent");
+    const openNewTabBtn = document.getElementById("openNewTabBtn");
+    const reviewFrame = document.getElementById("reviewFrame");
+    const programsFrame = document.getElementById("programsFrame");
+    const graphicsFrame = document.getElementById("graphicsFrame");
+    const templatesFrame = document.getElementById("templatesFrame");
+
     const closeDrawer = () => { sidebar.classList.remove("open"); sbBackdrop.classList.remove("open"); };
-    document.getElementById("menuBtn").onclick = () => { sidebar.classList.add("open"); sbBackdrop.classList.add("open"); };
+    document.getElementById("menuBtn").onclick = () => { sidebar.classList.toggle("open"); sbBackdrop.classList.toggle("open"); };
     sbBackdrop.onclick = closeDrawer;
+
+    function ensureFrameSrc(frameEl, baseUrl) {
+        if (!frameEl.dataset.loadedUrl || frameEl.dataset.loadedUrl !== baseUrl) {
+            frameEl.src = baseUrl;
+            frameEl.dataset.loadedUrl = baseUrl;
+        }
+    }
+
+    function setSubTab(groupAttr, prefix, key, frameEl, embedUrl) {
+        document.querySelectorAll(`[${groupAttr}]`).forEach(b => b.classList.toggle("active", b.getAttribute(groupAttr) === key));
+        document.getElementById(prefix + "-overview").style.display = key === "overview" ? (prefix === "progSub" ? "flex" : "block") : "none";
+        document.getElementById(prefix + "-studio").style.display = key === "studio" ? "block" : "none";
+        mainContent.classList.toggle("content-wide", key === "studio");
+        if (key === "studio" && frameEl && embedUrl) {
+            ensureFrameSrc(frameEl, embedUrl);
+            openNewTabBtn.style.display = "inline-flex";
+            openNewTabBtn.href = embedUrl.replace("?embed=1", "").replace("&embed=1", "");
+        } else {
+            openNewTabBtn.style.display = "none";
+        }
+    }
+
+    document.querySelectorAll("[data-prog-sub]").forEach(b => b.onclick = () => setSubTab("data-prog-sub", "progSub", b.dataset.progSub, programsFrame, "./programs.html?embed=1"));
+    document.querySelectorAll("[data-gfx-sub]").forEach(b => b.onclick = () => setSubTab("data-gfx-sub", "gfxSub", b.dataset.gfxSub, graphicsFrame, "./graphics-studio.html?embed=1"));
+    document.querySelectorAll("[data-tpl-sub]").forEach(b => b.onclick = () => setSubTab("data-tpl-sub", "tplSub", b.dataset.tplSub, templatesFrame, "./ocr-templates.html?embed=1"));
+
+    document.getElementById("openProgStudioBtn").onclick = () => setSubTab("data-prog-sub", "progSub", "studio", programsFrame, "./programs.html?embed=1");
+    document.getElementById("openGfxStudioBtn").onclick = () => setSubTab("data-gfx-sub", "gfxSub", "studio", graphicsFrame, "./graphics-studio.html?embed=1");
+    document.getElementById("openTplStudioBtn").onclick = () => setSubTab("data-tpl-sub", "tplSub", "studio", templatesFrame, "./ocr-templates.html?embed=1");
 
     function switchView(name) {
         if (!VIEW_META[name]) name = "overview";
@@ -723,19 +900,27 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
         document.getElementById("tbSub").textContent = VIEW_META[name][1];
         history.replaceState(null, "", "#" + name);
         closeDrawer();
+
+        if (name === "review") {
+            mainContent.classList.add("content-wide");
+            ensureFrameSrc(reviewFrame, "./review.html?embed=1");
+            openNewTabBtn.style.display = "inline-flex";
+            openNewTabBtn.href = "./review.html";
+            setTimeout(() => { try { reviewFrame.contentWindow.focus(); } catch {} }, 150);
+        } else {
+            const activeSubStudio = (name === "programs" && document.getElementById("progSub-studio").style.display === "block")
+                || (name === "graphics" && document.getElementById("gfxSub-studio").style.display === "block")
+                || (name === "templates" && document.getElementById("tplSub-studio").style.display === "block");
+            mainContent.classList.toggle("content-wide", activeSubStudio);
+            if (!activeSubStudio) openNewTabBtn.style.display = "none";
+        }
     }
+
     document.querySelectorAll("#sbNav .sb-item[data-view]").forEach(b => b.onclick = () => switchView(b.dataset.view));
     document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => switchView(b.dataset.goto));
     if (location.hash) switchView(location.hash.slice(1));
 
-    document.getElementById("logoutBtn").onclick = async () => {
-        await rpc("rpc_logout");
-        sessionStorage.removeItem("paski_session_token");
-        localStorage.removeItem("paski_session_token");
-        location.replace("./login.html");
-    };
-
-    // STAN DANYCH (dla filtrów i paginacji bez przeładowywania)
+    // STAN DANYCH
     let state = { dashboard: null, sessPage: 1, logsPage: 1, perPage: 15, pwUserId: null };
 
     // MODAL ZMIANY HASŁA
@@ -755,10 +940,10 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
         const safeP = Math.max(1, Math.min(totalPages, page));
         el.innerHTML = "";
         const info = document.createElement("span");
-        info.textContent = `Strona ${safeP} z ${totalPages} • Wpisów: ${total}`;
+        info.textContent = `Strona ${safeP} z ${totalPages} · Wpisów: ${total}`;
         const btns = document.createElement("div"); btns.className = "pager-btns";
-        const prev = document.createElement("button"); prev.className = "btn btn-sm"; prev.textContent = "‹ Poprzednia"; prev.disabled = safeP <= 1; prev.onclick = () => onPage(safeP - 1);
-        const next = document.createElement("button"); next.className = "btn btn-sm"; next.textContent = "Następna ›"; next.disabled = safeP >= totalPages; next.onclick = () => onPage(safeP + 1);
+        const prev = document.createElement("button"); prev.className = "btn btn-sm"; prev.textContent = "Poprzednia"; prev.disabled = safeP <= 1; prev.onclick = () => onPage(safeP - 1);
+        const next = document.createElement("button"); next.className = "btn btn-sm"; next.textContent = "Następna"; next.disabled = safeP >= totalPages; next.onclick = () => onPage(safeP + 1);
         btns.append(prev, next); el.append(info, btns);
     }
 
@@ -794,7 +979,7 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             const tr = document.createElement("tr");
             tr.appendChild(mkTd(u.username, true));
             const tdR = document.createElement("td");
-            tdR.innerHTML = `<span class="pill ${u.is_admin ? "pill-err" : "pill-neutral"}">${u.is_admin ? "ADMIN" : "USER"}</span>`;
+            tdR.innerHTML = `<span class="pill ${u.is_admin ? "pill-err" : ""}">${u.is_admin ? "ADMIN" : "USER"}</span>`;
             tr.appendChild(tdR);
             const tdS = document.createElement("td");
             tdS.innerHTML = `<span class="pill ${u.is_active ? "pill-ok" : "pill-warn"}">${u.is_active ? "Aktywny" : "Blokada"}</span>`;
@@ -805,9 +990,9 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             const box = document.createElement("div"); box.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
             const bPw = document.createElement("button"); bPw.className = "btn btn-sm"; bPw.textContent = "Hasło";
             bPw.onclick = () => { state.pwUserId = u.id; document.getElementById("pwModalTitle").textContent = `Zmień hasło: ${u.username}`; pwInput.value = ""; pwModal.classList.add("open"); pwInput.focus(); };
-            const bTg = document.createElement("button"); bTg.className = "btn btn-sm " + (u.is_active ? "btn-warn" : "btn-ok"); bTg.textContent = u.is_active ? "Zablokuj" : "Odblokuj";
+            const bTg = document.createElement("button"); bTg.className = "btn btn-sm"; bTg.textContent = u.is_active ? "Zablokuj" : "Odblokuj";
             bTg.onclick = async () => { const r = await rpc("rpc_admin_toggle_user", { p_user_id: u.id }); if (!r.ok) toast(r.error, true); else { toast("Zmieniono status konta."); await refreshAll(); } };
-            const bDl = document.createElement("button"); bDl.className = "btn btn-sm btn-danger"; bDl.textContent = "Usuń";
+            const bDl = document.createElement("button"); bDl.className = "btn btn-sm btn-danger-hover"; bDl.textContent = "Usuń";
             bDl.onclick = async () => { if (!confirm(`Usunąć konto ${u.username}?`)) return; const r = await rpc("rpc_admin_delete_user", { p_user_id: u.id }); if (!r.ok) toast(r.error, true); else { toast("Usunięto konto."); await refreshAll(); } };
             box.append(bPw, bTg, bDl); tdA.appendChild(box); tr.appendChild(tdA); tb.appendChild(tr);
         });
@@ -822,7 +1007,7 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
         const start = (state.sessPage - 1) * state.perPage;
         const slice = filtered.slice(start, start + state.perPage);
         const tb = document.getElementById("sessionsTbody"); tb.innerHTML = "";
-            if (!slice.length) { const tr = document.createElement("tr"); tr.innerHTML = `<td colspan="6" style="color:var(--muted);text-align:center;padding:18px;">Brak pasujących sesji.</td>`; tb.appendChild(tr); }
+        if (!slice.length) { tb.innerHTML = `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:18px;">Brak pasujących sesji.</td></tr>`; }
         slice.forEach(s => {
             const tr = document.createElement("tr");
             tr.appendChild(mkTd("#" + s.id, false, "mono"));
@@ -831,7 +1016,7 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             tr.appendChild(mkTd(s.created_at, false, "mono"));
             tr.appendChild(mkTd(s.last_seen_at, false, "mono"));
             const tdB = document.createElement("td");
-            const b = document.createElement("button"); b.className = "btn btn-danger btn-sm"; b.textContent = "Zakończ";
+            const b = document.createElement("button"); b.className = "btn btn-danger-hover btn-sm"; b.textContent = "Zakończ";
             b.onclick = async () => { await rpc("rpc_admin_revoke_session", { p_session_id: s.id }); toast("Zakończono sesję."); await refreshAll(); };
             tdB.appendChild(b); tr.appendChild(tdB); tb.appendChild(tr);
         });
@@ -852,7 +1037,7 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
         const start = (state.logsPage - 1) * state.perPage;
         const slice = filtered.slice(start, start + state.perPage);
         const tb = document.getElementById("logsTbody"); tb.innerHTML = "";
-        if (!slice.length) { const tr = document.createElement("tr"); tr.innerHTML = `<td colspan="4" style="color:var(--muted);text-align:center;padding:18px;">Brak pasujących logowań.</td>`; tb.appendChild(tr); }
+        if (!slice.length) { tb.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:18px;">Brak pasujących logowań.</td></tr>`; }
         slice.forEach(l => {
             const tr = document.createElement("tr");
             tr.appendChild(mkTd(l.created_at, false, "mono"));
@@ -878,13 +1063,13 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             tpls.forEach(t => {
                 const row = document.createElement("div"); row.className = "list-row";
                 const left = document.createElement("div");
-                left.innerHTML = `<strong></strong><div style="font-size:12px;color:var(--muted-2);margin-top:2px;">Znaczników: ${(t.markers || []).length} • Tryb: ${t.match_mode === "any" ? "KTÓRYKOLWIEK" : "WSZYSTKIE"} • Czułość: ${Math.round((t.threshold || 0.72) * 100)}%</div>`;
+                left.innerHTML = `<strong></strong><div style="font-size:12px;color:var(--muted);margin-top:2px;">Znaczników: ${(t.markers || []).length} · Tryb: ${t.match_mode === "any" ? "Dowolny" : "Wszystkie"} · Czułość: ${Math.round((t.threshold || 0.72) * 100)}%</div>`;
                 left.querySelector("strong").textContent = t.name;
                 const acts = document.createElement("div"); acts.style.cssText = "display:flex;gap:6px;align-items:center;";
-                const p = document.createElement("span"); p.className = "pill " + (t.enabled !== false ? "pill-ok" : "pill-neutral"); p.textContent = t.enabled !== false ? "Aktywny" : "Wyłączony";
+                const p = document.createElement("span"); p.className = "pill " + (t.enabled !== false ? "pill-ok" : ""); p.textContent = t.enabled !== false ? "Aktywny" : "Wyłączony";
                 const tog = document.createElement("button"); tog.className = "btn btn-sm"; tog.textContent = t.enabled !== false ? "Wyłącz" : "Włącz";
                 tog.onclick = async () => { await rpc("rpc_admin_set_ocr_templates", { p_templates: tpls.map(x => x.id === t.id ? Object.assign({}, x, { enabled: t.enabled === false }) : x) }); await loadSecondaryLists(); };
-                const del = document.createElement("button"); del.className = "btn btn-danger btn-sm"; del.textContent = "Usuń";
+                const del = document.createElement("button"); del.className = "btn btn-danger-hover btn-sm"; del.textContent = "Usuń";
                 del.onclick = async () => { if (!confirm(`Usunąć szablon „${t.name}”?`)) return; await rpc("rpc_admin_set_ocr_templates", { p_templates: tpls.filter(x => x.id !== t.id) }); await loadSecondaryLists(); };
                 acts.append(p, tog, del); row.append(left, acts); tplBox.appendChild(row);
             });
@@ -897,17 +1082,20 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             const progs = (pr && pr.ok && Array.isArray(pr.items)) ? pr.items : [];
             document.getElementById("sbProgBadge").textContent = progs.length;
             progBox.innerHTML = "";
-            if (!progs.length) progBox.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak zdefiniowanych programów. Uruchom <code>supabase_programs_and_graphics.sql</code> i utwórz pierwszy w studiu.</div>`;
+            if (!progs.length) progBox.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak zdefiniowanych programów.</div>`;
             progs.forEach(p => {
                 const row = document.createElement("div"); row.className = "list-row";
                 const left = document.createElement("div");
-                left.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:${p.color || '#3b82f6'};display:inline-block;"></span><strong></strong></div><div style="font-size:12px;color:var(--muted-2);margin-top:2px;"></div>`;
+                left.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><span style="width:8px;height:8px;border-radius:50%;background:${p.color || '#94a3b8'};display:inline-block;"></span><strong></strong></div><div style="font-size:12px;color:var(--muted);margin-top:2px;"></div>`;
                 left.querySelector("strong").textContent = p.name;
-                left.querySelector("div:last-child").textContent = `Przypisanych pasków: ${p.assigned_count} • Wykluczonych: ${p.excluded_count}` + (p.description ? ` • ${p.description}` : "");
-                const a = document.createElement("a"); a.className = "btn btn-sm btn-blue"; a.href = `./programs.html?id=${p.id}`; a.textContent = "Zarządzaj →";
-                row.append(left, a); progBox.appendChild(row);
+                left.querySelector("div:last-child").textContent = `Przypisanych: ${p.assigned_count} · Wykluczonych: ${p.excluded_count}` + (p.description ? ` · ${p.description}` : "");
+                const acts = document.createElement("div"); acts.style.cssText = "display:flex;gap:6px;";
+                const viewLink = document.createElement("a"); viewLink.className = "btn btn-sm"; viewLink.href = `./program.html?id=${p.id}`; viewLink.textContent = "Archiwum";
+                const edBtn = document.createElement("button"); edBtn.className = "btn btn-sm"; edBtn.textContent = "Reguły";
+                edBtn.onclick = () => setSubTab("data-prog-sub", "progSub", "studio", programsFrame, `./programs.html?embed=1&id=${p.id}`);
+                acts.append(viewLink, edBtn); row.append(left, acts); progBox.appendChild(row);
             });
-        } catch (e) { progBox.textContent = "Uruchom migrację SQL dla programów TV."; }
+        } catch (e) { progBox.textContent = "Błąd ładowania programów TV."; }
 
         // 3. Szablony grafik 1:1
         const gfxBox = document.getElementById("graphicsSummaryList");
@@ -916,77 +1104,19 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             const gfxs = (gr && gr.ok && Array.isArray(gr.items)) ? gr.items : [];
             document.getElementById("sbGfxBadge").textContent = gfxs.length;
             gfxBox.innerHTML = "";
-            if (!gfxs.length) gfxBox.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak zapisanych szablonów grafik. Otwórz projektant i stwórz np. „Pasek dnia”.</div>`;
+            if (!gfxs.length) gfxBox.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak zapisanych szablonów grafik.</div>`;
             gfxs.forEach(g => {
                 const row = document.createElement("div"); row.className = "list-row";
                 const left = document.createElement("div");
-                left.innerHTML = `<strong></strong><div style="font-size:12px;color:var(--muted-2);margin-top:2px;"></div>`;
+                left.innerHTML = `<strong></strong><div style="font-size:12px;color:var(--muted);margin-top:2px;"></div>`;
                 left.querySelector("strong").textContent = g.name;
-                left.querySelector("div").textContent = `Format ${g.canvas_size || 1080}×${g.canvas_size || 1080} • Aktualizacja: ${g.updated_at || g.created_at}`;
-                const a = document.createElement("a"); a.className = "btn btn-sm btn-purple"; a.href = `./graphics-studio.html?fill=${g.id}`; a.textContent = "Wypełnij →";
-                row.append(left, a); gfxBox.appendChild(row);
+                left.querySelector("div").textContent = `Format ${g.canvas_size || 1080}×${g.canvas_size || 1080} · Aktualizacja: ${g.updated_at || g.created_at}`;
+                const b = document.createElement("button"); b.className = "btn btn-sm"; b.textContent = "Wypełnij";
+                b.onclick = () => setSubTab("data-gfx-sub", "gfxSub", "studio", graphicsFrame, `./graphics-studio.html?embed=1&fill=${g.id}`);
+                row.append(left, b); gfxBox.appendChild(row);
             });
-        } catch (e) { gfxBox.textContent = "Uruchom migrację SQL dla projektanta grafik."; }
+        } catch (e) { gfxBox.textContent = "Błąd ładowania szablonów grafik."; }
     }
-    // WYMUSZONE SKANOWANIE OKRESU (PROGRAMY TV)
-    const admFsFrom = document.getElementById("admFsFrom");
-    const admFsTo = document.getElementById("admFsTo");
-    const admFsOnlyUntagged = document.getElementById("admFsOnlyUntagged");
-    const admFsStatus = document.getElementById("admFsStatus");
-    const admFsStartBtn = document.getElementById("admFsStartBtn");
-
-    function isoLocalOffset(days) {
-        const dt = new Date();
-        dt.setDate(dt.getDate() + days);
-        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-    }
-    if (admFsFrom) admFsFrom.value = isoLocalOffset(-3);
-
-    document.querySelectorAll("[data-adm-fs]").forEach(b => {
-        b.onclick = () => {
-            const v = b.dataset.admFs;
-            if (v === "all") { admFsFrom.value = ""; admFsTo.value = ""; }
-            else { admFsFrom.value = isoLocalOffset(-parseInt(v, 10)); admFsTo.value = ""; }
-        };
-    });
-
-    if (admFsStartBtn) {
-        admFsStartBtn.onclick = async () => {
-            admFsStartBtn.disabled = true;
-            admFsStatus.style.color = "#93c5fd";
-            admFsStatus.textContent = "Kolejkowanie pasków z wybranego zakresu...";
-            try {
-                const r = await rpc("rpc_admin_reset_programs_checked_range", {
-                    p_date_from: admFsFrom.value || "",
-                    p_date_to: admFsTo.value || "",
-                    p_only_untagged: admFsOnlyUntagged.checked
-                });
-                if (!r || !r.ok) {
-                    admFsStatus.style.color = "#fca5a5";
-                    admFsStatus.textContent = "Błąd: " + ((r && r.error) || "nieznany");
-                    return;
-                }
-                if (!r.queued) {
-                    admFsStatus.style.color = "#fcd34d";
-                    admFsStatus.textContent = "Brak pasków do ponownego sprawdzenia w tym zakresie.";
-                    return;
-                }
-                admFsStatus.style.color = "#86efac";
-                admFsStatus.textContent = `Zakolejkowano ${r.queued} pasków — skanowanie uruchomione w tle.`;
-                toast(`Zakolejkowano ${r.queued} pasków do przypisania.`);
-                if (window.runAutoProgramTagger) {
-                    setTimeout(() => window.runAutoProgramTagger({ forcePrograms: true }), 150);
-                }
-            } catch (err) {
-                admFsStatus.style.color = "#fca5a5";
-                admFsStatus.textContent = "Błąd: " + (err.message || err);
-            } finally {
-                admFsStartBtn.disabled = false;
-            }
-        };
-    }
-
-    window.addEventListener("paski:programs-tagged", () => { loadSecondaryLists(); });
 
     async function refreshAll() {
         try {
@@ -998,49 +1128,43 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             const ps = d.paski_stats || {}, au = d.auth_stats || {}, ai = d.ai_stats || {}, hb = d.worker_heartbeat || {}, ds = d.daily_summary || {};
             const alive = hb.timestamp ? ((Date.now() / 1000 - Number(hb.timestamp)) <= 90) : false;
             document.getElementById("workerDot").classList.toggle("on", alive);
-            document.getElementById("workerPillTxt").textContent = alive ? "Worker: NA ŻYWO" : "Worker: OFFLINE";
+            document.getElementById("workerPillTxt").textContent = alive ? "Na żywo" : "Offline";
 
-            // Sidebar liczniki
             const pendCnt = Number(ps.pending || 0);
             const sbP = document.getElementById("sbPendingBadge");
             sbP.style.display = pendCnt > 0 ? "inline-flex" : "none"; sbP.textContent = pendCnt;
             document.getElementById("sbUsersBadge").textContent = (d.users || []).length;
             document.getElementById("sbSessBadge").textContent = Number(au.active_sessions || 0);
 
-            // Overview KPIs
             document.getElementById("overviewKpis").innerHTML = `
-                <div class="kpi" data-k="moderation"><div class="kpi-lbl">Oczekujące w moderacji</div><div class="kpi-val" style="color:${pendCnt ? '#fcd34d' : '#f8fafc'}">${pendCnt}</div><div class="kpi-sub">Kliknij, aby przejrzeć</div></div>
-                <div class="kpi" data-k="moderation"><div class="kpi-lbl">Opublikowane paski</div><div class="kpi-val">${Number(ps.approved || 0)}</div><div class="kpi-sub">Odrzuconych: ${Number(ps.rejected || 0)}</div></div>
-                <div class="kpi" data-k="sessions"><div class="kpi-lbl">Aktywne sesje</div><div class="kpi-val" style="color:#4ade80">${Number(au.active_sessions || 0)}</div><div class="kpi-sub">Kont w bazie: ${(d.users || []).length}</div></div>
-                <div class="kpi" data-k="logs"><div class="kpi-lbl">Logowania dziś / łącznie</div><div class="kpi-val">${Number(au.today_logins || 0)} <span style="font-size:15px;color:var(--muted)">/ ${Number(au.success_logins || 0)}</span></div><div class="kpi-sub">Nieudanych prób: ${Number(au.failed_logins || 0)}</div></div>`;
+                <div class="kpi" data-k="moderation"><div class="kpi-lbl">Oczekujące</div><div class="kpi-val" style="color:${pendCnt ? '#e6c68a' : 'var(--text)'}">${pendCnt}</div><div class="kpi-sub">Kolejka moderacji</div></div>
+                <div class="kpi" data-k="moderation"><div class="kpi-lbl">Opublikowane</div><div class="kpi-val">${Number(ps.approved || 0)}</div><div class="kpi-sub">Odrzucone: ${Number(ps.rejected || 0)}</div></div>
+                <div class="kpi" data-k="sessions"><div class="kpi-lbl">Aktywne sesje</div><div class="kpi-val">${Number(au.active_sessions || 0)}</div><div class="kpi-sub">Kont w bazie: ${(d.users || []).length}</div></div>
+                <div class="kpi" data-k="logs"><div class="kpi-lbl">Logowania dziś / łącznie</div><div class="kpi-val">${Number(au.today_logins || 0)} <span style="font-size:14px;color:var(--muted)">/ ${Number(au.success_logins || 0)}</span></div><div class="kpi-sub">Nieudanych prób: ${Number(au.failed_logins || 0)}</div></div>`;
             document.querySelectorAll(".kpi[data-k]").forEach(el => el.onclick = () => switchView(el.dataset.k));
 
-            // AI stats
-            const pct = Number(ai.percent || 0);
-            const aiDet = ai.status_details || {};
+            const pct = Number(ai.percent || 0), aiDet = ai.status_details || {};
             const aiLastStr = aiDet.last_classified_id
-                ? `ID #${aiDet.last_classified_id} → ${aiDet.last_type === "person" ? "Podpis" : aiDet.last_type === "author" ? "Autor" : aiDet.last_type === "review" ? "Moderacja" : "News"} o ${aiDet.last_ts || ""}`
+                ? `ID #${aiDet.last_classified_id} -> ${aiDet.last_type === "person" ? "Podpis" : aiDet.last_type === "author" ? "Autor" : aiDet.last_type === "review" ? "Moderacja" : "News"} (${aiDet.last_ts || ""})`
                 : "Oczekiwanie na nowe paski...";
             ["ovAiBar", "aiProgressBar"].forEach(id => document.getElementById(id).style.width = pct + "%");
             ["ovAiProgressTxt", "aiProgressText"].forEach(id => document.getElementById(id).textContent = `${ai.verified || 0} z ${ai.total || 0} (${pct}%)`);
             ["ovAiLastAction", "aiLastAction"].forEach(id => document.getElementById(id).textContent = aiLastStr);
             const errEl = document.getElementById("aiLastErrorText");
             const hasErr = Boolean(aiDet.last_error);
-            errEl.textContent = hasErr ? aiDet.last_error : "Brak błędów (OK)";
-            errEl.style.color = hasErr ? "#fca5a5" : "#86efac";
+            errEl.textContent = hasErr ? aiDet.last_error : "Brak błędów";
+            errEl.style.color = hasErr ? "#e8a8a8" : "#a7d7b8";
             ["ovAiPill", "aiStatusPill"].forEach(id => {
                 const p = document.getElementById(id);
                 p.textContent = hasErr ? "Przerwa API" : "Aktywne";
                 p.className = "pill " + (hasErr ? "pill-err" : "pill-ok");
             });
 
-            // Podsumowanie dnia
-            document.getElementById("ovSumMeta").textContent = ds.updated_at ? `Aktualizacja: ${ds.updated_at}${ds.verified_complete ? " • zweryfikowane kompletne zdania" : ""}` : "Brak przeglądu na dzisiaj";
+            document.getElementById("ovSumMeta").textContent = ds.updated_at ? `Aktualizacja: ${ds.updated_at}` : "Brak przeglądu na dzisiaj";
             document.getElementById("ovSumText").textContent = ds.text || "Brak wygenerowanego przeglądu na dzisiaj.";
             document.getElementById("sumAdminTime").textContent = ds.updated_at ? `(${ds.updated_at})` : "";
             document.getElementById("sumAdminText").textContent = ds.text || "Brak wygenerowanego przeglądu na dzisiaj.";
 
-            // Transmisja
             const modeStr = d.stream_override_url ? `RĘCZNY (${d.stream_override_url})` : "AUTO";
             const hbStr = hb.iso ? `${hb.iso} (${hb.status || ""})` : "-";
             document.getElementById("ovStreamMode").textContent = "Tryb: " + modeStr;
@@ -1054,20 +1178,19 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             (d.available_streams || []).forEach(st => {
                 const row = document.createElement("div"); row.className = "list-row";
                 const left = document.createElement("div");
-                left.innerHTML = `<strong></strong><div class="mono" style="font-size:11.5px;color:var(--muted-2);margin-top:2px;"></div>`;
+                left.innerHTML = `<strong></strong><div class="mono" style="font-size:11.5px;color:var(--muted);margin-top:2px;"></div>`;
                 left.querySelector("strong").textContent = st.title || st.id;
-                left.querySelector("div").textContent = `${st.url} • Widzów: ${st.viewers || 0}`;
-                const b = document.createElement("button"); b.className = "btn btn-ok btn-sm"; b.textContent = "✓ Wybierz";
+                left.querySelector("div").textContent = `${st.url} · Widzów: ${st.viewers || 0}`;
+                const b = document.createElement("button"); b.className = "btn btn-sm"; b.textContent = "Wybierz";
                 b.onclick = async () => { await rpc("rpc_admin_set_stream_override", { p_url: st.url }); toast("Przełączono źródło transmisji."); await refreshAll(); };
                 row.append(left, b); sList.appendChild(row);
             });
 
-            // Moderacja
             const modToggle = document.getElementById("modToggleBtn");
             document.getElementById("modDesc").textContent = d.moderation_mode
-                ? "WŁĄCZONY — nowe paski czekają na ręczną akceptację."
-                : "WYŁĄCZONY — paski publikują się od razu (poza słowami zakazanymi i wątpliwościami AI).";
-            modToggle.className = "btn " + (d.moderation_mode ? "btn-ok" : "btn-warn");
+                ? "Włączony — nowe paski czekają na ręczną akceptację."
+                : "Wyłączony — paski publikują się od razu (poza słowami zakazanymi i wątpliwościami AI).";
+            modToggle.className = "btn btn-sm " + (d.moderation_mode ? "btn-active" : "");
             modToggle.textContent = d.moderation_mode ? "Wyłącz moderację" : "Włącz moderację";
             modToggle.onclick = async () => { await rpc("rpc_admin_set_moderation", { p_enabled: !d.moderation_mode }); toast("Zmieniono tryb moderacji."); await refreshAll(); };
 
@@ -1079,32 +1202,27 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             const pending = Array.isArray(d.pending_paski) ? d.pending_paski : [];
             document.getElementById("modQueueCount").textContent = `${pending.length} oczekujących`;
             const pList = document.getElementById("pendingList"); pList.innerHTML = "";
-            if (!pending.length) pList.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">Kolejka moderacji jest pusta 🎉</div>`;
+            if (!pending.length) pList.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">Kolejka moderacji jest pusta.</div>`;
             pending.forEach(p => {
                 const el = document.createElement("div"); el.className = "mod-item";
                 const head = document.createElement("div"); head.className = "mod-head";
                 const dt = document.createElement("strong"); dt.textContent = `${p.created_at} (#${p.id})`;
                 const acts = document.createElement("div"); acts.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
-                const ba = document.createElement("button"); ba.className = "btn btn-ok btn-sm"; ba.textContent = "✓ Akceptuj";
-                const br = document.createElement("button"); br.className = "btn btn-warn btn-sm"; br.textContent = "✕ Odrzuć";
-                const bd = document.createElement("button"); bd.className = "btn btn-danger btn-sm"; bd.textContent = "Usuń";
+                const ba = document.createElement("button"); ba.className = "btn btn-active btn-sm"; ba.textContent = "Akceptuj";
+                const br = document.createElement("button"); br.className = "btn btn-sm"; br.textContent = "Odrzuć";
+                const bd = document.createElement("button"); bd.className = "btn btn-danger-hover btn-sm"; bd.textContent = "Usuń";
                 ba.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "approved" }); await refreshAll(); };
                 br.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: p.id, p_status: "rejected" }); await refreshAll(); };
                 bd.onclick = async () => { if (!confirm("Usunąć pasek trwale?")) return; await rpc("rpc_admin_delete_pasek", { p_pasek_id: p.id }); await refreshAll(); };
                 acts.append(ba, br, bd); head.append(dt, acts); el.appendChild(head);
-                if (p.ai_note) { const n = document.createElement("div"); n.style.cssText = "background:var(--amber-soft);color:#fde68a;padding:7px 14px;font-size:12px;font-weight:700;"; n.textContent = p.ai_note; el.appendChild(n); }
+                if (p.ai_note) { const n = document.createElement("div"); n.style.cssText = "background:rgba(217,119,6,0.08);color:#e6c68a;padding:7px 14px;font-size:12px;"; n.textContent = p.ai_note; el.appendChild(n); }
                 if (p.image_url) { const im = document.createElement("img"); im.src = p.image_url; im.alt = "Pasek"; im.loading = "lazy"; el.appendChild(im); }
                 const tx = document.createElement("div"); tx.className = "mod-txt"; tx.textContent = p.ocr_text || ""; el.appendChild(tx);
                 pList.appendChild(el);
             });
 
-            renderBannedWords();
-            renderUsers();
-            renderSessions();
-            renderLogs();
-        } catch (err) {
-            toast("Błąd odświeżania: " + err.message, true);
-        }
+            renderBannedWords(); renderUsers(); renderSessions(); renderLogs();
+        } catch (err) { toast("Błąd odświeżania: " + err.message, true); }
     }
 
     // ZDARZENIA
@@ -1131,7 +1249,7 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
             p_password: document.getElementById("newPassword").value,
             p_is_admin: document.getElementById("newIsAdmin").checked
         });
-        if (r.ok) { toast("Utworzono konto!"); e.target.reset(); await refreshAll(); }
+        if (r.ok) { toast("Utworzono konto."); e.target.reset(); await refreshAll(); }
         else toast(r.error || "Błąd tworzenia konta", true);
     };
 
@@ -1153,32 +1271,74 @@ tbody tr:hover { background: rgba(255,255,255,0.02); }
     };
 
     document.getElementById("scanStreamsBtn").onclick = async () => {
-        const btn = document.getElementById("scanStreamsBtn"); btn.disabled = true; btn.textContent = "⏳ Skanowanie...";
+        const btn = document.getElementById("scanStreamsBtn"); btn.disabled = true; btn.textContent = "Skanowanie...";
         try {
             await rpc("rpc_admin_request_scan");
             for (let i = 0; i < 8; i++) {
                 await new Promise(r => setTimeout(r, 3000));
                 const d = await rpc("rpc_admin_dashboard");
-                if (!d.scan_requested) { await refreshAll(); toast("Zaktualizowano listę transmisji!"); break; }
+                if (!d.scan_requested) { await refreshAll(); toast("Zaktualizowano listę transmisji."); break; }
             }
         } catch (err) { toast("Błąd skanowania: " + err.message, true); }
-        btn.disabled = false; btn.textContent = "🔍 Skanuj aktywne transmisje";
+        btn.disabled = false; btn.textContent = "Skanuj transmisje";
     };
 
     async function requestSummary(btn) {
-        const orig = btn.textContent; btn.disabled = true; btn.textContent = "⏳ Generowanie (ok. 15s)...";
+        const orig = btn.textContent; btn.disabled = true; btn.textContent = "Generowanie...";
         try {
             await rpc("rpc_admin_request_summary");
             for (let i = 0; i < 12; i++) {
                 await new Promise(r => setTimeout(r, 3000));
                 const d = await rpc("rpc_admin_dashboard");
-                if (!d.summary_requested) { await refreshAll(); toast("Wygenerowano zweryfikowany przegląd dnia!"); break; }
+                if (!d.summary_requested) { await refreshAll(); toast("Wygenerowano przegląd dnia."); break; }
             }
         } catch (err) { toast("Błąd: " + err.message, true); }
         btn.disabled = false; btn.textContent = orig;
     }
     document.getElementById("genSummaryBtn").onclick = (e) => requestSummary(e.currentTarget);
     document.getElementById("ovGenSumBtn").onclick = (e) => requestSummary(e.currentTarget);
+
+    // WYMUSZONE SKANOWANIE OKRESU (PROGRAMY TV)
+    const admFsFrom = document.getElementById("admFsFrom");
+    const admFsTo = document.getElementById("admFsTo");
+    const admFsOnlyUntagged = document.getElementById("admFsOnlyUntagged");
+    const admFsStatus = document.getElementById("admFsStatus");
+    const admFsStartBtn = document.getElementById("admFsStartBtn");
+    function isoLocalOffset(days) {
+        const dt = new Date(); dt.setDate(dt.getDate() + days);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    if (admFsFrom) admFsFrom.value = isoLocalOffset(-3);
+    document.querySelectorAll("[data-adm-fs]").forEach(b => {
+        b.onclick = () => {
+            const v = b.dataset.admFs;
+            if (v === "all") { admFsFrom.value = ""; admFsTo.value = ""; }
+            else { admFsFrom.value = isoLocalOffset(-parseInt(v, 10)); admFsTo.value = ""; }
+        };
+    });
+    if (admFsStartBtn) {
+        admFsStartBtn.onclick = async () => {
+            admFsStartBtn.disabled = true;
+            admFsStatus.style.color = "var(--text-2)";
+            admFsStatus.textContent = "Kolejkowanie pasków z wybranego zakresu...";
+            try {
+                const r = await rpc("rpc_admin_reset_programs_checked_range", {
+                    p_date_from: admFsFrom.value || "",
+                    p_date_to: admFsTo.value || "",
+                    p_only_untagged: admFsOnlyUntagged.checked
+                });
+                if (!r || !r.ok) { admFsStatus.style.color = "#e8a8a8"; admFsStatus.textContent = "Błąd: " + ((r && r.error) || "nieznany"); return; }
+                if (!r.queued) { admFsStatus.style.color = "#e6c68a"; admFsStatus.textContent = "Brak pasków do sprawdzenia w tym zakresie."; return; }
+                admFsStatus.style.color = "#a7d7b8";
+                admFsStatus.textContent = `Zakolejkowano ${r.queued} pasków — skanowanie uruchomione w tle.`;
+                toast(`Zakolejkowano ${r.queued} pasków.`);
+                if (window.runAutoProgramTagger) setTimeout(() => window.runAutoProgramTagger({ forcePrograms: true }), 150);
+            } catch (err) { admFsStatus.style.color = "#e8a8a8"; admFsStatus.textContent = "Błąd: " + (err.message || err); }
+            finally { admFsStartBtn.disabled = false; }
+        };
+    }
+
+    window.addEventListener("paski:programs-tagged", () => { loadSecondaryLists(); });
 
     await refreshAll();
     await loadSecondaryLists();
