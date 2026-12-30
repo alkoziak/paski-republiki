@@ -514,7 +514,7 @@ async function hydrateProgramTagsForCards(items) {
             tags.forEach(t => {
                 const a = document.createElement("a");
                 a.className = "occ-link prog-tag-pill";
-                a.href = `./programs.html?id=${t.id}`;
+                a.href = `./program.html?id=${t.id}`;
                 a.style.cssText = `background:${t.color}26;border-color:${t.color}88;color:#f8fafc;`;
                 a.textContent = `● ${t.name}`;
                 card.appendChild(a);
@@ -522,29 +522,11 @@ async function hydrateProgramTagsForCards(items) {
         }
     } catch (e) {}
 }
+            
 
-programFilterSelect.onchange = async () => {
-    const val = programFilterSelect.value;
-    if (!val) { allowedProgramIdsSet = null; loadPage(1); return; }
-    // Jeśli wybrano program, pobierz jego paski przez rpc_get_program_paski
-    isLoading = true; feedEl.innerHTML = "";
-    try {
-        const res = await rpc("rpc_get_program_paski", {
-            p_program_id: parseInt(val, 10),
-            p_q: currentQuery,
-            p_page: 1,
-            p_per_page: 60
-        });
-        const items = applyManualGroupKnowledge(res.items || []);
-        totalMatching = res.total || 0; totalPages = res.total_pages || 1; currentPage = 1;
-        lastLoadedItems = items;
-        if (!items.length) feedEl.innerHTML = `<div class="empty-state">Brak pasków przypisanych do tego programu.</div>`;
-        else {
-            items.forEach(it => feedEl.appendChild(createCardElement(it)));
-            hydrateProgramTagsForCards(items);
-        }
-        renderPagination();
-    } finally { isLoading = false; }
+programFilterSelect.onchange = () => {
+    currentProgramId = programFilterSelect.value || "";
+    loadPage(1);
 };
             const liveToggle = document.getElementById("liveToggle");
             const pageSummary = document.getElementById("pageSummary");
@@ -617,7 +599,7 @@ programFilterSelect.onchange = async () => {
             const rootContent = document.getElementById("rootContent");
 
             let currentPage = 1, totalPages = 1, totalMatching = 0;
-            let currentQuery = "", currentDate = "", currentSort = "newest", currentStatus = "approved";
+            let currentQuery = "", currentDate = "", currentSort = "newest", currentProgramId = "", currentStatus = "approved";
             let highestId = 0, isLoading = false, debounceTimer = null, moderationEnabled = false, compMode = false, mergeMode = false, activeModalPasekId = null;
             let lastLoadedItems = [];
             // Mapa znanych grup edytowanych ręcznie (zapewnia spójność na ekranie nawet bez "Ukryj powtarzające się")
@@ -1579,6 +1561,24 @@ programFilterSelect.onchange = async () => {
                 if (isLoading) return;
                 isLoading = true; currentPage = Math.max(1, pageNum); highestId = 0; feedEl.innerHTML = "";
                 try {
+                    let data;
+if (currentProgramId) {
+    data = await rpc("rpc_get_program_paski", {
+        p_program_id: parseInt(currentProgramId, 10),
+        p_q: currentQuery,
+        p_date: currentDate,
+        p_hide_duplicates: hideDupChk.checked,
+        p_page: currentPage,
+        p_per_page: 20
+    });
+} else {
+    data = await rpc("rpc_get_paski", {
+        p_q: currentQuery, p_date: currentDate, p_sort: currentSort,
+        p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20,
+        p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked,
+        p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
+    });
+}
                     const data = await rpc("rpc_get_paski", {
                         p_q: currentQuery, p_date: currentDate, p_sort: currentSort,
                         p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20,
@@ -1611,6 +1611,7 @@ programFilterSelect.onchange = async () => {
             }
 
             async function pollLiveUpdates() {
+                if (currentProgramId) return; // Nie wtrącaj pasków spoza wybranego programu!
                 if (!liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || currentStatus === "suggestions" || document.hidden) return;
                 if (document.querySelector(".admin-ocr-editor.open")) return;
                 try {
