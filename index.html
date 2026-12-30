@@ -1635,7 +1635,9 @@ if (currentProgramId) {
                             }
                         }
                         renderPagination();
-                        if (window.runAutoProgramTagger) setTimeout(window.runAutoProgramTagger, 400);
+                        if (window.runAutoProgramTagger) {
+    setTimeout(() => window.runAutoProgramTagger({ forcePrograms: false }), 150);
+}
                     }
                 } catch (e) {}
             }
