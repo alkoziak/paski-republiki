@@ -1579,12 +1579,7 @@ if (currentProgramId) {
         p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
     });
 }
-                    const data = await rpc("rpc_get_paski", {
-                        p_q: currentQuery, p_date: currentDate, p_sort: currentSort,
-                        p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20,
-                        p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked,
-                        p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
-                    });
+                   
                     totalMatching = data.total || 0; totalPages = data.total_pages || 1;
                     if (currentPage > totalPages) currentPage = totalPages;
                     const items = applyManualGroupKnowledge(data.items || []);
