@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <script src="./auto-tagger.js" defer></script>
     <title>Paski Republiki — Archiwum i Podgląd NA ŻYWO</title>
     <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <script src="./config.js"></script>
@@ -522,6 +523,12 @@ async function hydrateProgramTagsForCards(items) {
         }
     } catch (e) {}
 }
+ window.addEventListener("paski:programs-tagged", () => {
+    if (typeof hydrateProgramTagsForCards === "function" && Array.isArray(lastLoadedItems)) {
+        hydrateProgramTagsForCards(lastLoadedItems);
+    }
+    if (typeof loadProgramsFilter === "function") loadProgramsFilter();
+});
             
 
 programFilterSelect.onchange = () => {
@@ -1628,6 +1635,7 @@ if (currentProgramId) {
                             }
                         }
                         renderPagination();
+                        if (window.runAutoProgramTagger) setTimeout(window.runAutoProgramTagger, 400);
                     }
                 } catch (e) {}
             }
