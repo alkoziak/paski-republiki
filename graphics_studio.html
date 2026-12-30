@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Projektant Grafik 1:1 — Paski Republiki</title>
+<script src="./config.js"></script>
+<style>
+:root{--bg:#07090e;--surface:#111622;--surface-2:#161d2d;--input:#0a0e18;--border:rgba(148,163,184,0.16);--text:#f8fafc;--muted:#94a3b8;--blue:#3b82f6;--purple:#9333ea;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(11,14,22,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:11px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.topbar h1{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.nav-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:rgba(148,163,184,.4);background:#1f2840}
+.btn-active{background:var(--purple);border-color:#a855f7;color:#fff}
+.btn-blue{background:#2563eb;border-color:#3b82f6;color:#fff}
+.btn-ok{background:#16a34a;border-color:#22c55e;color:#fff}
+.btn-danger{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45);color:#fca5a5}
+.btn-sm{padding:5px 9px;font-size:11.5px;border-radius:7px}
+.container{max-width:1380px;margin:0 auto;padding:18px 16px 60px}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.g-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden;display:flex;flex-direction:column}
+.g-card canvas{width:100%;aspect-ratio:1/1;display:block;background:#0a0e18}
+.g-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.studio-grid{display:grid;grid-template-columns:minmax(320px,560px) 1fr;gap:20px;align-items:start}
+.stage-col{position:sticky;top:72px;display:flex;flex-direction:column;gap:10px}
+.canvas-frame{background:#04060a;border:2px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.55);touch-action:none}
+.canvas-frame canvas{display:block;width:100%;aspect-ratio:1/1;cursor:grab}
+.canvas-frame canvas:active{cursor:grabbing}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:15px;display:flex;flex-direction:column;gap:14px}
+.sec-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.input,.select,.textarea{background:var(--input);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;font-size:12.5px;outline:none;font-family:inherit;width:100%}
+.textarea{min-height:60px;resize:vertical}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.palette-row{display:flex;flex-wrap:wrap;gap:6px}
+.pal-swatch{width:34px;height:26px;border-radius:7px;border:2px solid rgba(255,255,255,.15);cursor:pointer}
+.emoji-bar{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.emoji-btn{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:3px 6px;font-size:15px;cursor:pointer}
+.layers-list{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto}
+.layer-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:8px;background:var(--input);border:1px solid var(--border);font-size:12px;cursor:pointer}
+.layer-row.sel{border-color:#a855f7;background:rgba(147,51,234,.14)}
+.slot-card{background:var(--input);border:1px solid var(--border);border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:8px}
+.slot-card.sel{border-color:var(--blue)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:120;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal-box{width:100%;max-width:860px;max-height:90vh;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-body{padding:14px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.pick-item{background:var(--input);border:1px solid var(--border);border-radius:9px;overflow:hidden;cursor:pointer;transition:border-color .14s}
+.pick-item:hover{border-color:var(--blue)}
+.pick-item img{width:100%;height:auto;display:block}
+.pick-meta{display:flex;justify-content:space-between;padding:6px 10px;font-size:11.5px;color:var(--muted)}
+.toast{position:fixed;bottom:20px;right:20px;z-index:200;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:700;display:none;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.toast.ok{display:block;background:#14532d;border:1px solid #22c55e;color:#dcfce7}
+.toast.err{display:block;background:#7f1d1d;border:1px solid #ef4444;color:#fee2e2}
+label.lbl{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:3px}
+@media(max-width:920px){.studio-grid{grid-template-columns:1fr}.stage-col{position:static}}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <h1>🎨 Projektant Grafik 1:1</h1>
+    <div class="nav-tabs">
+        <button class="btn btn-active" id="navGallery">📁 Szablony</button>
+        <button class="btn" id="navDesign">✏️ Projektant</button>
+        <button class="btn" id="navFill">🖼️ Wypełnij i pobierz</button>
+        <a class="btn" href="./admin.html#graphics">← Konsola</a>
+    </div>
+</header>
+
+<div class="container">
+    <!-- 1. GALERIA -->
+    <section id="secGallery">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+            <div>
+                <h2 style="font-size:19px;font-weight:800;">Twoje szablony 1080×1080</h2>
+                <p style="font-size:12.5px;color:var(--muted);">Wybierz szablon do wypełnienia paskami lub stwórz nowy od zera / z gotowego układu startowego.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="presetSingleBtn">+ Pasek dnia</button>
+                <button class="btn btn-sm" id="presetTop3Btn">+ Paski dnia (TOP 3)</button>
+                <button class="btn btn-sm" id="presetCompareBtn">+ Porównanie (2)</button>
+                <button class="btn btn-blue btn-sm" id="newBlankBtn">+ Pusty szablon</button>
+            </div>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- 2. PROJEKTANT / 3. WYPEŁNIANIE (wspólny canvas 1080x1080!) -->
+    <section id="secStudio" style="display:none;">
+        <div class="studio-grid">
+            <div class="stage-col">
+                <div class="canvas-frame"><canvas id="stage" width="1080" height="1080"></canvas></div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+                    <span style="font-size:11.5px;color:var(--muted);">Przeciągaj warstwy myszą/palcem • narożnik zmienia rozmiar</span>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="btn btn-sm" id="exportCopyBtn">📋 Kopiuj</button>
+                        <button class="btn btn-sm" id="exportJpgBtn">⬇️ JPG</button>
+                        <button class="btn btn-ok btn-sm" id="exportPngBtn">⬇️ Pobierz PNG</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL PROJEKTANTA -->
+            <div class="panel" id="designPanel">
+                <div>
+                    <div class="sec-title">Szablon</div>
+                    <div class="row-2" style="margin-bottom:8px;">
+                        <input class="input" id="tplName" placeholder="Nazwa, np. Paski dnia">
+                        <input class="input" id="tplDesc" placeholder="Krótki opis (opcjonalnie)">
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-ok btn-sm" id="saveTplBtn">💾 Zapisz szablon</button>
+                        <button class="btn btn-blue btn-sm" id="switchToFillBtn">Wypełnij teraz →</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="sec-title">Tło 1080×1080</div>
+                    <div class="palette-row" id="paletteRow" style="margin-bottom:8px;"></div>
+                    <div class="row-3">
+                        <div><label class="lbl">Kolor 1</label><input class="input" type="color" id="bgC1" value="#0c1222" style="height:34px;padding:2px;"></div>
+                        <div><label class="lbl">Kolor 2</label><input class="input" type="color" id="bgC2" value="#1e1b4b" style="height:34px;padding:2px;"></div>
+                        <div><label class="lbl">Styl tła</label>
+                            <select class="select" id="bgMode"><option value="grad135">Gradient ↘</option><option value="grad180">Gradient ↓</option><option value="grad90">Gradient →</option><option value="solid">Jednolity</option></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="sec-title">Dodaj element</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button class="btn btn-sm" id="addTextBtn">+ Pole tekstowe</button>
+                        <button class="btn btn-sm btn-blue" id="addSlotBtn">+ Pole na pasek</button>
+                        <button class="btn btn-sm" id="addRectBtn">+ Belka / kształt</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="sec-title">Warstwy (kliknij, aby edytować)</div>
+                    <div class="layers-list" id="layersList"></div>
+                </div>
+
+                <div id="inspectorBox"></div>
+            </div>
+
+            <!-- PANEL WYPEŁNIANIA -->
+            <div class="panel" id="fillPanel" style="display:none;">
+                <div>
+                    <div class="sec-title">Wypełnianie szablonu: <span id="fillTplTitle" style="color:#fff;">-</span></div>
+                    <div style="font-size:12px;color:var(--muted);">Wybierz pasek dla każdego pola, dopasuj szerokość/wysokość/obrót, wstaw datę paska i pobierz gotową grafikę 1080×1080.</div>
+                </div>
+                <div id="fillSlotsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+                <div id="fillTextsWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- MODAL WYBORU PASKA -->
+<div class="modal-bg" id="pickerModal">
+    <div class="modal-box">
+        <div class="modal-head"><strong>🔍 Wybierz pasek do pola <span id="pickSlotLbl"></span></strong><button class="btn btn-sm" id="pickerCloseBtn">✕ Zamknij</button></div>
+        <div class="modal-body">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <input class="input" id="pickQ" placeholder="Szukaj tekstu lub ID..." style="flex:1 1 200px;">
+                <input class="input" type="date" id="pickDate" style="width:155px;color-scheme:dark;">
+                <select class="select" id="pickType" style="width:140px;"><option value="">Wszystkie typy</option><option value="news">Wiadomości</option><option value="person">Podpisy</option><option value="author">Autorzy</option></select>
+                <select class="select" id="pickProg" style="width:160px;"><option value="">Wszystkie programy</option></select>
+                <button class="btn btn-blue btn-sm" id="pickGoBtn">Szukaj</button>
+            </div>
+            <div id="pickGrid" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);" id="pickPager"></div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(async function () {
+    const cfg = window.PASKI_CONFIG;
+    const TOKEN = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
+    if (!TOKEN) { location.replace("./login.html"); return; }
+
+    async function rpc(name, params) {
+        const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+            method: "POST",
+            headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify(Object.assign({ p_token: TOKEN }, params || {}))
+        });
+        const raw = await res.text(); let d = {};
+        try { d = raw ? JSON.parse(raw) : {}; } catch (e) { d = { error: `HTTP ${res.status}` }; }
+        if (!res.ok && !d.error) d.error = `HTTP ${res.status}`;
+        if (d.error === "UNAUTHORIZED") { location.replace("./login.html"); throw new Error("401"); }
+        return d;
+    }
+
+    const me = await rpc("rpc_me");
+    if (!me || !me.ok || !me.user.is_admin) { location.replace("./index.html"); return; }
+
+    const toastEl = document.getElementById("toast"); let tt;
+    const toast = (m, err) => { toastEl.textContent = m; toastEl.className = "toast " + (err ? "err" : "ok"); clearTimeout(tt); tt = setTimeout(() => toastEl.className = "toast", 4000); };
+
+    const PALETTES = [
+        ["#0c1222", "#1e1b4b"], ["#450a0a", "#0f172a"], ["#090b10", "#1e293b"],
+        ["#1a1406", "#3b2c0c"], ["#042f2e", "#0f172a"], ["#f8fafc", "#e2e8f0"]
+    ];
+    const EMOJIS = ["🔥", "🚨", "📺", "❗", "📊", "⚖️", "🗓️", "👉", "🔴", "🔵", "⭐", "💥", "⚡", "📰"];
+    const FONTS = [
+        ["Segoe UI, Inter, Arial, sans-serif", "Nowoczesna (Sans)"],
+        ["Impact, 'Arial Narrow', sans-serif", "Nagłówkowa (Condensed)"],
+        ["Georgia, 'Times New Roman', serif", "Klasyczna (Serif)"],
+        ["'Courier New', monospace", "Maszynowa (Mono)"]
+    ];
+
+    let templates = [], programs = [], mode = "gallery", editingTplId = null;
+    let doc = defaultBlankDoc();
+    let selectedLayerId = null, fillSlotTargetId = null, pickPage = 1;
+    const imgCache = new Map();
+
+    function uid(p) { return p + "_" + Date.now().toString(36) + Math.floor(Math.random() * 999); }
+    function defaultBlankDoc() {
+        return { bg: { mode: "grad135", c1: "#0c1222", c2: "#1e1b4b" }, layers: [] };
+    }
+    function presetSingle() {
+        return {
+            name: "Pasek dnia", description: "1 duży pasek z tytułem i datą",
+            config: {
+                bg: { mode: "grad135", c1: "#450a0a", c2: "#090b10" },
+                layers: [
+                    { id: uid("r"), type: "rect", label: "Belka PILNE", x: 390, y: 120, w: 300, h: 60, rot: 0, fill: "#dc2626", radius: 30, opacity: 1 },
+                    { id: uid("t"), type: "text", label: "Tag", x: 540, y: 150, w: 280, h: 50, rot: 0, text: "🚨 PASEK DNIA", font: FONTS[0][0], size: 34, color: "#ffffff", bold: true, italic: false, align: "center", shadow: false, bgFill: "", radius: 0, opacity: 1 },
+                    { id: uid("t"), type: "text", label: "Tytuł", x: 540, y: 270, w: 920, h: 110, rot: 0, text: "Najważniejszy pasek z transmisji TV Republika", font: FONTS[0][0], size: 54, color: "#f8fafc", bold: true, italic: false, align: "center", shadow: true, bgFill: "", radius: 0, opacity: 1 },
+                    { id: uid("s"), type: "slot", label: "Pasek 1", x: 60, y: 470, w: 960, h: 110, rot: -1, radius: 14, borderW: 4, borderColor: "#ef4444", shadow: true, fit: "contain", opacity: 1, dateFormat: "DD.MM.YYYY • HH:MM" },
+                    { id: uid("t"), type: "text", label: "Stopka", x: 540, y: 970, w: 900, h: 48, rot: 0, text: "📺 Archiwum pasków • Paski Republiki", font: FONTS[0][0], size: 26, color: "#94a3b8", bold: false, italic: false, align: "center", shadow: false, bgFill: "", radius: 0, opacity: 0.9 }
+                ]
+            }
+        };
+    }
+    function presetTop3() {
+        return {
+            name: "Paski dnia (TOP 3)", description: "Zestawienie 3 pasków w kwadracie 1:1",
+            config: {
+                bg: { mode: "grad135", c1: "#0c1222", c2: "#1e1b4b" },
+                layers: [
+                    { id: uid("t"), type: "text", label: "Nagłówek", x: 540, y: 120, w: 940, h: 80, rot: 0, text: "🔥 PASKI DNIA • TOP 3", font: FONTS[0][0], size: 62, color: "#ffffff", bold: true, italic: false, align: "center", shadow: true, bgFill: "", radius: 0, opacity: 1 },
+                    { id: uid("r"), type: "rect", label: "Linia", x: 340, y: 185, w: 400, h: 8, rot: 0, fill: "#ef4444", radius: 4, opacity: 1 },
+                    { id: uid("s"), type: "slot", label: "Pasek 1", x: 60, y: 270, w: 960, h: 105, rot: 0, radius: 12, borderW: 3, borderColor: "#ef4444", shadow: true, fit: "contain", opacity: 1, dateFormat: "DD.MM.YYYY • HH:MM" },
+                    { id: uid("s"), type: "slot", label: "Pasek 2", x: 60, y: 470, w: 960, h: 105, rot: 0, radius: 12, borderW: 3, borderColor: "#3b82f6", shadow: true, fit: "contain", opacity: 1, dateFormat: "DD.MM.YYYY • HH:MM" },
+                    { id: uid("s"), type: "slot", label: "Pasek 3", x: 60, y: 670, w: 960, h: 105, rot: 0, radius: 12, borderW: 3, borderColor: "#f59e0b", shadow: true, fit: "contain", opacity: 1, dateFormat: "DD.MM.YYYY • HH:MM" },
+                    { id: uid("t"), type: "text", label: "Stopka", x: 540, y: 970, w: 900, h: 48, rot: 0, text: "Paski Republiki — archiwum i analiza", font: FONTS[0][0], size: 26, color: "#94a3b8", bold: false, italic: false, align: "center", shadow: false, bgFill: "", radius: 0, opacity: 0.9 }
+                ]
+            }
+        };
+    }
+    function presetCompare() {
+        return {
+            name: "Porównanie (2 paski)", description: "Dwa paski zestawione obok siebie / jeden pod drugim",
+            config: {
+                bg: { mode: "grad180", c1: "#0f172a", c2: "#020617" },
+                layers: [
+                    { id: uid("t"), type: "text", label: "Tytuł", x: 540, y: 145, w: 940, h: 90, rot: 0, text: "⚖️ ZESTAWIENIE PASKÓW", font: FONTS[0][0], size: 56, color: "#f8fafc", bold: true, italic: false, align: "center", shadow: true, bgFill: "", radius: 0, opacity: 1 },
+                    { id: uid("s"), type: "slot", label: "Pasek A", x: 60, y: 310, w: 960, h: 112, rot: 0, radius: 12, borderW: 4, borderColor: "#22c55e", shadow: true, fit: "contain", opacity: 1, dateFormat: "DD.MM.YYYY • HH:MM" },
+                    { id: uid("t"), type: "text", label: "VS", x: 540, y: 540, w: 180, h: 70, rot: 0, text: "VS", font: FONTS[1][0], size: 64, color: "#ef4444", bold: true, italic: false, align: "center", shadow: true, bgFill: "", radius: 0, opacity: 1 },
+                    { id: uid("s"), type: "slot", label: "Pasek B", x: 60, y: 650, w: 960, h: 112, rot: 0, radius: 12, borderW: 4, borderColor: "#ef4444", shadow: true, fit: "contain", opacity: 1, dateFormat: "DD.MM.YYYY • HH:MM" }
+                ]
+            }
+        };
+    }
+
+    function fmtDate(raw, fmt) {
+        if (!raw) return "";
+        const y = raw.slice(0, 4), m = raw.slice(5, 7), d = raw.slice(8, 10), hm = raw.slice(11, 16);
+        if (fmt === "DD.MM.YYYY") return `${d}.${m}.${y}`;
+        if (fmt === "YYYY-MM-DD HH:MM") return `${y}-${m}-${d} ${hm}`;
+        return `${d}.${m}.${y} • ${hm}`;
+    }
+
+    async function loadCorsImg(url) {
+        if (imgCache.has(url)) return imgCache.get(url);
+        const r = await fetch(url, { mode: "cors" });
+        if (!r.ok) throw new Error("CORS/HTTP");
+        const blob = await r.blob();
+        const u = URL.createObjectURL(blob);
+        const im = await new Promise((res, rej) => { const el = new Image(); el.onload = () => res(el); el.onerror = rej; el.src = u; });
+        imgCache.set(url, im);
+        return im;
+    }
+
+    // RENDERING 1080x1080
+    const stage = document.getElementById("stage");
+    const sctx = stage.getContext("2d");
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+        const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+    }
+
+    function renderDocToCanvas(ctx, size, d, showSelection) {
+        const S = size / 1080;
+        ctx.save(); ctx.scale(S, S);
+        // Tło
+        const bg = d.bg || { mode: "solid", c1: "#0c1222", c2: "#1e1b4b" };
+        if (bg.mode === "solid") {
+            ctx.fillStyle = bg.c1; ctx.fillRect(0, 0, 1080, 1080);
+        } else {
+            const g = bg.mode === "grad180" ? ctx.createLinearGradient(0, 0, 0, 1080)
+                : bg.mode === "grad90" ? ctx.createLinearGradient(0, 0, 1080, 0)
+                : ctx.createLinearGradient(0, 0, 1080, 1080);
+            g.addColorStop(0, bg.c1); g.addColorStop(1, bg.c2 || bg.c1);
+            ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
+        }
+
+        // Warstwy
+        for (const l of (d.layers || [])) {
+            ctx.save();
+            ctx.globalAlpha = l.opacity !== undefined ? Number(l.opacity) : 1;
+            const rotRad = (Number(l.rot || 0) * Math.PI) / 180;
+
+            if (l.type === "rect") {
+                const cx = l.x + l.w / 2, cy = l.y + l.h / 2;
+                ctx.translate(cx, cy); ctx.rotate(rotRad);
+                ctx.fillStyle = l.fill || "#dc2626";
+                roundRectPath(ctx, -l.w / 2, -l.h / 2, l.w, l.h, l.radius || 0);
+                ctx.fill();
+            } else if (l.type === "text") {
+                ctx.translate(l.x, l.y); ctx.rotate(rotRad);
+                const fontStyle = `${l.italic ? "italic " : ""}${l.bold ? "bold " : ""}${l.size || 42}px ${l.font || FONTS[0][0]}`;
+                ctx.font = fontStyle;
+                ctx.textAlign = l.align || "center";
+                ctx.textBaseline = "middle";
+                const lines = String(l.text || "").split("\n");
+                const lh = (l.size || 42) * 1.22;
+                const totalH = lines.length * lh;
+                if (l.bgFill) {
+                    const maxW = Math.max(...lines.map(ln => ctx.measureText(ln).width), 40) + 32;
+                    const bx = l.align === "left" ? -16 : l.align === "right" ? -maxW + 16 : -maxW / 2;
+                    ctx.fillStyle = l.bgFill;
+                    roundRectPath(ctx, bx, -totalH / 2 - 10, maxW, totalH + 20, l.radius || 12);
+                    ctx.fill();
+                }
+                if (l.shadow) { ctx.shadowColor = "rgba(0,0,0,0.65)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; }
+                ctx.fillStyle = l.color || "#ffffff";
+                lines.forEach((ln, i) => ctx.fillText(ln, 0, -totalH / 2 + lh / 2 + i * lh));
+            } else if (l.type === "slot") {
+                const cx = l.x + l.w / 2, cy = l.y + l.h / 2;
+                ctx.translate(cx, cy); ctx.rotate(rotRad);
+                if (l.shadow) { ctx.shadowColor = "rgba(0,0,0,0.65)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; }
+                const im = l.imageUrl ? imgCache.get(l.imageUrl) : null;
+                if (im) {
+                    ctx.save();
+                    roundRectPath(ctx, -l.w / 2, -l.h / 2, l.w, l.h, l.radius || 0);
+                    ctx.clip();
+                    ctx.shadowColor = "transparent";
+                    if (l.fit === "stretch") {
+                        ctx.drawImage(im, -l.w / 2, -l.h / 2, l.w, l.h);
+                    } else if (l.fit === "cover") {
+                        const s = Math.max(l.w / im.naturalWidth, l.h / im.naturalHeight);
+                        const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+                        ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+                    } else {
+                        ctx.fillStyle = "#05070b"; ctx.fillRect(-l.w / 2, -l.h / 2, l.w, l.h);
+                        const s = Math.min(l.w / im.naturalWidth, l.h / im.naturalHeight);
+                        const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+                        ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+                    }
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = "rgba(30,41,59,0.55)";
+                    roundRectPath(ctx, -l.w / 2, -l.h / 2, l.w, l.h, l.radius || 0);
+                    ctx.fill();
+                    ctx.shadowColor = "transparent";
+                    ctx.strokeStyle = "rgba(148,163,184,0.55)"; ctx.setLineDash([12, 8]); ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+                    ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                    ctx.fillText(`📺 ${l.label || "Miejsce na pasek"}`, 0, 0);
+                }
+                if (l.borderW > 0) {
+                    ctx.shadowColor = "transparent";
+                    ctx.strokeStyle = l.borderColor || "#ef4444"; ctx.lineWidth = l.borderW;
+                    roundRectPath(ctx, -l.w / 2, -l.h / 2, l.w, l.h, l.radius || 0);
+                    ctx.stroke();
+                }
+            }
+
+            // Ramka zaznaczenia w edytorze
+            if (showSelection && l.id === selectedLayerId) {
+                ctx.shadowColor = "transparent";
+                const bx = l.type === "text" ? -(l.w || 400) / 2 : -l.w / 2;
+                const by = l.type === "text" ? -(l.h || 70) / 2 : -l.h / 2;
+                const bw = l.w || 400, bh = l.h || 70;
+                ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 3; ctx.setLineDash([10, 6]);
+                ctx.strokeRect(bx - 4, by - 4, bw + 8, bh + 8); ctx.setLineDash([]);
+                ctx.fillStyle = "#a855f7";
+                ctx.fillRect(bx + bw - 14, by + bh - 14, 24, 24);
+            }
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+
+    function redrawStage(exportMode) { renderDocToCanvas(sctx, 1080, doc, !exportMode); }
+
+    // PRZECIĄGANIE I ZMIANA ROZMIARU NA CANVASIE
+    let dragState = null;
+    function stagePt(e) {
+        const r = stage.getBoundingClientRect();
+        return { x: ((e.clientX - r.left) / r.width) * 1080, y: ((e.clientY - r.top) / r.height) * 1080 };
+    }
+    function hitLayer(pt) {
+        for (let i = doc.layers.length - 1; i >= 0; i--) {
+            const l = doc.layers[i];
+            const bw = l.w || 400, bh = l.h || 70;
+            const cx = l.type === "text" ? l.x : l.x + bw / 2;
+            const cy = l.type === "text" ? l.y : l.y + bh / 2;
+            const dx = pt.x - cx, dy = pt.y - cy;
+            const handleHit = Math.abs(dx - bw / 2) <= 28 && Math.abs(dy - bh / 2) <= 28;
+            if (l.id === selectedLayerId && handleHit) return { l, op: "resize" };
+            if (Math.abs(dx) <= bw / 2 + 8 && Math.abs(dy) <= bh / 2 + 8) return { l, op: "move" };
+        }
+        return null;
+    }
+    stage.addEventListener("pointerdown", e => {
+        const pt = stagePt(e), hit = hitLayer(pt);
+        if (!hit) { selectedLayerId = null; renderInspector(); renderLayers(); redrawStage(); return; }
+        selectedLayerId = hit.l.id;
+        stage.setPointerCapture(e.pointerId);
+        dragState = { l: hit.l, op: hit.op, sx: pt.x, sy: pt.y, ox: hit.l.x, oy: hit.l.y, ow: hit.l.w || 400, oh: hit.l.h || 70 };
+        renderLayers(); renderInspector(); if (mode === "fill") renderFillPanel(); redrawStage();
+    });
+    stage.addEventListener("pointermove", e => {
+        if (!dragState) return;
+        const pt = stagePt(e), dx = pt.x - dragState.sx, dy = pt.y - dragState.sy, l = dragState.l;
+        if (dragState.op === "move") {
+            let nx = dragState.ox + dx, ny = dragState.oy + dy;
+            // Delikatne przyciąganie do środka X=540
+            const cx = l.type === "text" ? nx : nx + (l.w || 0) / 2;
+            if (Math.abs(cx - 540) < 14) nx = l.type === "text" ? 540 : 540 - (l.w || 0) / 2;
+            l.x = Math.round(nx); l.y = Math.round(ny);
+        } else {
+            l.w = Math.max(40, Math.round(dragState.ow + dx));
+            l.h = Math.max(20, Math.round(dragState.oh + dy));
+        }
+        redrawStage();
+    });
+    stage.addEventListener("pointerup", () => { if (dragState) { dragState = null; renderInspector(); if (mode === "fill") renderFillPanel(); } });
+
+    // PALETY TŁA
+    const palRow = document.getElementById("paletteRow");
+    PALETTES.forEach(([c1, c2]) => {
+        const sw = document.createElement("button"); sw.className = "pal-swatch";
+        sw.style.background = `linear-gradient(135deg,${c1},${c2})`;
+        sw.onclick = () => { doc.bg.c1 = c1; doc.bg.c2 = c2; document.getElementById("bgC1").value = c1; document.getElementById("bgC2").value = c2; redrawStage(); };
+        palRow.appendChild(sw);
+    });
+    document.getElementById("bgC1").oninput = e => { doc.bg.c1 = e.target.value; redrawStage(); };
+    document.getElementById("bgC2").oninput = e => { doc.bg.c2 = e.target.value; redrawStage(); };
+    document.getElementById("bgMode").onchange = e => { doc.bg.mode = e.target.value; redrawStage(); };
+
+    // WARSTWY
+    function renderLayers() {
+        const box = document.getElementById("layersList"); box.innerHTML = "";
+        [...doc.layers].reverse().forEach((l) => {
+            const realIdx = doc.layers.indexOf(l);
+            const row = document.createElement("div"); row.className = "layer-row" + (l.id === selectedLayerId ? " sel" : "");
+            const ico = l.type === "slot" ? "📺" : l.type === "text" ? "🔤" : "▬";
+            const nm = document.createElement("span"); nm.textContent = `${ico} ${l.label || l.text?.slice(0, 18) || l.type}`;
+            nm.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;";
+            const btns = document.createElement("div"); btns.style.cssText = "display:flex;gap:3px;";
+            const up = document.createElement("button"); up.className = "btn btn-sm"; up.textContent = "↑"; up.onclick = e => { e.stopPropagation(); if (realIdx < doc.layers.length - 1) { [doc.layers[realIdx], doc.layers[realIdx + 1]] = [doc.layers[realIdx + 1], doc.layers[realIdx]]; renderLayers(); redrawStage(); } };
+            const dn = document.createElement("button"); dn.className = "btn btn-sm"; dn.textContent = "↓"; dn.onclick = e => { e.stopPropagation(); if (realIdx > 0) { [doc.layers[realIdx], doc.layers[realIdx - 1]] = [doc.layers[realIdx - 1], doc.layers[realIdx]]; renderLayers(); redrawStage(); } };
+            const rm = document.createElement("button"); rm.className = "btn btn-danger btn-sm"; rm.textContent = "×"; rm.onclick = e => { e.stopPropagation(); doc.layers.splice(realIdx, 1); if (selectedLayerId === l.id) selectedLayerId = null; renderLayers(); renderInspector(); redrawStage(); };
+            btns.append(up, dn, rm); row.append(nm, btns);
+            row.onclick = () => { selectedLayerId = l.id; renderLayers(); renderInspector(); redrawStage(); };
+            box.appendChild(row);
+        });
+    }
+
+    function renderInspector() {
+        const box = document.getElementById("inspectorBox"); box.innerHTML = "";
+        const l = doc.layers.find(x => x.id === selectedLayerId);
+        if (!l) return;
+        const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border);";
+        wrap.innerHTML = `<div class="sec-title">Właściwości warstwy</div>`;
+
+        const addCtrl = (html, bind) => { const d = document.createElement("div"); d.innerHTML = html; wrap.appendChild(d); bind(d); };
+        addCtrl(`<div class="row-2"><div><label class="lbl">Nazwa</label><input class="input" data-k="label" value=""></div><div><label class="lbl">Obrót: <strong data-rv>${l.rot || 0}°</strong></label><input type="range" min="-45" max="45" value="${l.rot || 0}" data-k="rot" style="width:100%;margin-top:6px;"></div></div>`, d => {
+            d.querySelector('[data-k="label"]').value = l.label || "";
+            d.querySelector('[data-k="label"]').oninput = e => { l.label = e.target.value; renderLayers(); };
+            d.querySelector('[data-k="rot"]').oninput = e => { l.rot = +e.target.value; d.querySelector("[data-rv]").textContent = l.rot + "°"; redrawStage(); };
+        });
+
+        if (l.type === "text") {
+            addCtrl(`<label class="lbl">Tekst</label><textarea class="textarea" data-k="text"></textarea><div class="emoji-bar" data-em></div>`, d => {
+                const ta = d.querySelector("textarea"); ta.value = l.text || "";
+                ta.oninput = () => { l.text = ta.value; redrawStage(); renderLayers(); };
+                const eb = d.querySelector("[data-em]");
+                EMOJIS.forEach(em => { const b = document.createElement("button"); b.type = "button"; b.className = "emoji-btn"; b.textContent = em; b.onclick = () => { ta.value += em; l.text = ta.value; redrawStage(); }; eb.appendChild(b); });
+            });
+            addCtrl(`<div class="row-3"><div><label class="lbl">Czcionka</label><select class="select" data-k="font">${FONTS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></div><div><label class="lbl">Rozmiar</label><input class="input" type="number" min="12" max="160" value="${l.size || 42}" data-k="size"></div><div><label class="lbl">Kolor</label><input class="input" type="color" value="${l.color || '#ffffff'}" data-k="color" style="height:34px;padding:2px;"></div></div>`, d => {
+                d.querySelector('[data-k="font"]').value = l.font || FONTS[0][0];
+                d.querySelector('[data-k="font"]').onchange = e => { l.font = e.target.value; redrawStage(); };
+                d.querySelector('[data-k="size"]').oninput = e => { l.size = +e.target.value || 36; redrawStage(); };
+                d.querySelector('[data-k="color"]').oninput = e => { l.color = e.target.value; redrawStage(); };
+            });
+            addCtrl(`<div class="row-3"><div><label class="lbl">Wyrównanie</label><select class="select" data-k="align"><option value="left">Do lewej</option><option value="center">Środek</option><option value="right">Do prawej</option></select></div><div><label class="lbl">Tło tekstu</label><input class="input" type="color" value="${l.bgFill || '#000000'}" data-k="bgc" style="height:34px;padding:2px;"></div><div style="display:flex;align-items:flex-end;gap:4px;"><button class="btn btn-sm" data-nobg>Bez tła</button><button class="btn btn-sm" data-sh>${l.shadow ? "Cień ✓" : "Cień"}</button></div></div>`, d => {
+                d.querySelector('[data-k="align"]').value = l.align || "center";
+                d.querySelector('[data-k="align"]').onchange = e => { l.align = e.target.value; redrawStage(); };
+                d.querySelector('[data-k="bgc"]').oninput = e => { l.bgFill = e.target.value; redrawStage(); };
+                d.querySelector("[data-nobg]").onclick = () => { l.bgFill = ""; redrawStage(); };
+                d.querySelector("[data-sh]").onclick = e => { l.shadow = !l.shadow; e.target.textContent = l.shadow ? "Cień ✓" : "Cień"; redrawStage(); };
+            });
+        } else if (l.type === "slot") {
+            addCtrl(`<div class="row-3"><div><label class="lbl">Szerokość</label><input class="input" type="number" min="80" max="1080" value="${l.w}" data-k="w"></div><div><label class="lbl">Wysokość</label><input class="input" type="number" min="30" max="800" value="${l.h}" data-k="h"></div><div><label class="lbl">Rogów</label><input class="input" type="number" min="0" max="80" value="${l.radius || 0}" data-k="r"></div></div>`, d => {
+                d.querySelector('[data-k="w"]').oninput = e => { l.w = Math.max(40, +e.target.value || 400); redrawStage(); };
+                d.querySelector('[data-k="h"]').oninput = e => { l.h = Math.max(20, +e.target.value || 100); redrawStage(); };
+                d.querySelector('[data-k="r"]').oninput = e => { l.radius = Math.max(0, +e.target.value || 0); redrawStage(); };
+            });
+            addCtrl(`<div class="row-3"><div><label class="lbl">Ramka px</label><input class="input" type="number" min="0" max="20" value="${l.borderW || 0}" data-k="bw"></div><div><label class="lbl">Kolor ramki</label><input class="input" type="color" value="${l.borderColor || '#ef4444'}" data-k="bc" style="height:34px;padding:2px;"></div><div><label class="lbl">Dopasowanie</label><select class="select" data-k="fit"><option value="contain">Dopasuj</option><option value="cover">Wypełnij</option><option value="stretch">Rozciągnij</option></select></div></div>`, d => {
+                d.querySelector('[data-k="bw"]').oninput = e => { l.borderW = Math.max(0, +e.target.value || 0); redrawStage(); };
+                d.querySelector('[data-k="bc"]').oninput = e => { l.borderColor = e.target.value; redrawStage(); };
+                d.querySelector('[data-k="fit"]').value = l.fit || "contain";
+                d.querySelector('[data-k="fit"]').onchange = e => { l.fit = e.target.value; redrawStage(); };
+            });
+        } else if (l.type === "rect") {
+            addCtrl(`<div class="row-3"><div><label class="lbl">Szer.</label><input class="input" type="number" value="${l.w}" data-k="w"></div><div><label class="lbl">Wys.</label><input class="input" type="number" value="${l.h}" data-k="h"></div><div><label class="lbl">Kolor</label><input class="input" type="color" value="${l.fill || '#dc2626'}" data-k="fill" style="height:34px;padding:2px;"></div></div>`, d => {
+                d.querySelector('[data-k="w"]').oninput = e => { l.w = Math.max(10, +e.target.value || 100); redrawStage(); };
+                d.querySelector('[data-k="h"]').oninput = e => { l.h = Math.max(4, +e.target.value || 20); redrawStage(); };
+                d.querySelector('[data-k="fill"]').oninput = e => { l.fill = e.target.value; redrawStage(); };
+            });
+        }
+        box.appendChild(wrap);
+    }
+
+    document.getElementById("addTextBtn").onclick = () => {
+        const l = { id: uid("t"), type: "text", label: "Nowy tekst", x: 540, y: 540, w: 720, h: 80, rot: 0, text: "Nowy nagłówek 🔥", font: FONTS[0][0], size: 46, color: "#ffffff", bold: true, italic: false, align: "center", shadow: true, bgFill: "", radius: 12, opacity: 1 };
+        doc.layers.push(l); selectedLayerId = l.id; renderLayers(); renderInspector(); redrawStage();
+    };
+    document.getElementById("addSlotBtn").onclick = () => {
+        const cnt = doc.layers.filter(x => x.type === "slot").length + 1;
+        const l = { id: uid("s"), type: "slot", label: `Pasek ${cnt}`, x: 60, y: 200 + (cnt - 1) * 140, w: 960, h: 108, rot: 0, radius: 12, borderW: 3, borderColor: "#ef4444", shadow: true, fit: "contain", opacity: 1, dateFormat: "DD.MM.YYYY • HH:MM" };
+        doc.layers.push(l); selectedLayerId = l.id; renderLayers(); renderInspector(); redrawStage();
+    };
+    document.getElementById("addRectBtn").onclick = () => {
+        const l = { id: uid("r"), type: "rect", label: "Belka ozdobna", x: 340, y: 520, w: 400, h: 14, rot: 0, fill: "#ef4444", radius: 7, opacity: 1 };
+        doc.layers.push(l); selectedLayerId = l.id; renderLayers(); renderInspector(); redrawStage();
+    };
+
+    // PANEL WYPEŁNIANIA
+    function renderFillPanel() {
+        document.getElementById("fillTplTitle").textContent = document.getElementById("tplName").value || "Grafika 1:1";
+        const slotsBox = document.getElementById("fillSlotsList"); slotsBox.innerHTML = "";
+        doc.layers.filter(x => x.type === "slot").forEach(sl => {
+            const sc = document.createElement("div"); sc.className = "slot-card" + (sl.id === selectedLayerId ? " sel" : "");
+            const head = document.createElement("div"); head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;";
+            head.innerHTML = `<strong>📺 ${sl.label}</strong>`;
+            const pickBtn = document.createElement("button"); pickBtn.className = "btn btn-blue btn-sm"; pickBtn.textContent = sl.imageUrl ? "Zmień pasek" : "🔍 Wybierz pasek";
+            pickBtn.onclick = () => { fillSlotTargetId = sl.id; selectedLayerId = sl.id; document.getElementById("pickSlotLbl").textContent = sl.label; document.getElementById("pickerModal").classList.add("open"); runPicker(1); };
+            head.appendChild(pickBtn); sc.appendChild(head);
+
+            if (sl.pasekDate) {
+                const dRow = document.createElement("div"); dRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:#86efac;";
+                dRow.innerHTML = `<span>Data: ${sl.pasekDate}</span>`;
+                const addDateBtn = document.createElement("button"); addDateBtn.className = "btn btn-sm"; addDateBtn.textContent = "🗓️ Wstaw datę na grafikę";
+                addDateBtn.onclick = () => {
+                    const dl = { id: uid("t"), type: "text", label: `Data (${sl.label})`, x: Math.round(sl.x + sl.w - 140), y: Math.max(40, Math.round(sl.y - 26)), w: 300, h: 36, rot: sl.rot || 0, text: "🗓️ " + fmtDate(sl.pasekDate, "DD.MM.YYYY • HH:MM"), font: FONTS[0][0], size: 22, color: "#f8fafc", bold: true, italic: false, align: "center", shadow: false, bgFill: "rgba(15,23,42,0.88)", radius: 8, opacity: 1 };
+                    doc.layers.push(dl); selectedLayerId = dl.id; redrawStage(); toast("Dodano datę paska — możesz ją przeciągnąć w dowolne miejsce!");
+                };
+                dRow.appendChild(addDateBtn); sc.appendChild(dRow);
+            }
+
+            const ctrls = document.createElement("div"); ctrls.className = "row-3";
+            ctrls.innerHTML = `<div><label class="lbl">Szer.</label><input class="input" type="number" value="${sl.w}" data-w></div><div><label class="lbl">Wys.</label><input class="input" type="number" value="${sl.h}" data-h></div><div><label class="lbl">Obrót (${sl.rot || 0}°)</label><input type="range" min="-45" max="45" value="${sl.rot || 0}" data-rot style="width:100%;margin-top:6px;"></div>`;
+            ctrls.querySelector("[data-w]").oninput = e => { sl.w = Math.max(40, +e.target.value || 400); redrawStage(); };
+            ctrls.querySelector("[data-h]").oninput = e => { sl.h = Math.max(20, +e.target.value || 100); redrawStage(); };
+            ctrls.querySelector("[data-rot]").oninput = e => { sl.rot = +e.target.value; redrawStage(); };
+            sc.appendChild(ctrls);
+
+            const fitRow = document.createElement("div"); fitRow.style.cssText = "display:flex;gap:6px;align-items:center;";
+            const fitSel = document.createElement("select"); fitSel.className = "select"; fitSel.innerHTML = `<option value="contain">Dopasuj</option><option value="cover">Wypełnij (crop)</option><option value="stretch">Rozciągnij</option>`; fitSel.value = sl.fit || "contain";
+            fitSel.onchange = e => { sl.fit = e.target.value; redrawStage(); };
+            fitRow.appendChild(fitSel); sc.appendChild(fitRow);
+            slotsBox.appendChild(sc);
+        });
+
+        // Szybka edycja pól tekstowych
+        const tBox = document.getElementById("fillTextsWrap"); tBox.innerHTML = `<div class="sec-title" style="margin-top:6px;">Szybka edycja tekstów</div>`;
+        doc.layers.filter(x => x.type === "text").forEach(tl => {
+            const d = document.createElement("div");
+            d.innerHTML = `<label class="lbl">${tl.label || "Tekst"}</label><input class="input" data-t>`;
+            const inp = d.querySelector("input"); inp.value = tl.text || "";
+            inp.oninput = () => { tl.text = inp.value; redrawStage(); };
+            tBox.appendChild(d);
+        });
+    }
+
+    // PICKER
+    document.getElementById("pickerCloseBtn").onclick = () => document.getElementById("pickerModal").classList.remove("open");
+    document.getElementById("pickGoBtn").onclick = () => runPicker(1);
+    async function runPicker(page) {
+        pickPage = Math.max(1, page);
+        const progId = document.getElementById("pickProg").value;
+        const res = await rpc("rpc_admin_search_paski_for_picker", {
+            p_q: document.getElementById("pickQ").value.trim(),
+            p_date: document.getElementById("pickDate").value,
+            p_type: document.getElementById("pickType").value,
+            p_program_id: progId ? parseInt(progId, 10) : null,
+            p_page: pickPage, p_per_page: 20
+        });
+        const grid = document.getElementById("pickGrid"); grid.innerHTML = "";
+        (res.items || []).forEach(it => {
+            const card = document.createElement("div"); card.className = "pick-item";
+            card.innerHTML = `<div class="pick-meta"><span>#${it.id} • ${it.created_at}</span><span>Kliknij, aby wstawić</span></div><img src="${it.image_url}" loading="lazy">`;
+            card.onclick = async () => {
+                const sl = doc.layers.find(x => x.id === fillSlotTargetId);
+                if (!sl) return;
+                try {
+                    await loadCorsImg(it.image_url);
+                    sl.imageUrl = it.image_url; sl.pasekDate = it.created_at; sl.pasekId = it.id;
+                    document.getElementById("pickerModal").classList.remove("open");
+                    redrawStage(); renderFillPanel();
+                } catch { toast("Nie udało się pobrać obrazka paska (CORS).", true); }
+            };
+            grid.appendChild(card);
+        });
+        const pg = document.getElementById("pickPager"); pg.innerHTML = `<span>Strona ${res.page || 1} / ${res.total_pages || 1} (${res.total || 0})</span>`;
+        const bWrap = document.createElement("div"); bWrap.style.cssText = "display:flex;gap:6px;";
+        const bp = document.createElement("button"); bp.className = "btn btn-sm"; bp.textContent = "‹"; bp.disabled = pickPage <= 1; bp.onclick = () => runPicker(pickPage - 1);
+        const bn = document.createElement("button"); bn.className = "btn btn-sm"; bn.textContent = "›"; bn.disabled = pickPage >= (res.total_pages || 1); bn.onclick = () => runPicker(pickPage + 1);
+        bWrap.append(bp, bn); pg.appendChild(bWrap);
+    }
+
+    // EKSPORT
+    function exportBlob(mime, ext) {
+        redrawStage(true);
+        stage.toBlob(blob => {
+            redrawStage(false);
+            if (!blob) { toast("Błąd eksportu.", true); return; }
+            const u = URL.createObjectURL(blob);
+            const a = document.createElement("a"); a.href = u; a.download = `${(document.getElementById("tplName").value || "grafika").replace(/[^a-zA-Z0-9_-]/g, "_")}_${Date.now()}.${ext}`;
+            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+            toast(`Pobrano grafikę ${ext.toUpperCase()}!`);
+        }, mime, 0.94);
+    }
+    document.getElementById("exportPngBtn").onclick = () => exportBlob("image/png", "png");
+    document.getElementById("exportJpgBtn").onclick = () => exportBlob("image/jpeg", "jpg");
+    document.getElementById("exportCopyBtn").onclick = () => {
+        redrawStage(true);
+        stage.toBlob(async blob => {
+            redrawStage(false);
+            try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); toast("Skopiowano grafikę do schowka!"); }
+            catch { toast("Twoja przeglądarka nie pozwala na kopiowanie obrazu — użyj Pobierz PNG.", true); }
+        }, "image/png");
+    };
+
+    // NAWIGACJA
+    function setMode(m) {
+        mode = m;
+        document.getElementById("secGallery").style.display = m === "gallery" ? "block" : "none";
+        document.getElementById("secStudio").style.display = m === "gallery" ? "none" : "block";
+        document.getElementById("designPanel").style.display = m === "design" ? "flex" : "none";
+        document.getElementById("fillPanel").style.display = m === "fill" ? "flex" : "none";
+        document.getElementById("navGallery").classList.toggle("btn-active", m === "gallery");
+        document.getElementById("navDesign").classList.toggle("btn-active", m === "design");
+        document.getElementById("navFill").classList.toggle("btn-active", m === "fill");
+        if (m === "fill") renderFillPanel();
+        if (m === "design") { renderLayers(); renderInspector(); }
+        redrawStage();
+    }
+    document.getElementById("navGallery").onclick = () => { setMode("gallery"); loadTemplates(); };
+    document.getElementById("navDesign").onclick = () => setMode("design");
+    document.getElementById("navFill").onclick = () => setMode("fill");
+    document.getElementById("switchToFillBtn").onclick = () => setMode("fill");
+
+    function openTemplate(tpl, targetMode) {
+        editingTplId = tpl?.id || null;
+        document.getElementById("tplName").value = tpl?.name || "";
+        document.getElementById("tplDesc").value = tpl?.description || "";
+        doc = JSON.parse(JSON.stringify(tpl?.config || defaultBlankDoc()));
+        document.getElementById("bgC1").value = doc.bg?.c1 || "#0c1222";
+        document.getElementById("bgC2").value = doc.bg?.c2 || "#1e1b4b";
+        document.getElementById("bgMode").value = doc.bg?.mode || "grad135";
+        selectedLayerId = doc.layers?.[0]?.id || null;
+        setMode(targetMode);
+    }
+
+    document.getElementById("newBlankBtn").onclick = () => openTemplate({ name: "", description: "", config: defaultBlankDoc() }, "design");
+    document.getElementById("presetSingleBtn").onclick = () => openTemplate(presetSingle(), "design");
+    document.getElementById("presetTop3Btn").onclick = () => openTemplate(presetTop3(), "design");
+    document.getElementById("presetCompareBtn").onclick = () => openTemplate(presetCompare(), "design");
+
+    document.getElementById("saveTplBtn").onclick = async () => {
+        const name = document.getElementById("tplName").value.trim();
+        if (!name) { toast("Podaj nazwę szablonu.", true); document.getElementById("tplName").focus(); return; }
+        // Czyścimy tymczasowe imageUrl/pasekDate przed zapisem czystego szablonu!
+        const cleanCfg = JSON.parse(JSON.stringify(doc));
+        cleanCfg.layers.forEach(l => { if (l.type === "slot") { delete l.imageUrl; delete l.pasekDate; delete l.pasekId; } });
+        const r = await rpc("rpc_admin_save_graphic_template", {
+            p_id: editingTplId, p_name: name, p_description: document.getElementById("tplDesc").value.trim(),
+            p_canvas_size: 1080, p_config: cleanCfg
+        });
+        if (!r.ok) { toast(r.error || "Błąd zapisu szablonu", true); return; }
+        editingTplId = r.id; toast("Zapisano szablon „" + name + "”!");
+    };
+
+    async function loadTemplates() {
+        const res = await rpc("rpc_admin_list_graphic_templates");
+        if (!res.ok) { toast("Uruchom supabase_programs_and_graphics.sql: " + (res.error || ""), true); return; }
+        templates = res.items || [];
+        const grid = document.getElementById("galleryGrid"); grid.innerHTML = "";
+        if (!templates.length) { grid.innerHTML = `<div style="grid-column:1/-1;background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:34px;text-align:center;color:var(--muted);">Brak zapisanych szablonów. Kliknij powyżej gotowy układ startowy (np. <strong>+ Pasek dnia</strong>) i zapisz!</div>`; return; }
+        templates.forEach(t => {
+            const card = document.createElement("div"); card.className = "g-card";
+            const mini = document.createElement("canvas"); mini.width = 400; mini.height = 400;
+            renderDocToCanvas(mini.getContext("2d"), 400, t.config || defaultBlankDoc(), false);
+            const body = document.createElement("div"); body.className = "g-body";
+            body.innerHTML = `<strong style="font-size:14.5px;"></strong><div style="font-size:12px;color:var(--muted);"></div>`;
+            body.querySelector("strong").textContent = t.name;
+            body.querySelector("div").textContent = t.description || `Pól na paski: ${(t.config?.layers || []).filter(x => x.type === "slot").length}`;
+            const acts = document.createElement("div"); acts.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+            const bFill = document.createElement("button"); bFill.className = "btn btn-blue btn-sm"; bFill.textContent = "🎨 Wypełnij"; bFill.onclick = () => openTemplate(t, "fill");
+            const bEd = document.createElement("button"); bEd.className = "btn btn-sm"; bEd.textContent = "✏️ Edytuj"; bEd.onclick = () => openTemplate(t, "design");
+            const bDl = document.createElement("button"); bDl.className = "btn btn-danger btn-sm"; bDl.textContent = "Usuń"; bDl.onclick = async () => { if (!confirm(`Usunąć szablon „${t.name}”?`)) return; await rpc("rpc_admin_delete_graphic_template", { p_id: t.id }); loadTemplates(); };
+            acts.append(bFill, bEd, bDl); body.appendChild(acts); card.append(mini, body); grid.appendChild(card);
+        });
+    }
+
+    // Załaduj programy do filtra w pickerze
+    try {
+        const pr = await rpc("rpc_list_programs");
+        if (pr.ok) {
+            programs = pr.items || [];
+            const sel = document.getElementById("pickProg");
+            programs.forEach(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = p.name; sel.appendChild(o); });
+        }
+    } catch {}
+
+    await loadTemplates();
+    const fillParam = parseInt(new URLSearchParams(location.search).get("fill") || "0", 10);
+    if (fillParam) {
+        const found = templates.find(x => x.id === fillParam);
+        if (found) openTemplate(found, "fill");
+    }
+})();
+</script>
+</body>
+</html>
