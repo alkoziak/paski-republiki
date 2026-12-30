@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Program TV — Paski Republiki</title>
+<script src="./config.js"></script>
+<style>
+:root{--bg:#090b10;--card:#131824;--input:#0b0e16;--border:#232b3d;--text:#f8fafc;--muted:#94a3b8;--red:#dc2626;--green:#22c55e;--amber:#f59e0b;--blue:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:20px 16px 60px}
+.container{max-width:1060px;margin:0 auto}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;margin-bottom:20px;border-bottom:2px solid var(--blue)}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 13px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover:not(:disabled){border-color:#475569}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-blue{background:rgba(37,99,235,.18);border-color:rgba(59,130,246,.5);color:#93c5fd}
+.btn-danger{background:rgba(220,38,38,.16);border-color:rgba(239,68,68,.5);color:#fca5a5}
+.summary-card{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:12px;padding:18px;margin-bottom:18px}
+.summary-title{font-size:21px;font-weight:800;display:flex;align-items:center;gap:10px}
+.prog-dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex-shrink:0}
+.summary-desc{font-size:13.5px;color:#cbd5e1;margin-top:6px}
+.summary-stats{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+.summary-stats strong{color:var(--text)}
+.toolbar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.input{background:var(--input);border:1px solid var(--border);color:var(--text);padding:8.5px 12px;border-radius:8px;font-size:13.5px;outline:none}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#cbd5e1;cursor:pointer;user-select:none}
+.list{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.occ-link{background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.4);color:#93c5fd;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none}
+.card img{width:100%;height:auto;display:block;background:#05070b}
+.card-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--border);font-size:12px}
+.pager{margin-top:20px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.pg-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pg-btn{min-width:34px;height:34px;padding:0 10px;background:#1b2232;border:1px solid var(--border);border-radius:8px;color:#cbd5e1;font-weight:700;cursor:pointer}
+.pg-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.pg-btn:disabled{opacity:.35;cursor:not-allowed}
+.empty{text-align:center;padding:42px 20px;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:12px}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar" id="topbar">
+        <h1>📺 Archiwum programu TV</h1>
+        <div class="top-actions">
+            <a href="./programs.html" id="adminManageLink" class="btn btn-blue" style="display:none;">⚙️ Zarządzaj regułami</a>
+            <a href="./news.html" class="btn">📰 Aktualności</a>
+            <a href="./index.html" class="btn">← Wróć do pasków</a>
+        </div>
+    </div>
+
+    <div class="summary-card" id="summaryCard">
+        <div class="summary-title"><span class="prog-dot" id="progDot"></span><span id="progName">Ładowanie...</span></div>
+        <div class="summary-desc" id="progDesc" style="display:none;"></div>
+        <div class="summary-stats" id="progStats"></div>
+    </div>
+
+    <div class="toolbar">
+        <input class="input" type="search" id="searchIn" placeholder="Szukaj w paskach tego programu..." style="flex:1 1 240px;">
+        <input class="input" type="date" id="dateIn" style="color-scheme:dark;">
+        <label class="chk"><input type="checkbox" id="dedupChk"> Ukryj powtarzające się</label>
+        <button class="btn btn-sm" id="resetBtn">Wyczyść filtry</button>
+    </div>
+
+    <div class="list" id="list"></div>
+    <div class="pager" id="pager"></div>
+</div>
+
+<script>
+(async function () {
+    const cfg = window.PASKI_CONFIG;
+    const tok = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
+    const progId = parseInt(new URLSearchParams(location.search).get("id") || "0", 10);
+    if (!tok) { location.replace("./login.html"); return; }
+    if (!progId) { location.replace("./index.html"); return; }
+
+    async function rpc(name, params) {
+        const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+            method: "POST",
+            headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify(Object.assign({ p_token: tok }, params || {}))
+        });
+        const d = await res.json();
+        if (d && d.error === "UNAUTHORIZED") { location.replace("./login.html"); throw new Error("401"); }
+        return d;
+    }
+
+    const me = await rpc("rpc_me");
+    if (!me || !me.ok) { location.replace("./login.html"); return; }
+    const IS_ADMIN = Boolean(me.user.is_admin);
+    if (IS_ADMIN) {
+        const ml = document.getElementById("adminManageLink");
+        ml.style.display = "inline-flex";
+        ml.href = `./programs.html?id=${progId}`;
+    }
+
+    const searchIn = document.getElementById("searchIn");
+    const dateIn = document.getElementById("dateIn");
+    const dedupChk = document.getElementById("dedupChk");
+    let currentPage = 1, debounce = null;
+
+    async function load(page) {
+        currentPage = Math.max(1, page);
+        const listEl = document.getElementById("list");
+        listEl.innerHTML = `<div class="empty">Ładowanie pasków programu...</div>`;
+        const data = await rpc("rpc_get_program_paski", {
+            p_program_id: progId,
+            p_q: searchIn.value.trim(),
+            p_date: dateIn.value || "",
+            p_hide_duplicates: dedupChk.checked,
+            p_page: currentPage,
+            p_per_page: 20
+        });
+        if (!data || !data.ok) {
+            document.getElementById("progName").textContent = "Nie znaleziono programu.";
+            listEl.innerHTML = `<div class="empty">${(data && data.error) || "Błąd ładowania."}</div>`;
+            return;
+        }
+        const prog = data.program || { name: "Program TV", color: "#3b82f6", description: "" };
+        document.title = `${prog.name} — Paski Republiki`;
+        document.getElementById("progName").textContent = prog.name;
+        document.getElementById("progDot").style.background = prog.color || "#3b82f6";
+        document.getElementById("summaryCard").style.borderLeftColor = prog.color || "#3b82f6";
+        document.getElementById("topbar").style.borderBottomColor = prog.color || "#3b82f6";
+        const descEl = document.getElementById("progDesc");
+        if (prog.description) { descEl.textContent = prog.description; descEl.style.display = "block"; }
+        else descEl.style.display = "none";
+        document.getElementById("progStats").innerHTML = `<span>Pasujących pasków: <strong>${data.total || 0}</strong></span><span>Strona: <strong>${data.page || 1} / ${data.total_pages || 1}</strong></span>`;
+
+        const items = data.items || [];
+        listEl.innerHTML = "";
+        if (!items.length) { listEl.innerHTML = `<div class="empty">Brak pasków spełniających wybrane filtry w tym programie.</div>`; }
+        items.forEach(it => {
+            const c = document.createElement("article"); c.className = "card";
+            const head = document.createElement("div"); head.className = "card-head";
+            const meta = document.createElement("div"); meta.className = "card-meta";
+            const dt = document.createElement("strong"); dt.textContent = it.created_at;
+            meta.appendChild(dt);
+            if (it.group_hash) {
+                const occ = document.createElement("a"); occ.className = "occ-link";
+                occ.href = `./occurrences.html?g=${encodeURIComponent(it.group_hash)}`;
+                occ.textContent = `🔁 Wystąpił ${it.occurrence_count || 1}x`;
+                meta.appendChild(occ);
+            }
+            const right = document.createElement("div"); right.style.cssText = "display:flex;gap:6px;align-items:center;";
+            if (IS_ADMIN) {
+                const rm = document.createElement("button"); rm.className = "btn btn-sm btn-danger";
+                rm.textContent = "✕ Usuń z programu";
+                rm.onclick = async () => {
+                    await rpc("rpc_admin_exclude_program_pasek", { p_program_id: progId, p_pasek_id: it.id });
+                    c.remove();
+                };
+                right.appendChild(rm);
+            }
+            head.append(meta, right);
+            const im = document.createElement("img"); im.src = it.image_url; im.alt = it.ocr_text || ""; im.loading = "lazy";
+            const foot = document.createElement("div"); foot.className = "card-foot";
+            const fl = document.createElement("span"); fl.style.color = "#cbd5e1"; fl.textContent = it.ocr_text || "";
+            const fr = document.createElement("div"); fr.style.cssText = "display:flex;gap:6px;";
+            const cp = document.createElement("button"); cp.className = "btn btn-sm"; cp.textContent = "📋 Kopiuj tekst";
+            cp.onclick = () => { navigator.clipboard?.writeText(it.ocr_text || ""); cp.textContent = "Skopiowano!"; setTimeout(() => cp.textContent = "📋 Kopiuj tekst", 1200); };
+            fr.appendChild(cp);
+            foot.append(fl, fr);
+            c.append(head, im, foot);
+            listEl.appendChild(c);
+        });
+
+        // Paginacja
+        const pg = document.getElementById("pager"); pg.innerHTML = "";
+        const info = document.createElement("span"); info.innerHTML = `Strona <strong>${data.page}</strong> z <strong>${data.total_pages}</strong> • Wyników: <strong>${data.total}</strong>`;
+        const btns = document.createElement("div"); btns.className = "pg-btns";
+        const mk = (lbl, t, dis, act) => {
+            const b = document.createElement("button"); b.className = "pg-btn" + (act ? " active" : ""); b.textContent = lbl; b.disabled = dis;
+            if (!dis && !act) b.onclick = () => { load(t); window.scrollTo({ top: 0, behavior: "smooth" }); };
+            return b;
+        };
+        btns.appendChild(mk("«", 1, currentPage <= 1, false));
+        btns.appendChild(mk("‹", currentPage - 1, currentPage <= 1, false));
+        for (let p = 1; p <= (data.total_pages || 1); p++) {
+            if (p === 1 || p === data.total_pages || Math.abs(p - currentPage) <= 2) btns.appendChild(mk(String(p), p, false, p === currentPage));
+        }
+        btns.appendChild(mk("›", currentPage + 1, currentPage >= data.total_pages, false));
+        btns.appendChild(mk("»", data.total_pages, currentPage >= data.total_pages, false));
+        pg.append(info, btns);
+    }
+
+    searchIn.oninput = () => { clearTimeout(debounce); debounce = setTimeout(() => load(1), 280); };
+    dateIn.onchange = () => load(1);
+    dedupChk.onchange = () => load(1);
+    document.getElementById("resetBtn").onclick = () => { searchIn.value = ""; dateIn.value = ""; dedupChk.checked = false; load(1); };
+
+    load(1);
+})();
+</script>
+</body>
+</html>
