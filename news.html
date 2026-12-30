@@ -4,249 +4,659 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <script src="./auto-tagger.js?v=2" defer></script>
     <title>Aktualności — Paski Republiki</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <script src="./config.js"></script>
+    <script src="./auto-tagger.js?v=2" defer></script>
     <style>
         :root {
-            --bg-main: #090b10; --bg-header: #0f131c; --bg-card: #131824; --bg-input: #0b0e16;
-            --border: #232b3d; --text-primary: #f8fafc; --text-secondary: #94a3b8;
-            --red: #dc2626; --green: #22c55e; --amber: #f59e0b; --blue: #2563eb; --purple: #9333ea;
+            --bg: #080a0f;
+            --surface: #0e1118;
+            --surface-2: #141821;
+            --surface-3: #1b212d;
+            --input: #0a0d13;
+            --border: #202632;
+            --border-strong: #323b4d;
+            --text: #eef2f6;
+            --text-2: #b4becd;
+            --muted: #7b8698;
+            --accent: #dc2626;
+            --live: #22c55e;
+            --radius: 8px;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; line-height: 1.5; padding-bottom: 60px; }
-        .site-header { background: linear-gradient(180deg, #161b28 0%, var(--bg-header) 100%); border-bottom: 2px solid var(--red); position: sticky; top: 0; z-index: 50; }
-        .header-inner { max-width: 1100px; margin: 0 auto; padding: 13px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-        .brand { display: flex; align-items: center; gap: 10px; }
-        .brand-tag { background: var(--red); color: #fff; font-weight: 900; font-size: 12px; padding: 4px 9px; border-radius: 4px; }
-        .brand h1 { font-size: 20px; font-weight: 800; }
-        .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .live-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-        .dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
-        .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
-        .nav-btn { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
-        .nav-btn:hover { color: var(--text-primary); border-color: #475569; }
-        .nav-btn-active { background: var(--red); border-color: var(--red); color: #fff; }
-        .nav-btn-admin { border-color: rgba(220,38,38,0.55); color: #fca5a5; }
-        .container { max-width: 840px; margin: 0 auto; padding: 20px 16px; }
-        .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-        .page-head h2 { font-size: 22px; font-weight: 800; }
-        .composer-card { background: var(--bg-card); border: 1px solid rgba(59,130,246,0.4); border-top: 3px solid var(--blue); border-radius: 14px; padding: 18px; margin-bottom: 24px; display: none; }
-        .composer-card.open { display: block; }
-        .c-field { margin-bottom: 12px; }
-        .c-field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; }
-        .input, .textarea, .select { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary); padding: 10px 12px; border-radius: 8px; font-size: 14.5px; font-family: inherit; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
-        .input:focus, .textarea:focus, .select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.18); }
-        .textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+        html { background: var(--bg); color: var(--text); }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+            padding-bottom: 60px;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+
+        /* HEADER (IDENTYCZNY JAK W index.html) */
+        .site-header {
+            background: rgba(10, 12, 18, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .header-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .brand-mark { width: 3px; height: 18px; background: var(--accent); border-radius: 1px; flex-shrink: 0; }
+        .brand-link:hover { opacity: 0.85; }
+        .header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .status-chip {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+            background: var(--surface); font-size: 11.5px; font-weight: 600;
+            color: var(--text-2); letter-spacing: 0.02em; text-transform: uppercase;
+            font-variant-numeric: tabular-nums;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+        .dot.online { background: var(--live); }
+        .h-nav {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border);
+            background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 500;
+            text-decoration: none; cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s;
+            white-space: nowrap;
+        }
+        .h-nav:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+        .h-nav-active { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); font-weight: 600; }
+
+        /* 2-COLUMN EDITORIAL LAYOUT */
+        .page-shell {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 22px 24px 48px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 304px;
+            gap: 24px;
+            align-items: start;
+        }
+        .main-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+        .tool-rail {
+            position: sticky;
+            top: 68px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: calc(100vh - 86px);
+            overflow-y: auto;
+        }
+        .rail-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .rail-box-admin { display: none; border-top: 2px solid var(--accent); }
+        .rail-box-admin.visible { display: flex; }
+        .rail-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; cursor: pointer; user-select: none;
+        }
+        .rail-title { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+        .rail-body { display: flex; flex-direction: column; gap: 10px; }
+        .rail-box.collapsed .rail-body { display: none; }
+        .rail-box.collapsed .chevron-btn { transform: rotate(-90deg); }
+        .rail-divider { height: 1px; background: var(--border); margin: 2px 0; }
+        .chevron-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 5px;
+            background: var(--surface-2); color: var(--text-2); font-size: 11px; cursor: pointer;
+            transition: transform 0.18s;
+        }
+
+        /* UNIFIED CONTROLS & BUTTONS */
+        .field-input, .field-select, .field-textarea {
+            width: 100%;
+            background: var(--input);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8.5px 11px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.14s;
+        }
+        .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--border-strong); }
+        .field-textarea { min-height: 92px; resize: vertical; line-height: 1.55; }
+        .field-date { color-scheme: dark; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border);
+            background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 500;
+            font-family: inherit; text-decoration: none; cursor: pointer;
+            transition: background 0.14s, border-color 0.14s, color 0.14s;
+            white-space: nowrap;
+        }
+        .btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); color: var(--text); }
+        .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+        .btn-center { width: 100%; justify-content: center; }
+        .btn-active { background: var(--text); border-color: var(--text); color: #0b0e14; font-weight: 600; }
+        .btn-active:hover:not(:disabled) { background: #dbe3ee; border-color: #dbe3ee; color: #0b0e14; }
+        .btn-danger-hover:hover:not(:disabled) { border-color: rgba(220,38,38,0.65); color: #fca5a5; background: rgba(220,38,38,0.1); }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+        .page-lead {
+            display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+            gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+        }
+        .page-lead h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+        .page-lead-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+        /* COMPOSER */
+        .composer-card {
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-top: 2px solid var(--text);
+            border-radius: var(--radius);
+            padding: 18px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .composer-card.open { display: flex; }
+        .composer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .composer-head h2 { font-size: 14.5px; font-weight: 700; }
+        .c-field { display: flex; flex-direction: column; gap: 5px; }
+        .c-field > label { font-size: 11.5px; font-weight: 600; color: var(--text-2); }
         .row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-        .btn-primary { background: var(--red); border: none; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
-        .btn-primary:disabled { opacity: 0.55; cursor: wait; }
-        .btn-blue { background: var(--blue); border: none; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-        .btn-sm { background: #1b2232; border: 1px solid var(--border); color: #cbd5e1; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .btn-sm:hover:not(:disabled) { border-color: #475569; color: #fff; }
-        .btn-sm:disabled { opacity: 0.5; cursor: not-allowed; }
-        .picker-results { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; margin-top: 8px; }
-        .picker-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0a0d14; border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-        .picker-item:hover { border-color: var(--blue); }
-        .preview-box { background: #0a0d14; border: 1px dashed #3b4760; border-radius: 12px; padding: 14px; margin-top: 12px; }
 
-        /* KONFIGURATOR CZĘSTOTLIWOŚCI SŁÓW */
-        .wf-builder { background: #0c1018; border: 1px solid rgba(168,85,247,0.35); border-radius: 11px; padding: 14px; margin-bottom: 12px; display: none; flex-direction: column; gap: 12px; }
+        .wf-builder {
+            background: var(--input);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
         .wf-builder.open { display: flex; }
-        .wf-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-        .wf-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(147,51,234,0.22); border: 1px solid rgba(192,132,252,0.5); color: #f3e8ff; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-        .wf-tag button { background: none; border: none; color: #f5d0fe; font-weight: 900; cursor: pointer; font-size: 13px; }
-        .wf-opt-group { display: flex; flex-direction: column; gap: 8px; background: #080b12; border: 1px solid var(--border); padding: 11px 12px; border-radius: 9px; }
-        .wf-chk { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #e2e8f0; cursor: pointer; user-select: none; }
-        .wf-chk input { accent-color: #a855f7; width: 15px; height: 15px; cursor: pointer; }
-        .wf-types-row { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 22px; margin-top: 2px; }
-        .wf-type-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: #131826; font-size: 12px; font-weight: 700; color: #cbd5e1; cursor: pointer; user-select: none; }
-        .wf-type-pill input { accent-color: #3b82f6; }
+        .wf-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .wf-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--surface-2); border: 1px solid var(--border-strong);
+            color: var(--text); padding: 3px 9px; border-radius: 4px;
+            font-size: 12px; font-weight: 500;
+        }
+        .wf-tag button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; line-height: 1; }
+        .wf-tag button:hover { color: var(--text); }
+        .wf-opt-group {
+            display: flex; flex-direction: column; gap: 8px;
+            background: var(--surface); border: 1px solid var(--border);
+            padding: 11px 12px; border-radius: 6px;
+        }
+        .wf-chk {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 12.5px; color: var(--text-2); cursor: pointer; user-select: none;
+        }
+        .wf-chk input { accent-color: var(--text); width: 14px; height: 14px; cursor: pointer; }
+        .wf-types-row { display: flex; flex-wrap: wrap; gap: 6px; margin-left: 22px; }
+        .wf-type-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 10px; border-radius: 5px; border: 1px solid var(--border);
+            background: var(--input); font-size: 12px; color: var(--text-2); cursor: pointer; user-select: none;
+        }
+        .wf-type-pill input { accent-color: var(--text); }
 
-        /* WIDŻET ANALITYCZNY CZĘSTOTLIWOŚCI SŁÓW W POŚCIE */
-        .wf-widget { padding: 14px 16px; background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(147,51,234,0.07)); display: flex; flex-direction: column; gap: 12px; }
-        .wf-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-        .wf-word-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 900; color: #fff; }
-        .wf-word-pill { background: linear-gradient(135deg, #2563eb, #9333ea); padding: 3px 11px; border-radius: 8px; font-size: 15px; letter-spacing: 0.02em; }
-        .wf-meta-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-        .wf-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-        .wf-kpi { background: rgba(9,11,16,0.72); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-        .wf-kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-        .wf-kpi-val { font-size: 28px; font-weight: 900; color: #fff; line-height: 1.2; margin-top: 3px; }
-        .wf-kpi-val.pct { color: #60a5fa; }
-        .wf-kpi-sub { font-size: 11.5px; color: #94a3b8; margin-top: 3px; }
-        .wf-forms-wrap { display: flex; flex-direction: column; gap: 7px; background: rgba(9,11,16,0.5); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-        .wf-forms-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-        .wf-form-row { display: grid; grid-template-columns: minmax(90px, 150px) 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
-        .wf-form-name { font-weight: 700; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .wf-bar-bg { height: 9px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-        .wf-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #a855f7); border-radius: 999px; transition: width 0.3s ease; }
-        .wf-form-cnt { font-weight: 800; color: #e2e8f0; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+        .picker-results { display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; margin-top: 6px; }
+        .picker-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            background: var(--input); border: 1px solid var(--border); padding: 8px 10px;
+            border-radius: 5px; font-size: 12px; color: var(--text-2); cursor: pointer;
+        }
+        .picker-item:hover { border-color: var(--border-strong); color: var(--text); }
+        .preview-box {
+            background: var(--input); border: 1px dashed var(--border-strong);
+            border-radius: 6px; padding: 14px; display: none;
+        }
 
-        /* KARTA POSTA */
-        .posts-feed { display: flex; flex-direction: column; gap: 20px; }
-        .post-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.3); transition: border-color 0.2s, box-shadow 0.2s; }
-        .post-card.pinned { border-color: rgba(245,158,11,0.55); border-top: 3px solid var(--amber); }
-        .post-card.editing { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.28), 0 10px 28px rgba(0,0,0,0.4); }
-        .post-card.live-preview-card { border: 1px solid rgba(168,85,247,0.5); box-shadow: none; margin-top: 8px; }
-        .post-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px 10px; }
+        /* EDITORIAL POST CARDS */
+        .posts-feed { display: flex; flex-direction: column; gap: 16px; }
+        .post-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: border-color 0.14s;
+        }
+        .post-card:hover { border-color: var(--border-strong); }
+        .post-card.pinned { border-left: 2px solid var(--accent); }
+        .post-card.editing { border-color: var(--text-2); }
+        .post-card.live-preview-card { border-color: var(--border-strong); margin-top: 8px; }
+
+        .post-head {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 10px; padding: 13px 18px 10px;
+        }
         .post-author { display: flex; align-items: center; gap: 10px; }
-        .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--red), #991b1b); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: #fff; }
-        .author-name { font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px; }
-        .verified-dot { background: #3b82f6; color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 999px; }
-        .post-time { font-size: 12px; color: var(--text-secondary); }
-        .pin-badge { background: rgba(245,158,11,0.2); color: #fcd34d; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-        .post-body { padding: 4px 16px 14px; }
-        .post-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; color: #fff; }
-        .post-text { font-size: 15px; color: #e2e8f0; white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
-        .post-inline-editor { display: flex; flex-direction: column; gap: 10px; background: #0b0e16; border: 1px solid rgba(59,130,246,0.38); border-radius: 10px; padding: 12px; margin-top: 2px; }
-        .post-inline-title { font-weight: 800; font-size: 16px; }
+        .avatar {
+            width: 34px; height: 34px; border-radius: 6px;
+            background: var(--surface-3); border: 1px solid var(--border-strong);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 11.5px; letter-spacing: 0.03em; color: var(--text);
+            flex-shrink: 0;
+        }
+        .avatar-ai { border-color: var(--border-strong); color: var(--text-2); }
+        .author-name {
+            font-weight: 600; font-size: 13.5px; color: var(--text);
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .verified-ico { width: 13px; height: 13px; color: var(--muted); flex-shrink: 0; }
+        .post-time { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .tag-badge {
+            display: inline-flex; align-items: center;
+            padding: 2px 8px; border-radius: 4px;
+            border: 1px solid var(--border-strong); background: var(--surface-2);
+            font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em;
+            text-transform: uppercase; color: var(--text-2);
+        }
+        .tag-badge-live { color: #a7d7b8; border-color: rgba(34, 197, 94, 0.32); background: rgba(34, 197, 94, 0.06); }
+        .tag-badge-frozen { color: var(--text-2); }
+
+        .post-body { padding: 4px 18px 16px; }
+        .post-title {
+            font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+            margin-bottom: 8px; color: var(--text); line-height: 1.35;
+        }
+        .post-text {
+            font-size: 14.5px; color: var(--text-2);
+            white-space: pre-wrap; word-break: break-word; line-height: 1.68;
+        }
+
+        /* INLINE EDITOR */
+        .post-inline-editor {
+            display: flex; flex-direction: column; gap: 10px;
+            background: var(--input); border: 1px solid var(--border-strong);
+            border-radius: 6px; padding: 14px; margin-top: 4px;
+        }
         .post-inline-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-        .post-inline-hint { font-size: 11.5px; color: #64748b; }
-        .post-inline-btns { display: flex; gap: 8px; align-items: center; }
-        .btn-save-inline { background: #16a34a; border: none; color: #fff; padding: 7px 15px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; }
-        .btn-save-inline:disabled { opacity: 0.55; cursor: wait; }
-        .post-inline-err { font-size: 12px; color: #fca5a5; display: none; }
-        .post-embed { margin: 0 16px 14px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0a0d14; }
+        .post-inline-hint { font-size: 11px; color: var(--muted); }
+        .post-inline-btns { display: flex; gap: 8px; }
+        .post-inline-err { font-size: 12px; color: #e8a8a8; display: none; }
+
+        /* EMBEDS: CLEAN EDITORIAL CHARTS & WORD FREQUENCY */
+        .post-embed {
+            margin: 0 18px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            background: var(--input);
+        }
         .post-embed img { width: 100%; height: auto; display: block; }
-        .embed-cap { padding: 8px 12px; font-size: 12px; color: var(--text-secondary); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--border); }
-        .embed-cap a { color: #93c5fd; text-decoration: none; font-weight: 700; }
-        .chart-wrap { padding: 12px 14px; }
-        .chart-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; }
-        .mode-badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-        .mode-live { background: rgba(34,197,94,0.16); color: #86efac; }
-        .mode-frozen { background: rgba(59,130,246,0.16); color: #93c5fd; }
-        .mode-neutral { background: rgba(148,163,184,0.16); color: #cbd5e1; }
-        .post-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--border); background: rgba(255,255,255,0.015); }
-        .post-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .act-btn { background: #1b2232; border: 1px solid var(--border); color: #cbd5e1; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-        .act-btn.liked { background: rgba(220,38,38,0.22); border-color: var(--red); color: #fca5a5; }
-        .act-btn-del { background: rgba(220,38,38,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+        .embed-cap {
+            padding: 8px 12px; font-size: 12px; color: var(--muted);
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+            border-top: 1px solid var(--border); background: var(--surface);
+            font-variant-numeric: tabular-nums;
+        }
+        .embed-cap a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
+
+        .chart-wrap { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+        .chart-top {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+            padding-bottom: 10px; border-bottom: 1px solid var(--border);
+        }
+        .chart-title-txt { font-size: 13px; font-weight: 600; color: var(--text); }
+        .chart-sub-txt { font-size: 11.5px; color: var(--muted); }
+        .chart-tip { font-size: 12px; color: var(--text-2); min-height: 16px; font-variant-numeric: tabular-nums; }
+
+        .wf-widget { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+        .wf-head {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+            padding-bottom: 12px; border-bottom: 1px solid var(--border);
+        }
+        .wf-word-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .wf-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+        .wf-word-val {
+            font-size: 15px; font-weight: 700; color: var(--text);
+            padding: 2px 10px; border-radius: 4px;
+            border: 1px solid var(--border-strong); background: var(--surface-2);
+        }
+        .wf-meta-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+        .wf-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .wf-kpi { background: var(--surface); padding: 14px 16px; }
+        .wf-kpi-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+        .wf-kpi-val { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1.2; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+        .wf-kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+        .wf-forms-wrap {
+            display: flex; flex-direction: column; gap: 8px;
+            border: 1px solid var(--border); border-radius: 6px;
+            padding: 12px 14px; background: var(--surface);
+        }
+        .wf-forms-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+        .wf-form-row { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; align-items: center; gap: 12px; font-size: 13px; }
+        .wf-form-name { font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .wf-bar-bg { height: 6px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
+        .wf-bar-fill { height: 100%; background: var(--text); border-radius: 2px; transition: width 0.3s ease; }
+        .wf-form-cnt { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+
+        .donut-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; padding-top: 4px; }
+        .donut-legend { flex: 1 1 230px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+        .donut-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+        .donut-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .donut-label { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); }
+        .donut-swatch { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+        .donut-val { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+        /* POST FOOTER */
+        .post-foot {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 9px 18px;
+            border-top: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.01);
+        }
+        .post-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .act-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: transparent; border: 1px solid var(--border); color: var(--text-2);
+            padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: 500;
+            font-family: inherit; cursor: pointer; font-variant-numeric: tabular-nums;
+            transition: background 0.14s, color 0.14s, border-color 0.14s;
+        }
+        .act-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+        .act-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+        .act-btn.liked { border-color: rgba(220,38,38,0.65); color: #f5b5b5; background: rgba(220,38,38,0.1); }
+        .act-btn.liked svg { fill: currentColor; }
+
+        .empty-state {
+            text-align: center; padding: 48px 20px; color: var(--muted);
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            font-size: 13.5px;
+        }
+
+        /* PAGINATION (IDENTYCZNA JAK W index.html) */
+        .pagination-wrap {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .page-summary { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .page-summary strong { color: var(--text); }
+        .page-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+        .pg-btn {
+            min-width: 32px; height: 32px; padding: 0 9px;
+            background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px;
+            color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums;
+        }
+        .pg-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
+        .pg-btn.active { background: var(--text); border-color: var(--text); color: #0b0e14; }
+        .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .pg-dots { color: var(--muted); padding: 0 4px; font-size: 12px; }
+        .pg-jump { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+        .pg-jump-input { width: 56px; height: 32px; background: var(--input); border: 1px solid var(--border); border-radius: 5px; color: var(--text); text-align: center; font-size: 12.5px; font-weight: 600; outline: none; font-variant-numeric: tabular-nums; }
+
+        /* COMMENTS MODAL */
         .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
         .modal-backdrop.open { display: flex; }
-        .modal-box { width: 100%; max-width: 700px; max-height: 90vh; background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--red); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
-        .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); }
-        .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-        .c-node { background: #0d111a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-        .c-children { margin-top: 8px; margin-left: 14px; padding-left: 10px; border-left: 2px solid #2b354b; display: flex; flex-direction: column; gap: 8px; }
-        .c-likes-box { margin-top: 6px; padding: 6px 10px; background: #131926; border-radius: 6px; font-size: 12px; color: var(--text-secondary); display: none; }
+        .modal-box { width: 100%; max-width: 700px; max-height: 90vh; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .comment-form { display: flex; flex-direction: column; gap: 8px; background: var(--input); padding: 12px; border-radius: 6px; border: 1px solid var(--border); }
+        .c-node { background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+        .c-children { margin-top: 8px; margin-left: 14px; padding-left: 12px; border-left: 1px solid var(--border-strong); display: flex; flex-direction: column; gap: 8px; }
+        .c-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; margin-bottom: 5px; }
+        .c-text { font-size: 13.5px; color: var(--text-2); margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+        .c-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .c-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 500; }
+        .c-btn:hover { color: var(--text); border-color: var(--border-strong); }
+        .c-btn.liked { border-color: rgba(220,38,38,0.65); color: #f5b5b5; }
+        .c-likes-box { margin-top: 8px; padding: 7px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; color: var(--muted); display: none; }
         .c-likes-box.open { display: block; }
-        .c-reply-box { margin-top: 8px; display: none; flex-direction: column; gap: 8px; }
+        .c-reply-box { margin-top: 8px; display: none; flex-direction: column; gap: 7px; }
         .c-reply-box.open { display: flex; }
+
+        .site-footer {
+            margin-top: 16px; padding: 18px 0 8px; border-top: 1px solid var(--border);
+            font-size: 12px; color: var(--muted); line-height: 1.7;
+        }
+        .site-footer strong { color: var(--text-2); }
+        .site-footer a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+
+        /* RESPONSIVE */
+        @media (max-width: 1180px) {
+            .page-shell { grid-template-columns: 1fr; padding: 16px 16px 40px; gap: 16px; }
+            .tool-rail {
+                order: -1; position: static; max-height: none; overflow: visible;
+                display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;
+            }
+        }
+        @media (max-width: 680px) {
+            .header-inner { padding: 10px 12px; }
+            .page-shell { padding: 12px 10px 40px; gap: 12px; }
+            .tool-rail { grid-template-columns: 1fr; gap: 8px; }
+            .rail-box { padding: 10px 12px; }
+            .post-head { padding: 11px 13px 8px; }
+            .post-body { padding: 4px 13px 13px; }
+            .post-embed { margin: 0 13px 13px; }
+            .post-foot { padding: 8px 13px; }
+            .pagination-wrap { justify-content: center; padding: 10px; }
+            .pg-jump { margin-left: 0; padding-left: 0; border-left: none; }
+            .wf-form-row { grid-template-columns: minmax(80px, 120px) 1fr auto; gap: 8px; }
+            .c-children { margin-left: 8px; padding-left: 8px; }
+        }
     </style>
 </head>
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <div class="brand"><span class="brand-tag">PILNE</span><h1>Paski Republiki</h1></div>
-            <div class="header-right">
-                <div class="live-pill"><span class="dot" id="liveDot"></span><span id="liveText">...</span></div>
-                <a href="./index.html" class="nav-btn">📺 Paski</a>
-                <a href="./news.html" class="nav-btn nav-btn-active">📰 Aktualności</a>
-                <a href="./admin.html" id="adminNavLink" class="nav-btn nav-btn-admin" style="display:none;">Panel Admina</a>
-                <button type="button" id="logoutBtn" class="nav-btn">Wyloguj</button>
+            <a href="./index.html" class="brand-link" title="Strona główna archiwum">
+                <span class="brand-mark"></span>
+                <span>Paski Republiki</span>
+            </a>
+            <div class="header-meta">
+                <div class="status-chip"><span class="dot" id="liveDot"></span><span id="liveText">Sprawdzanie</span></div>
+                <a href="./index.html" class="h-nav">Archiwum</a>
+                <a href="./news.html" class="h-nav h-nav-active">Aktualności</a>
+                <a href="./admin.html" id="adminNavLink" class="h-nav" style="display:none;">Panel Admina</a>
+                <button type="button" id="logoutBtn" class="h-nav">Wyloguj</button>
             </div>
         </div>
     </header>
 
-    <main class="container">
-        <div class="page-head">
-            <h2>📰 Aktualności i Analizy</h2>
-            <button type="button" id="toggleComposerBtn" class="btn-blue" style="display:none;">✍️ Dodaj nowy post</button>
-        </div>
-
-        <section class="composer-card" id="composerCard">
-            <h3 style="margin-bottom:14px;font-size:16px;">Tworzenie nowego posta</h3>
-            <div class="c-field"><label>Tytuł (opcjonalnie)</label><input type="text" id="postTitleInput" class="input" placeholder="Np. Ile razy pojawił się Tusk w grudniu?"></div>
-            <div class="c-field"><label>Treść posta</label><textarea id="postContentInput" class="textarea" placeholder="Napisz komentarz lub opis analizy..."></textarea></div>
-            <div class="row-2 c-field">
-                <div>
-                    <label>Załącznik w poście</label>
-                    <select id="attTypeSelect" class="select">
-                        <option value="none">Brak (sam post tekstowy)</option>
-                        <option value="word_frequency">📊 Częstotliwość występowania słów (analiza)</option>
-                        <option value="pasek">📺 Konkretny pasek z bazy</option>
-                        <option value="pasek_curve">📈 Wykres występowania paska w czasie</option>
-                        <option value="types_breakdown">🍩 Wykres udziału typów pasków</option>
-                        <option value="uniqueness_breakdown">🔁 Wykres pasków unikalnych i powtarzających się</option>
-                    </select>
-                </div>
-                <div id="chartModeWrap" style="display:none;">
-                    <label>Tryb aktualizacji danych</label>
-                    <select id="chartModeSelect" class="select">
-                        <option value="live">🟢 Aktualizowany na żywo (Live)</option>
-                        <option value="frozen">📌 Zatrzymany na chwilę publikacji</option>
-                    </select>
-                </div>
+    <div class="page-shell">
+        <main class="main-col">
+            <div class="page-lead">
+                <h1>Aktualności i analizy</h1>
+                <span class="page-lead-meta" id="leadCount">Ładowanie...</span>
             </div>
 
-            <!-- KREATOR CZĘSTOTLIWOŚCI SŁÓW -->
-            <div id="wfBuilder" class="wf-builder">
+            <!-- KREATOR POSTA (ADMIN) -->
+            <section class="composer-card" id="composerCard">
+                <div class="composer-head">
+                    <h2>Nowy wpis</h2>
+                    <button type="button" class="btn btn-sm" id="closeComposerBtn">Zamknij</button>
+                </div>
+
+                <div class="c-field">
+                    <label for="postTitleInput">Tytuł (opcjonalnie)</label>
+                    <input type="text" id="postTitleInput" class="field-input" placeholder="Np. Zestawienie powtórzeń z tygodnia">
+                </div>
+                <div class="c-field">
+                    <label for="postContentInput">Treść</label>
+                    <textarea id="postContentInput" class="field-textarea" placeholder="Napisz komentarz lub opis analizy..."></textarea>
+                </div>
                 <div class="row-2">
-                    <div>
-                        <label style="font-size:12px;font-weight:700;color:var(--text-secondary);display:block;margin-bottom:5px;">Słowo główne *</label>
-                        <input type="text" id="wfMainWord" class="input" placeholder="np. Tusk">
+                    <div class="c-field">
+                        <label for="attTypeSelect">Załącznik</label>
+                        <select id="attTypeSelect" class="field-select">
+                            <option value="none">Brak (tylko tekst)</option>
+                            <option value="word_frequency">Częstotliwość występowania słów</option>
+                            <option value="pasek">Wybrany pasek z archiwum</option>
+                            <option value="pasek_curve">Wykres występowania paska w czasie</option>
+                            <option value="types_breakdown">Udział typów pasków</option>
+                            <option value="uniqueness_breakdown">Unikalne vs powtarzające się</option>
+                        </select>
                     </div>
-                    <div>
-                        <label style="font-size:12px;font-weight:700;color:var(--text-secondary);display:block;margin-bottom:5px;">Formy dodatkowe (oddziel przecinkiem lub Enter)</label>
-                        <div style="display:flex;gap:6px;">
-                            <input type="text" id="wfExtraInput" class="input" placeholder="np. tuska, tuskowi, tuskiem, tusku">
-                            <button type="button" id="wfAddFormBtn" class="btn-sm" style="white-space:nowrap;">+ Dodaj</button>
+                    <div class="c-field" id="chartModeWrap" style="display:none;">
+                        <label for="chartModeSelect">Tryb aktualizacji danych</label>
+                        <select id="chartModeSelect" class="field-select">
+                            <option value="live">Aktualizowane na żywo</option>
+                            <option value="frozen">Zatrzymane na chwilę publikacji</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- KONFIGURATOR CZĘSTOTLIWOŚCI SŁÓW -->
+                <div id="wfBuilder" class="wf-builder">
+                    <div class="row-2">
+                        <div class="c-field">
+                            <label for="wfMainWord">Słowo główne</label>
+                            <input type="text" id="wfMainWord" class="field-input" placeholder="np. Tusk">
+                        </div>
+                        <div class="c-field">
+                            <label for="wfExtraInput">Formy dodatkowe (przecinek lub Enter)</label>
+                            <div style="display:flex;gap:6px;">
+                                <input type="text" id="wfExtraInput" class="field-input" placeholder="np. tuska, tuskowi, tuskiem">
+                                <button type="button" id="wfAddFormBtn" class="btn btn-sm">Dodaj</button>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div id="wfExtraTags" class="wf-tags"></div>
-
-                <div class="wf-opt-group">
-                    <label class="wf-chk"><input type="checkbox" id="wfShowFormsChk" checked> Pokazuj liczniki poszczególnych form</label>
-                    <label class="wf-chk"><input type="checkbox" id="wfShowPctChk" checked> Pokazuj udział procentowy pasków z tym słowem</label>
-                    <div id="wfTypesWrap" class="wf-types-row">
-                        <span style="font-size:11.5px;color:#94a3b8;width:100%;">Baza procentowa (wielokrotny wybór — zaznacz, w jakich paskach liczyć udział):</span>
-                        <label class="wf-type-pill"><input type="checkbox" class="wf-type-chk" value="news" checked> 📰 Belka informacyjna</label>
-                        <label class="wf-type-pill"><input type="checkbox" class="wf-type-chk" value="person"> 👤 Podpis</label>
-                        <label class="wf-type-pill"><input type="checkbox" class="wf-type-chk" value="author"> 🎬 Autor</label>
+                    <div id="wfExtraTags" class="wf-tags"></div>
+                    <div class="wf-opt-group">
+                        <label class="wf-chk"><input type="checkbox" id="wfShowFormsChk" checked> Pokazuj liczniki poszczególnych form</label>
+                        <label class="wf-chk"><input type="checkbox" id="wfShowPctChk" checked> Pokazuj udział procentowy pasków z tym słowem</label>
+                        <div id="wfTypesWrap" class="wf-types-row">
+                            <span style="font-size:11px;color:var(--muted);width:100%;">Baza procentowa (wybierz typy pasków):</span>
+                            <label class="wf-type-pill"><input type="checkbox" class="wf-type-chk" value="news" checked> Belka informacyjna</label>
+                            <label class="wf-type-pill"><input type="checkbox" class="wf-type-chk" value="person"> Podpis</label>
+                            <label class="wf-type-pill"><input type="checkbox" class="wf-type-chk" value="author"> Autor</label>
+                        </div>
+                        <label class="wf-chk"><input type="checkbox" id="wfDedupChk"> Traktuj powtarzające się paski jednorazowo (1 na grupę)</label>
                     </div>
-                    <label class="wf-chk"><input type="checkbox" id="wfDedupChk"> Traktuj powtarzające się paski jednorazowo (1 na grupę zamiast każdej emisji)</label>
                 </div>
-            </div>
 
-            <div id="pasekPickerWrap" class="c-field" style="display:none;">
-                <label>Wyszukaj pasek (po tekście lub ID)</label>
-                <div style="display:flex;gap:8px;">
-                    <input type="text" id="pickerSearchIn" class="input" placeholder="Wpisz fragment tekstu lub ID...">
-                    <button type="button" id="pickerSearchBtn" class="btn-sm">Szukaj</button>
+                <div id="pasekPickerWrap" class="c-field" style="display:none;">
+                    <label>Wyszukaj pasek (tekst lub ID)</label>
+                    <div style="display:flex;gap:6px;">
+                        <input type="text" id="pickerSearchIn" class="field-input" placeholder="Fragment tekstu lub numer ID...">
+                        <button type="button" id="pickerSearchBtn" class="btn btn-sm">Szukaj</button>
+                    </div>
+                    <div class="picker-results" id="pickerResults"></div>
                 </div>
-                <div class="picker-results" id="pickerResults"></div>
-            </div>
 
-            <div id="dateRangeWrap" class="row-2 c-field" style="display:none;">
-                <div><label>Data od (puste = od początku)</label><input type="date" id="chartDateFrom" class="input" style="color-scheme:dark;"></div>
-                <div><label>Data do (puste = do teraz)</label><input type="date" id="chartDateTo" class="input" style="color-scheme:dark;"></div>
-            </div>
+                <div id="dateRangeWrap" class="row-2" style="display:none;">
+                    <div class="c-field"><label for="chartDateFrom">Data od</label><input type="date" id="chartDateFrom" class="field-input field-date"></div>
+                    <div class="c-field"><label for="chartDateTo">Data do</label><input type="date" id="chartDateTo" class="field-input field-date"></div>
+                </div>
 
-            <div id="composerPreview" class="preview-box" style="display:none;"></div>
+                <div id="composerPreview" class="preview-box"></div>
 
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;">
-                <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
-                    <input type="checkbox" id="postPinChk"> 📌 Przypnij post na górze
-                </label>
-                <button type="button" id="publishPostBtn" class="btn-primary">Opublikuj post</button>
-            </div>
-        </section>
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:4px;border-top:1px solid var(--border);">
+                    <label class="wf-chk"><input type="checkbox" id="postPinChk"> Przypnij wpis na górze</label>
+                    <button type="button" id="publishPostBtn" class="btn btn-active">Opublikuj wpis</button>
+                </div>
+            </section>
 
-        <section class="posts-feed" id="postsFeed"></section>
-    </main>
+            <section class="posts-feed" id="postsFeed"></section>
 
+            <nav class="pagination-wrap" id="paginationWrap" style="display:none;">
+                <div class="page-summary" id="pageSummary"></div>
+                <div class="page-buttons" id="pageButtons"></div>
+            </nav>
+
+            <footer class="site-footer">
+                <p><strong>Niezależny prywatny projekt dokumentacyjno-archiwalny.</strong> Strona nie jest powiązana z Telewizją Republika S.A.</p>
+                <p>Autor: <strong>Aleksander Koziak</strong> &middot; <a href="mailto:koziak.aleksander.10@gmail.com">koziak.aleksander.10@gmail.com</a></p>
+            </footer>
+        </main>
+
+        <!-- PRAWA KOLUMNA NARZĘDZI (IDENTYCZNA JAK NA STRONIE GŁÓWNEJ) -->
+        <aside class="tool-rail">
+            <section class="rail-box rail-box-admin" id="adminRailBox">
+                <div class="rail-head" id="adminRailHead" title="Rozwiń lub zwiń">
+                    <div class="rail-title">Administracja</div>
+                    <button type="button" class="chevron-btn" aria-label="Zwiń lub rozwiń">&#9662;</button>
+                </div>
+                <div class="rail-body">
+                    <button type="button" id="toggleComposerBtn" class="btn btn-active btn-center">Dodaj nowy post</button>
+                </div>
+            </section>
+
+            <section class="rail-box" id="filterRailBox">
+                <div class="rail-head" id="filterRailHead" title="Rozwiń lub zwiń">
+                    <div class="rail-title">Wyszukiwanie</div>
+                    <button type="button" class="chevron-btn" aria-label="Zwiń lub rozwiń">&#9662;</button>
+                </div>
+                <div class="rail-body">
+                    <input type="search" id="searchInput" class="field-input" placeholder="Szukaj w tytule, treści lub autorze...">
+                    <div class="rail-divider"></div>
+                    <div class="rail-title">Sortowanie</div>
+                    <select id="sortSelect" class="field-select" aria-label="Sortowanie wpisów">
+                        <option value="newest">Data: od najnowszych</option>
+                        <option value="oldest">Data: od najstarszych</option>
+                        <option value="likes_desc">Najwięcej polubień</option>
+                        <option value="comments_desc">Najwięcej komentarzy</option>
+                    </select>
+                    <div class="rail-divider"></div>
+                    <div class="rail-title">Rodzaj wpisu</div>
+                    <select id="kindFilterSelect" class="field-select" aria-label="Filtruj rodzaj wpisu">
+                        <option value="all">Wszystkie wpisy</option>
+                        <option value="editorial">Redakcja</option>
+                        <option value="ai">Przeglądy AI</option>
+                        <option value="analytics">Z analizą lub wykresem</option>
+                        <option value="pinned">Tylko przypięte</option>
+                    </select>
+                    <button type="button" id="resetFiltersBtn" class="btn btn-sm btn-center">Wyczyść filtry</button>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- MODAL KOMENTARZY -->
     <div class="modal-backdrop" id="commentsModal">
         <div class="modal-box">
-            <div class="modal-head"><strong id="modalTitle">Komentarze do posta</strong><button type="button" class="btn-sm" id="modalCloseBtn">✕ Zamknij</button></div>
+            <div class="modal-head">
+                <strong id="modalTitle">Komentarze</strong>
+                <button type="button" class="btn btn-sm" id="modalCloseBtn">Zamknij</button>
+            </div>
             <div class="modal-body">
-                <form id="rootCommentForm" style="display:flex;flex-direction:column;gap:8px;background:#0b0e16;padding:12px;border-radius:10px;border:1px solid var(--border);">
-                    <input type="text" id="rootNick" class="input" style="max-width:220px;" placeholder="Twój nick" maxlength="40" required>
-                    <textarea id="rootContent" class="textarea" style="min-height:66px;" placeholder="Dodaj komentarz..." maxlength="1000" required></textarea>
-                    <button type="submit" class="btn-primary" style="align-self:flex-start;">Wyślij komentarz</button>
+                <form id="rootCommentForm" class="comment-form">
+                    <input type="text" id="rootNick" class="field-input" style="max-width:220px;" placeholder="Twój nick" maxlength="40" required>
+                    <textarea id="rootContent" class="field-textarea" style="min-height:66px;" placeholder="Dodaj komentarz..." maxlength="1000" required></textarea>
+                    <button type="submit" class="btn btn-active" style="align-self:flex-start;">Wyślij komentarz</button>
                 </form>
-                <div id="commentsTree" style="display:flex;flex-direction:column;gap:10px;"></div>
+                <div id="commentsTree" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
         </div>
     </div>
@@ -281,32 +691,57 @@
             const CURRENT_USER = me.user.username;
             const IS_ADMIN = Boolean(me.user.is_admin);
 
-            document.getElementById("logoutBtn").textContent = `Wyloguj (${CURRENT_USER})`;
-            document.getElementById("logoutBtn").onclick = async () => {
+            const SVG = {
+                heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+                comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                check: '<svg class="verified-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>'
+            };
+
+            const logoutBtn = document.getElementById("logoutBtn");
+            logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
+            logoutBtn.onclick = async () => {
                 await rpc("rpc_logout");
                 sessionStorage.removeItem("paski_session_token");
                 localStorage.removeItem("paski_session_token");
                 location.replace("./login.html");
             };
+
+            const adminRailBox = document.getElementById("adminRailBox");
+            const filterRailBox = document.getElementById("filterRailBox");
             if (IS_ADMIN) {
-                document.getElementById("adminNavLink").style.display = "inline-block";
-                document.getElementById("toggleComposerBtn").style.display = "inline-block";
+                document.getElementById("adminNavLink").style.display = "inline-flex";
+                adminRailBox.classList.add("visible");
             }
+
+            if (localStorage.getItem("paski_news_admin_rail_collapsed") === "1") adminRailBox.classList.add("collapsed");
+            if (localStorage.getItem("paski_news_search_rail_collapsed") === "1") filterRailBox.classList.add("collapsed");
+            document.getElementById("adminRailHead").onclick = () => {
+                localStorage.setItem("paski_news_admin_rail_collapsed", adminRailBox.classList.toggle("collapsed") ? "1" : "0");
+            };
+            document.getElementById("filterRailHead").onclick = () => {
+                localStorage.setItem("paski_news_search_rail_collapsed", filterRailBox.classList.toggle("collapsed") ? "1" : "0");
+            };
 
             async function refreshStatus() {
                 try {
                     const s = await rpc("rpc_get_stats");
                     document.getElementById("liveDot").classList.toggle("online", Boolean(s.worker_alive));
-                    document.getElementById("liveText").textContent = s.worker_alive ? "NA ŻYWO" : "OFFLINE";
+                    document.getElementById("liveText").textContent = s.worker_alive ? "Na żywo" : "Offline";
                 } catch (e) {}
             }
             refreshStatus();
+            setInterval(() => { if (!document.hidden) refreshStatus(); }, 20000);
 
+            // ==========================================
+            // CZĘŚĆ 1: CZYSTE, REDAKCYJNE WYKRESY I WIDŻETY
+            // ==========================================
             const TYPE_LABELS = { news: "Belki info", person: "Podpisy", author: "Autorzy" };
 
-            function buildTrendSvg(days) {
+            function buildTrendSvg(days, accentColor) {
                 if (!Array.isArray(days) || days.length < 2) return null;
-                const W = 700, H = 135, pL = 32, pR = 14, pT = 12, pB = 24, plotW = W - pL - pR, plotH = H - pT - pB;
+                const stroke = accentColor || "#dc2626";
+                const fill = accentColor === "#eef2f6" ? "rgba(238,242,246,0.08)" : "rgba(220,38,38,0.12)";
+                const W = 720, H = 150, pL = 34, pR = 14, pT = 14, pB = 26, plotW = W - pL - pR, plotH = H - pT - pB;
                 const maxV = Math.max(1, ...days.map(d => Number(d.value || 0)));
                 const pts = days.map((d, i) => ({
                     x: pL + (i * plotW) / Math.max(1, days.length - 1),
@@ -322,18 +757,19 @@
                 let grid = "", xLbls = "", dots = "";
                 for (let g = 0; g <= 2; g++) {
                     const gy = pT + (plotH * g) / 2;
-                    grid += `<line x1="${pL}" y1="${gy}" x2="${W - pR}" y2="${gy}" stroke="#1e293b" stroke-dasharray="3,3"/><text x="${pL - 6}" y="${gy + 4}" text-anchor="end" fill="#64748b" font-size="10">${Math.round(maxV * (2 - g) / 2)}</text>`;
+                    grid += `<line x1="${pL}" y1="${gy}" x2="${W - pR}" y2="${gy}" stroke="#202632"/><text x="${pL - 8}" y="${gy + 4}" text-anchor="end" fill="#7b8698" font-size="10">${Math.round(maxV * (2 - g) / 2)}</text>`;
                 }
                 const step = Math.max(1, Math.ceil(pts.length / 7));
                 pts.forEach((p, i) => {
-                    if (i % step === 0 || i === pts.length - 1) xLbls += `<text x="${p.x}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="10">${p.short}</text>`;
-                    dots += `<circle cx="${p.x}" cy="${p.y}" r="3.8" fill="#a855f7" stroke="#090b10" stroke-width="1.5" data-i="${i}" style="cursor:pointer;"/>`;
+                    if (i % step === 0 || i === pts.length - 1) xLbls += `<text x="${p.x}" y="${H - 7}" text-anchor="middle" fill="#7b8698" font-size="10">${p.short}</text>`;
+                    dots += `<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="${stroke}" stroke="#0a0d13" stroke-width="1.5" data-i="${i}" style="cursor:pointer;"/>`;
                 });
                 const box = document.createElement("div");
-                box.style.cssText = "background:rgba(9,11,16,0.55);border:1px solid #232b3d;border-radius:10px;padding:8px 10px;";
+                box.style.cssText = "border:1px solid #202632;border-radius:6px;padding:10px 12px;background:#0e1118;";
                 const svgEl = document.createElement("div");
-                svgEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${grid}<path d="${area}" fill="rgba(168,85,247,0.18)"/><path d="${path}" fill="none" stroke="#a855f7" stroke-width="2.4"/>${xLbls}${dots}</svg>`;
-                const tip = document.createElement("div"); tip.style.cssText = "font-size:11.5px;color:#d8b4fe;min-height:15px;margin-top:2px;";
+                svgEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${grid}<path d="${area}" fill="${fill}"/><path d="${path}" fill="none" stroke="${stroke}" stroke-width="2"/>${xLbls}${dots}</svg>`;
+                const tip = document.createElement("div"); tip.className = "chart-tip";
+                tip.textContent = "Najedź lub kliknij punkt, aby zobaczyć liczbę pasków.";
                 svgEl.querySelectorAll("circle").forEach(c => {
                     const fn = () => { const pt = pts[parseInt(c.dataset.i, 10)]; tip.textContent = `${pt.label}: ${pt.value} pasków`; };
                     c.onmouseenter = fn; c.onclick = fn;
@@ -342,64 +778,58 @@
                 return box;
             }
 
-            // RENDERER WIDŻETU CZĘSTOTLIWOŚCI SŁÓW
             function renderWordFreqWidget(container, wfData, chartMode, createdAt) {
                 container.innerHTML = "";
                 if (!wfData || wfData.error) {
                     const emp = document.createElement("div");
-                    emp.style.cssText = "padding:14px;color:#94a3b8;font-size:13px;";
+                    emp.style.cssText = "padding:14px;color:var(--muted);font-size:13px;";
                     emp.textContent = (wfData && wfData.error) || "Brak danych analizy.";
                     container.appendChild(emp);
                     return;
                 }
                 const wrap = document.createElement("div"); wrap.className = "wf-widget";
 
-                // Nagłówek z pigułkami
                 const head = document.createElement("div"); head.className = "wf-head";
-                const wordBadge = document.createElement("div"); wordBadge.className = "wf-word-badge";
-                wordBadge.appendChild(document.createTextNode("📊 Analiza słowa: "));
-                const wp = document.createElement("span"); wp.className = "wf-word-pill"; wp.textContent = wfData.main_word;
-                wordBadge.appendChild(wp);
+                const wordLine = document.createElement("div"); wordLine.className = "wf-word-line";
+                const kicker = document.createElement("span"); kicker.className = "wf-kicker"; kicker.textContent = "Analiza słowa";
+                const wp = document.createElement("span"); wp.className = "wf-word-val"; wp.textContent = wfData.main_word;
+                wordLine.append(kicker, wp);
 
                 const pills = document.createElement("div"); pills.className = "wf-meta-pills";
                 const mPill = document.createElement("span");
-                mPill.className = "mode-badge " + (chartMode === "frozen" ? "mode-frozen" : "mode-live");
-                mPill.textContent = chartMode === "frozen" ? `📌 Stan z ${createdAt || "publikacji"}` : "🟢 Na żywo (Live)";
-                const dPill = document.createElement("span");
-                dPill.className = "mode-badge mode-neutral";
-                dPill.textContent = wfData.deduplicate ? "1× na grupę" : "Wszystkie emisje";
+                mPill.className = "tag-badge " + (chartMode === "frozen" ? "tag-badge-frozen" : "tag-badge-live");
+                mPill.textContent = chartMode === "frozen" ? `Stan: ${createdAt || "publikacja"}` : "Na żywo";
+                const dPill = document.createElement("span"); dPill.className = "tag-badge";
+                dPill.textContent = wfData.deduplicate ? "1x na grupę" : "Wszystkie emisje";
                 pills.append(mPill, dPill);
                 if (wfData.date_from || wfData.date_to) {
-                    const rPill = document.createElement("span");
-                    rPill.className = "mode-badge mode-neutral";
-                    rPill.textContent = `${wfData.date_from || "..."} – ${wfData.date_to || "teraz"}`;
+                    const rPill = document.createElement("span"); rPill.className = "tag-badge";
+                    rPill.textContent = `${wfData.date_from || "początek"} – ${wfData.date_to || "teraz"}`;
                     pills.appendChild(rPill);
                 }
-                head.append(wordBadge, pills);
+                head.append(wordLine, pills);
                 wrap.appendChild(head);
 
-                // KPI
                 const kpiGrid = document.createElement("div"); kpiGrid.className = "wf-kpi-grid";
-                const k1 = document.createElement("div"); k1.className = "wf-kpi";
                 const selTypes = Array.isArray(wfData.percentage_types) ? wfData.percentage_types : ["news", "person", "author"];
                 const baseLabel = selTypes.length >= 3 ? "wszystkich typów" : selTypes.map(t => TYPE_LABELS[t] || t).join(", ");
-                k1.innerHTML = `<div class="wf-kpi-lbl">Paski ze słowem</div><div class="wf-kpi-val">${Number(wfData.matching_banners || 0)}</div><div class="wf-kpi-sub">Z ${Number(wfData.total_banners || 0)} pasków (${baseLabel})</div>`;
+
+                const k1 = document.createElement("div"); k1.className = "wf-kpi";
+                k1.innerHTML = `<div class="wf-kpi-lbl">Paski ze słowem</div><div class="wf-kpi-val">${Number(wfData.matching_banners || 0)}</div><div class="wf-kpi-sub">Spośród ${Number(wfData.total_banners || 0)} pasków (${baseLabel})</div>`;
                 kpiGrid.appendChild(k1);
 
                 if (wfData.show_percentage) {
                     const k2 = document.createElement("div"); k2.className = "wf-kpi";
                     const pctStr = Number(wfData.percentage || 0).toFixed(1).replace(".", ",");
-                    k2.innerHTML = `<div class="wf-kpi-lbl">Udział procentowy</div><div class="wf-kpi-val pct">${pctStr}%</div><div class="wf-kpi-sub">Zakres: ${baseLabel}</div>`;
+                    k2.innerHTML = `<div class="wf-kpi-lbl">Udział procentowy</div><div class="wf-kpi-val">${pctStr}%</div><div class="wf-kpi-sub">Baza: ${baseLabel}</div>`;
                     kpiGrid.appendChild(k2);
                 }
                 wrap.appendChild(kpiGrid);
 
-                // Liczniki poszczególnych form
                 const forms = Array.isArray(wfData.forms) ? wfData.forms : [];
                 if (wfData.show_form_counts && forms.length) {
                     const fw = document.createElement("div"); fw.className = "wf-forms-wrap";
-                    const ft = document.createElement("div"); ft.className = "wf-forms-title";
-                    ft.textContent = "Wystąpienia poszczególnych form";
+                    const ft = document.createElement("div"); ft.className = "wf-forms-title"; ft.textContent = "Wystąpienia poszczególnych form";
                     fw.appendChild(ft);
                     const maxC = Math.max(1, ...forms.map(f => Number(f.count || 0)));
                     forms.forEach(f => {
@@ -410,87 +840,316 @@
                         fill.style.width = `${Math.round((Number(f.count || 0) / maxC) * 100)}%`;
                         bg.appendChild(fill);
                         const cnt = document.createElement("span"); cnt.className = "wf-form-cnt"; cnt.textContent = String(Number(f.count || 0));
-                        row.append(nm, bg, cnt);
-                        fw.appendChild(row);
+                        row.append(nm, bg, cnt); fw.appendChild(row);
                     });
                     wrap.appendChild(fw);
                 }
 
-                // Trend dzienny
-                const trend = buildTrendSvg(wfData.days);
+                const trend = buildTrendSvg(wfData.days, "#eef2f6");
                 if (trend) wrap.appendChild(trend);
-
                 container.appendChild(wrap);
             }
 
-            // RENDERER ISTNIEJĄCYCH WYKRESÓW SVG
             function renderChartInto(container, chartData, chartMode, createdAt) {
                 container.innerHTML = "";
                 if (!chartData || !chartData.kind) return;
-                if (chartData.kind === "word_frequency") {
-                    renderWordFreqWidget(container, chartData, chartMode, createdAt);
-                    return;
-                }
+                if (chartData.kind === "word_frequency") { renderWordFreqWidget(container, chartData, chartMode, createdAt); return; }
+
                 const wrap = document.createElement("div"); wrap.className = "chart-wrap";
                 const top = document.createElement("div"); top.className = "chart-top";
-                const titleSpan = document.createElement("strong");
+                const titleBox = document.createElement("div");
+                const titleSpan = document.createElement("div"); titleSpan.className = "chart-title-txt";
+                const subSpan = document.createElement("div"); subSpan.className = "chart-sub-txt";
+                titleBox.append(titleSpan, subSpan);
+
                 const modeBadge = document.createElement("span");
-                modeBadge.className = "mode-badge " + (chartMode === "frozen" ? "mode-frozen" : "mode-live");
-                modeBadge.textContent = chartMode === "frozen" ? `📌 Stan zatrzymany (${createdAt || "snapshot"})` : "🟢 Dane na bieżąco (Live)";
-                top.append(titleSpan, modeBadge); wrap.appendChild(top);
+                modeBadge.className = "tag-badge " + (chartMode === "frozen" ? "tag-badge-frozen" : "tag-badge-live");
+                modeBadge.textContent = chartMode === "frozen" ? `Stan: ${createdAt || "publikacja"}` : "Na żywo";
+                top.append(titleBox, modeBadge); wrap.appendChild(top);
 
                 if (chartData.kind === "pasek_curve") {
-                    titleSpan.textContent = `📈 Wystąpienia (${chartData.total || 0}x): "${(chartData.ocr_text || "").slice(0, 65)}"`;
+                    titleSpan.textContent = `Wystąpienia paska w czasie (${chartData.total || 0}x)`;
+                    subSpan.textContent = (chartData.ocr_text || "").slice(0, 90);
                     const series = (chartData.days && chartData.days.length > 1) ? chartData.days : (chartData.hours || []);
                     if (!series.length) { wrap.appendChild(document.createTextNode("Brak danych wykresu.")); container.appendChild(wrap); return; }
-                    const W = 700, H = 190, pL = 36, pR = 16, pT = 16, pB = 28, plotW = W - pL - pR, plotH = H - pT - pB;
-                    const maxV = Math.max(1, ...series.map(d => d.value));
-                    const pts = series.map((d, i) => ({ x: series.length === 1 ? pL + plotW / 2 : pL + (i * plotW) / (series.length - 1), y: pT + plotH - (d.value / maxV) * plotH, label: d.label, short: d.label.length === 10 ? d.label.slice(5) : d.label, value: d.value }));
-                    let path = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-                    for (let i = 0; i < pts.length - 1; i++) {
-                        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-                        path += ` C ${(p1.x + (p2.x - p0.x) / 6).toFixed(1)} ${Math.max(pT, Math.min(pT + plotH, p1.y + (p2.y - p0.y) / 6)).toFixed(1)}, ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)} ${Math.max(pT, Math.min(pT + plotH, p2.y - (p3.y - p1.y) / 6)).toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-                    }
-                    const area = `${path} L ${pts[pts.length - 1].x.toFixed(1)} ${(pT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(pT + plotH).toFixed(1)} Z`;
-                    let grid = "", xLbls = "", dots = "";
-                    for (let g = 0; g <= 3; g++) { const gy = pT + (plotH * g) / 3; grid += `<line x1="${pL}" y1="${gy}" x2="${W - pR}" y2="${gy}" stroke="#1e293b" stroke-dasharray="3,3"/><text x="${pL - 6}" y="${gy + 4}" text-anchor="end" fill="#64748b" font-size="10">${Math.round(maxV * (3 - g) / 3)}</text>`; }
-                    const step = Math.max(1, Math.ceil(pts.length / 7));
-                    pts.forEach((p, i) => { if (i % step === 0 || i === pts.length - 1) xLbls += `<text x="${p.x}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="10">${p.short}</text>`; dots += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#ef4444" stroke="#0a0d14" stroke-width="1.5" data-i="${i}" style="cursor:pointer;"/>`; });
-                    const svgWrap = document.createElement("div"); svgWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${grid}<path d="${area}" fill="rgba(239,68,68,0.18)"/><path d="${path}" fill="none" stroke="#ef4444" stroke-width="2.5"/>${xLbls}${dots}</svg>`;
-                    const tip = document.createElement("div"); tip.style.cssText = "font-size:12px;color:#fca5a5;margin-top:4px;min-height:16px;";
-                    svgWrap.querySelectorAll("circle").forEach(c => { const fn = () => { const pt = pts[parseInt(c.dataset.i, 10)]; tip.textContent = `${pt.label}: ${pt.value} wystąpień`; }; c.onmouseenter = fn; c.onclick = fn; });
-                    wrap.append(svgWrap, tip);
+                    const trend = buildTrendSvg(series, "#dc2626");
+                    if (trend) wrap.appendChild(trend);
                 } else if (chartData.kind === "types_breakdown" || chartData.kind === "uniqueness_breakdown") {
                     const isTypes = chartData.kind === "types_breakdown";
-                    const rangeTxt = (chartData.date_from || chartData.date_to) ? `(${chartData.date_from || "..."} – ${chartData.date_to || "teraz"})` : "(cały okres)";
-                    titleSpan.textContent = isTypes ? `🍩 Udział typów pasków ${rangeTxt}` : `🔁 Paski unikalne vs powtarzające się ${rangeTxt}`;
+                    titleSpan.textContent = isTypes ? "Udział typów pasków" : "Paski unikalne vs powtarzające się";
+                    subSpan.textContent = (chartData.date_from || chartData.date_to) ? `Okres: ${chartData.date_from || "początek"} – ${chartData.date_to || "teraz"}` : "Cały okres archiwum";
+
                     const segs = isTypes ? [
-                        { label: "Wiadomości (news)", value: chartData.news || 0, color: "#3b82f6" },
-                        { label: "Podpisy osób", value: chartData.person || 0, color: "#f59e0b" },
-                        { label: "Autorzy", value: chartData.author || 0, color: "#a855f7" }
+                        { label: "Wiadomości (belki info)", value: chartData.news || 0, color: "#93a8c7" },
+                        { label: "Podpisy osób", value: chartData.person || 0, color: "#c9a86a" },
+                        { label: "Autorzy", value: chartData.author || 0, color: "#8f8fa8" }
                     ] : [
-                        { label: "Unikalne (wystąpiły 1x)", value: chartData.unique_once || 0, color: "#22c55e" },
-                        { label: "Powtarzające się (emisje 2+x)", value: chartData.repeated_rows || 0, color: "#ef4444" }
+                        { label: "Unikalne (wystąpiły 1x)", value: chartData.unique_once || 0, color: "#6aa884" },
+                        { label: "Powtarzające się (2+x)", value: chartData.repeated_rows || 0, color: "#c85b5b" }
                     ];
                     const total = segs.reduce((a, b) => a + b.value, 0) || 1;
-                    const R = 52, C = 2 * Math.PI * R; let offset = 0, circles = "";
-                    segs.forEach(s => { const len = (s.value / total) * C; if (len > 0) { circles += `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)" />`; offset += len; } });
-                    const grid = document.createElement("div"); grid.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:6px;";
-                    const svgEl = document.createElement("div"); svgEl.innerHTML = `<svg width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#1e293b" stroke-width="22"/>${circles}<text x="70" y="74" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">${total}</text></svg>`;
-                    const legend = document.createElement("div"); legend.style.cssText = "flex:1 1 220px;display:flex;flex-direction:column;gap:8px;font-size:13px;";
+                    const R = 54, C = 2 * Math.PI * R; let offset = 0, circles = "";
+                    segs.forEach(s => { const len = (s.value / total) * C; if (len > 0) { circles += `<circle cx="72" cy="72" r="${R}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 72 72)" />`; offset += len; } });
+                    const grid = document.createElement("div"); grid.className = "donut-grid";
+                    const svgEl = document.createElement("div");
+                    svgEl.innerHTML = `<svg width="144" height="144" viewBox="0 0 144 144"><circle cx="72" cy="72" r="${R}" fill="none" stroke="#1b212d" stroke-width="18"/>${circles}<text x="72" y="76" text-anchor="middle" fill="#eef2f6" font-size="16" font-weight="700">${total}</text></svg>`;
+                    const legend = document.createElement("div"); legend.className = "donut-legend";
                     segs.forEach(s => {
-                        const row = document.createElement("div"); row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;";
-                        const left = document.createElement("span"); left.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.color};margin-right:6px;"></span>`; left.appendChild(document.createTextNode(s.label));
-                        const right = document.createElement("strong"); right.textContent = `${s.value} (${((s.value / total) * 100).toFixed(1)}%)`;
+                        const row = document.createElement("div"); row.className = "donut-row";
+                        const left = document.createElement("span"); left.className = "donut-label";
+                        left.innerHTML = `<span class="donut-swatch" style="background:${s.color};"></span>`;
+                        left.appendChild(document.createTextNode(s.label));
+                        const right = document.createElement("span"); right.className = "donut-val";
+                        right.textContent = `${s.value} (${((s.value / total) * 100).toFixed(1).replace(".", ",")}%)`;
                         row.append(left, right); legend.appendChild(row);
                     });
+                    if (!isTypes && chartData.distinct_groups !== undefined) {
+                        const extra = document.createElement("div"); extra.style.cssText = "font-size:12px;color:var(--muted);padding-top:4px;";
+                        extra.textContent = `Odrębnych grup: ${chartData.distinct_groups} (powtarzanych: ${chartData.repeated_groups})`;
+                        legend.appendChild(extra);
+                    }
                     grid.append(svgEl, legend); wrap.appendChild(grid);
                 }
                 container.appendChild(wrap);
             }
 
             // ==========================================
-            // KREATOR POSTA + KONFIGURATOR CZĘSTOTLIWOŚCI SŁÓW
+            // CZĘŚĆ 2: STAN POSTÓW, WYSZUKIWANIE, SORTOWANIE I PAGINACJA
+            // ==========================================
+            let allPosts = [];
+            let currentQuery = "", currentSort = "newest", currentKind = "all";
+            let currentPage = 1;
+            const PER_PAGE = 10;
+            let searchDebounce = null;
+
+            const searchInput = document.getElementById("searchInput");
+            const sortSelect = document.getElementById("sortSelect");
+            const kindFilterSelect = document.getElementById("kindFilterSelect");
+            const leadCount = document.getElementById("leadCount");
+            const paginationWrap = document.getElementById("paginationWrap");
+            const pageSummary = document.getElementById("pageSummary");
+            const pageButtons = document.getElementById("pageButtons");
+
+            function getFilteredSortedPosts() {
+                const q = currentQuery.toLowerCase();
+                let list = allPosts.filter(p => {
+                    const isAi = (p.author_name || "").toUpperCase() === "AI";
+                    const hasAnalytics = p.attachment_type === "word_frequency" || Boolean(p.chart_data) || ["pasek_curve", "types_breakdown", "uniqueness_breakdown"].includes(p.attachment_type);
+                    if (currentKind === "ai" && !isAi) return false;
+                    if (currentKind === "editorial" && isAi) return false;
+                    if (currentKind === "analytics" && !hasAnalytics) return false;
+                    if (currentKind === "pinned" && !p.is_pinned) return false;
+                    if (q) {
+                        const hay = `${p.title || ""} ${p.content || ""} ${p.author_name || ""} ${p.pasek?.ocr_text || ""}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+                list = [...list];
+                if (currentSort === "newest") {
+                    list.sort((a, b) => (Boolean(b.is_pinned) - Boolean(a.is_pinned)) || ((b.id || 0) - (a.id || 0)));
+                } else if (currentSort === "oldest") {
+                    list.sort((a, b) => (a.id || 0) - (b.id || 0));
+                } else if (currentSort === "likes_desc") {
+                    list.sort((a, b) => (Number(b.likes_count || 0) - Number(a.likes_count || 0)) || ((b.id || 0) - (a.id || 0)));
+                } else if (currentSort === "comments_desc") {
+                    list.sort((a, b) => (Number(b.comments_count || 0) - Number(a.comments_count || 0)) || ((b.id || 0) - (a.id || 0)));
+                }
+                return list;
+            }
+
+            function renderPagination(total, totalPages) {
+                if (total <= 0) { paginationWrap.style.display = "none"; return; }
+                paginationWrap.style.display = "flex";
+                pageSummary.innerHTML = `Strona <strong>${currentPage}</strong> z <strong>${totalPages}</strong> &middot; Wpisów: <strong>${total}</strong>`;
+                pageButtons.innerHTML = "";
+                const mkBtn = (label, target, disabled, active) => {
+                    const b = document.createElement("button"); b.type = "button";
+                    b.className = "pg-btn" + (active ? " active" : ""); b.textContent = label; b.disabled = disabled;
+                    if (!disabled && !active) b.onclick = () => { currentPage = target; renderPostsPage(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+                    return b;
+                };
+                pageButtons.appendChild(mkBtn("«", 1, currentPage <= 1, false));
+                pageButtons.appendChild(mkBtn("‹", currentPage - 1, currentPage <= 1, false));
+                const pages = [];
+                for (let p = 1; p <= totalPages; p++) if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) pages.push(p);
+                let prev = 0;
+                for (const p of pages) {
+                    if (prev && p - prev > 1) { const d = document.createElement("span"); d.className = "pg-dots"; d.textContent = "..."; pageButtons.appendChild(d); }
+                    pageButtons.appendChild(mkBtn(String(p), p, false, p === currentPage)); prev = p;
+                }
+                pageButtons.appendChild(mkBtn("›", currentPage + 1, currentPage >= totalPages, false));
+                pageButtons.appendChild(mkBtn("»", totalPages, currentPage >= totalPages, false));
+
+                const jumpForm = document.createElement("form"); jumpForm.className = "pg-jump";
+                const lbl = document.createElement("span"); lbl.textContent = "Strona:";
+                const inp = document.createElement("input"); inp.type = "number"; inp.min = "1"; inp.max = String(totalPages); inp.value = String(currentPage); inp.className = "pg-jump-input"; inp.disabled = totalPages <= 1;
+                const goBtn = document.createElement("button"); goBtn.type = "submit"; goBtn.className = "pg-btn"; goBtn.textContent = "Idź"; goBtn.disabled = totalPages <= 1;
+                jumpForm.onsubmit = (e) => {
+                    e.preventDefault(); let t = parseInt(inp.value, 10); if (isNaN(t)) return;
+                    currentPage = Math.max(1, Math.min(totalPages, t)); renderPostsPage(); window.scrollTo({ top: 0, behavior: "smooth" });
+                };
+                jumpForm.append(lbl, inp, goBtn); pageButtons.appendChild(jumpForm);
+            }
+
+            async function hydrateWordFreqPosts(wfPostIds) {
+                if (!wfPostIds.length) return;
+                try {
+                    const res = await rpc("rpc_get_word_freq_for_posts", { p_post_ids: wfPostIds });
+                    if (!res || !res.ok) return;
+                    (res.items || []).forEach(wf => {
+                        const slot = document.querySelector(`[data-wf-slot="${wf.id}"]`);
+                        if (slot) renderWordFreqWidget(slot, wf.data, wf.chart_mode, wf.created_at);
+                    });
+                } catch (e) {}
+            }
+
+            async function renderPostsPage() {
+                const feed = document.getElementById("postsFeed");
+                const filtered = getFilteredSortedPosts();
+                const total = filtered.length;
+                const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+                if (currentPage > totalPages) currentPage = totalPages;
+                const start = (currentPage - 1) * PER_PAGE;
+                const slice = filtered.slice(start, start + PER_PAGE);
+
+                leadCount.textContent = `Wpisów: ${total}${total !== allPosts.length ? ` (z ${allPosts.length})` : ""}`;
+                feed.innerHTML = "";
+                if (!slice.length) {
+                    feed.innerHTML = `<div class="empty-state">${allPosts.length ? "Brak wpisów spełniających wybrane kryteria wyszukiwania." : "Brak wpisów w aktualnościach."}</div>`;
+                    renderPagination(0, 1);
+                    return;
+                }
+
+                const wfPostIds = [];
+                slice.forEach(post => {
+                    const card = document.createElement("article");
+                    card.className = "post-card" + (post.is_pinned ? " pinned" : "");
+
+                    const head = document.createElement("div"); head.className = "post-head";
+                    const left = document.createElement("div"); left.className = "post-author";
+                    const isAiAuthor = (post.author_name || "").toUpperCase() === "AI";
+                    const av = document.createElement("div"); av.className = "avatar" + (isAiAuthor ? " avatar-ai" : "");
+                    av.textContent = isAiAuthor ? "AI" : "PR";
+
+                    const info = document.createElement("div");
+                    const an = document.createElement("div"); an.className = "author-name";
+                    an.appendChild(document.createTextNode(isAiAuthor ? "Przegląd AI" : (post.author_name || "Redakcja")));
+                    an.insertAdjacentHTML("beforeend", SVG.check);
+                    const tm = document.createElement("div"); tm.className = "post-time";
+                    tm.textContent = post.created_at + (post.updated_at ? ` · edytowano ${post.updated_at}` : "");
+                    info.append(an, tm); left.append(av, info);
+
+                    const right = document.createElement("div");
+                    if (post.is_pinned) { const pb = document.createElement("span"); pb.className = "tag-badge"; pb.textContent = "Przypięty"; right.appendChild(pb); }
+                    head.append(left, right); card.appendChild(head);
+
+                    const body = document.createElement("div"); body.className = "post-body";
+                    let titleEl = null, textEl = null;
+                    if (post.title) { titleEl = document.createElement("div"); titleEl.className = "post-title"; titleEl.textContent = post.title; body.appendChild(titleEl); }
+                    if (post.content) { textEl = document.createElement("div"); textEl.className = "post-text"; textEl.textContent = post.content; body.appendChild(textEl); }
+                    card.appendChild(body);
+
+                    if (post.attachment_type === "word_frequency") {
+                        const emb = document.createElement("div"); emb.className = "post-embed"; emb.dataset.wfSlot = post.id;
+                        if (post.chart_mode === "frozen" && post.chart_data && post.chart_data.kind === "word_frequency") {
+                            renderWordFreqWidget(emb, post.chart_data, "frozen", post.created_at);
+                        } else {
+                            emb.innerHTML = `<div style="padding:14px;font-size:12.5px;color:var(--muted);">Ładowanie statystyk...</div>`;
+                            wfPostIds.push(post.id);
+                        }
+                        card.appendChild(emb);
+                    } else if (post.attachment_type === "pasek" && post.pasek) {
+                        const emb = document.createElement("div"); emb.className = "post-embed";
+                        const im = document.createElement("img"); im.src = post.pasek.image_url; im.alt = post.pasek.ocr_text || ""; im.loading = "lazy";
+                        const cap = document.createElement("div"); cap.className = "embed-cap";
+                        const cInfo = document.createElement("span"); cInfo.textContent = `${post.pasek.created_at} · Wystąpił ${post.pasek.occurrence_count}x`;
+                        const cLink = document.createElement("a"); cLink.href = `./occurrences.html?g=${encodeURIComponent(post.pasek.group_hash)}`; cLink.textContent = "Zobacz wystąpienia";
+                        cap.append(cInfo, cLink); emb.append(im, cap); card.appendChild(emb);
+                    } else if (post.chart_data) {
+                        const emb = document.createElement("div"); emb.className = "post-embed";
+                        renderChartInto(emb, post.chart_data, post.chart_mode, post.created_at);
+                        card.appendChild(emb);
+                    }
+
+                    const foot = document.createElement("div"); foot.className = "post-foot";
+                    const acts = document.createElement("div"); acts.className = "post-actions";
+                    const lk = document.createElement("button"); lk.type = "button";
+                    lk.className = "act-btn" + (post.user_liked ? " liked" : "");
+                    lk.innerHTML = `${SVG.heart}<span>${post.likes_count || 0}</span>`;
+                    lk.onclick = async () => {
+                        const r = await rpc("rpc_toggle_post_like", { p_post_id: post.id });
+                        if (r && !r.error) {
+                            post.user_liked = Boolean(r.liked); post.likes_count = Number(r.likes_count || 0);
+                            lk.classList.toggle("liked", post.user_liked);
+                            lk.querySelector("span").textContent = post.likes_count;
+                        }
+                    };
+                    const cm = document.createElement("button"); cm.type = "button"; cm.className = "act-btn";
+                    cm.dataset.postComm = post.id;
+                    cm.innerHTML = `${SVG.comment}<span>Komentarze (${post.comments_count || 0})</span>`;
+                    cm.onclick = () => openPostComments(post);
+                    acts.append(lk, cm);
+
+                    const admActs = document.createElement("div"); admActs.className = "post-actions";
+                    if (IS_ADMIN) {
+                        const pinBtn = document.createElement("button"); pinBtn.type = "button"; pinBtn.className = "act-btn";
+                        pinBtn.textContent = post.is_pinned ? "Odepnij" : "Przypnij";
+                        pinBtn.onclick = async () => { await rpc("rpc_admin_toggle_pin_post", { p_post_id: post.id }); await loadPosts(); };
+                        const edBtn = document.createElement("button"); edBtn.type = "button"; edBtn.className = "act-btn";
+                        edBtn.textContent = "Edytuj";
+                        edBtn.onclick = () => openInlinePostEditor(card, body, post, titleEl, textEl, edBtn);
+                        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "act-btn btn-danger-hover";
+                        delBtn.textContent = "Usuń";
+                        delBtn.onclick = async () => {
+                            if (!confirm("Usunąć ten wpis?")) return;
+                            await rpc("rpc_admin_delete_post", { p_post_id: post.id });
+                            allPosts = allPosts.filter(x => x.id !== post.id);
+                            renderPostsPage();
+                        };
+                        admActs.append(pinBtn, edBtn, delBtn);
+                    }
+                    foot.append(acts, admActs); card.appendChild(foot);
+                    feed.appendChild(card);
+                });
+
+                renderPagination(total, totalPages);
+                if (wfPostIds.length) await hydrateWordFreqPosts(wfPostIds);
+            }
+
+            async function loadPosts() {
+                const feed = document.getElementById("postsFeed");
+                feed.innerHTML = `<div class="empty-state">Ładowanie aktualności...</div>`;
+                const collected = [];
+                const seen = new Set();
+                const batchSize = 50;
+                for (let pg = 1; pg <= 15; pg++) {
+                    const d = await rpc("rpc_get_posts", { p_page: pg, p_per_page: batchSize });
+                    const items = (d && Array.isArray(d.items)) ? d.items : [];
+                    items.forEach(it => { if (!seen.has(it.id)) { seen.add(it.id); collected.push(it); } });
+                    const tp = Number(d && d.total_pages) || 0;
+                    if (items.length < batchSize || (tp > 0 && pg >= tp)) break;
+                }
+                allPosts = collected;
+                await renderPostsPage();
+            }
+
+            searchInput.addEventListener("input", () => {
+                clearTimeout(searchDebounce);
+                searchDebounce = setTimeout(() => { currentQuery = searchInput.value.trim(); currentPage = 1; renderPostsPage(); }, 220);
+            });
+            sortSelect.onchange = () => { currentSort = sortSelect.value; currentPage = 1; renderPostsPage(); };
+            kindFilterSelect.onchange = () => { currentKind = kindFilterSelect.value; currentPage = 1; renderPostsPage(); };
+            document.getElementById("resetFiltersBtn").onclick = () => {
+                searchInput.value = ""; currentQuery = "";
+                sortSelect.value = "newest"; currentSort = "newest";
+                kindFilterSelect.value = "all"; currentKind = "all";
+                currentPage = 1; renderPostsPage();
+            };
+
+            // ==========================================
+            // CZĘŚĆ 3: KREATOR POSTA (ADMIN)
             // ==========================================
             const composerCard = document.getElementById("composerCard");
             const postTitleInput = document.getElementById("postTitleInput");
@@ -513,9 +1172,7 @@
             const composerPreview = document.getElementById("composerPreview");
             const pickerResults = document.getElementById("pickerResults");
 
-            let chosenPasek = null;
-            let wfExtraForms = [];
-            let wfPreviewTimer = null;
+            let chosenPasek = null, wfExtraForms = [], wfPreviewTimer = null;
 
             function getWfConfig() {
                 const checkedTypes = Array.from(document.querySelectorAll(".wf-type-chk:checked")).map(c => c.value);
@@ -530,91 +1187,67 @@
                     date_to: chartDateTo.value || ""
                 };
             }
-
             function renderWfTags() {
                 wfExtraTags.innerHTML = "";
                 wfExtraForms.forEach((f, idx) => {
-                    const tag = document.createElement("span"); tag.className = "wf-tag";
-                    tag.appendChild(document.createTextNode(f));
+                    const tag = document.createElement("span"); tag.className = "wf-tag"; tag.appendChild(document.createTextNode(f));
                     const x = document.createElement("button"); x.type = "button"; x.textContent = "×";
                     x.onclick = () => { wfExtraForms.splice(idx, 1); renderWfTags(); scheduleWfPreview(); };
-                    tag.appendChild(x);
-                    wfExtraTags.appendChild(tag);
+                    tag.appendChild(x); wfExtraTags.appendChild(tag);
                 });
             }
-
             function addExtraFormsFromInput() {
-                const raw = wfExtraInput.value;
-                if (!raw.trim()) return;
+                const raw = wfExtraInput.value; if (!raw.trim()) return;
                 raw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(w => {
-                    if (!wfExtraForms.some(x => x.toLowerCase() === w.toLowerCase()) && w.toLowerCase() !== wfMainWord.value.trim().toLowerCase()) {
-                        wfExtraForms.push(w);
-                    }
+                    if (!wfExtraForms.some(x => x.toLowerCase() === w.toLowerCase()) && w.toLowerCase() !== wfMainWord.value.trim().toLowerCase()) wfExtraForms.push(w);
                 });
-                wfExtraInput.value = "";
-                renderWfTags();
-                scheduleWfPreview();
+                wfExtraInput.value = ""; renderWfTags(); scheduleWfPreview();
             }
-
             function scheduleWfPreview() {
                 if (attTypeSelect.value !== "word_frequency") return;
-                clearTimeout(wfPreviewTimer);
-                wfPreviewTimer = setTimeout(updateComposerPreview, 240);
+                clearTimeout(wfPreviewTimer); wfPreviewTimer = setTimeout(updateComposerPreview, 240);
             }
-
             async function updateComposerUI() {
                 const t = attTypeSelect.value;
                 wfBuilder.classList.toggle("open", t === "word_frequency");
-                pasekPickerWrap.style.display = (t === "pasek" || t === "pasek_curve") ? "block" : "none";
-                chartModeWrap.style.display = (t === "word_frequency" || t === "pasek_curve" || t === "types_breakdown" || t === "uniqueness_breakdown") ? "block" : "none";
+                pasekPickerWrap.style.display = (t === "pasek" || t === "pasek_curve") ? "flex" : "none";
+                chartModeWrap.style.display = (t === "word_frequency" || t === "pasek_curve" || t === "types_breakdown" || t === "uniqueness_breakdown") ? "flex" : "none";
                 dateRangeWrap.style.display = (t === "word_frequency" || t === "types_breakdown" || t === "uniqueness_breakdown") ? "grid" : "none";
                 wfTypesWrap.style.display = wfShowPctChk.checked ? "flex" : "none";
                 await updateComposerPreview();
             }
-
             async function updateComposerPreview() {
-                const t = attTypeSelect.value;
-                composerPreview.innerHTML = "";
+                const t = attTypeSelect.value; composerPreview.innerHTML = "";
                 if (t === "none") { composerPreview.style.display = "none"; return; }
-
                 if (t === "word_frequency") {
                     const wfCfg = getWfConfig();
                     if (!wfCfg.main_word) {
                         composerPreview.style.display = "block";
-                        composerPreview.innerHTML = `<div style="font-size:13px;color:#94a3b8;">Wpisz słowo główne (np. <strong>Tusk</strong>), aby zobaczyć dynamiczny podgląd posta na żywo...</div>`;
+                        composerPreview.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">Wpisz słowo główne (np. Tusk), aby zobaczyć podgląd analizy.</div>`;
                         return;
                     }
                     composerPreview.style.display = "block";
-                    const lbl = document.createElement("div");
-                    lbl.style.cssText = "font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#c084fc;";
-                    lbl.textContent = "Podgląd posta na żywo przed publikacją";
-
+                    const lbl = document.createElement("div"); lbl.className = "rail-title"; lbl.textContent = "Podgląd przed publikacją";
                     const fakeCard = document.createElement("article"); fakeCard.className = "post-card live-preview-card";
                     const pHead = document.createElement("div"); pHead.className = "post-head";
-                    pHead.innerHTML = `<div class="post-author"><div class="avatar">PR</div><div><div class="author-name">${CURRENT_USER} <span class="verified-dot">✓</span></div><div class="post-time">teraz • podgląd</div></div></div>`;
+                    pHead.innerHTML = `<div class="post-author"><div class="avatar">PR</div><div><div class="author-name">${CURRENT_USER}${SVG.check}</div><div class="post-time">Podgląd</div></div></div>`;
                     const pBody = document.createElement("div"); pBody.className = "post-body";
                     const tt = postTitleInput.value.trim(), cc = postContentInput.value.trim();
                     if (tt) { const te = document.createElement("div"); te.className = "post-title"; te.textContent = tt; pBody.appendChild(te); }
                     if (cc) { const ce = document.createElement("div"); ce.className = "post-text"; ce.textContent = cc; pBody.appendChild(ce); }
                     const emb = document.createElement("div"); emb.className = "post-embed";
-                    emb.innerHTML = `<div style="padding:14px;font-size:12.5px;color:#94a3b8;">⏳ Przeliczanie liczników z bazy...</div>`;
-                    fakeCard.append(pHead, pBody, emb);
-                    composerPreview.append(lbl, fakeCard);
-
+                    emb.innerHTML = `<div style="padding:14px;font-size:12.5px;color:var(--muted);">Przeliczanie...</div>`;
+                    fakeCard.append(pHead, pBody, emb); composerPreview.append(lbl, fakeCard);
                     const r = await rpc("rpc_compute_word_frequency", { p_cfg: wfCfg });
-                    if (r && r.ok) {
-                        renderWordFreqWidget(emb, r.data, chartModeSelect.value, "chwila publikacji");
-                    } else {
-                        emb.innerHTML = `<div style="padding:12px;color:#fca5a5;font-size:12.5px;">Błąd podglądu: ${(r && r.error) || "uruchom SQL migrację"}</div>`;
-                    }
+                    if (r && r.ok) renderWordFreqWidget(emb, r.data, chartModeSelect.value, "publikacja");
+                    else emb.innerHTML = `<div style="padding:12px;color:#e8a8a8;font-size:12.5px;">Błąd: ${(r && r.error) || "brak funkcji SQL"}</div>`;
                     return;
                 }
-
                 if (t === "pasek") {
                     if (!chosenPasek) { composerPreview.style.display = "none"; return; }
                     composerPreview.style.display = "block";
-                    const im = document.createElement("img"); im.src = chosenPasek.image_url; im.style.cssText = "width:100%;border-radius:6px;";
-                    const tx = document.createElement("div"); tx.style.cssText = "font-size:12px;color:#94a3b8;margin-top:6px;"; tx.textContent = `#${chosenPasek.id} • ${chosenPasek.ocr_text}`;
+                    const im = document.createElement("img"); im.src = chosenPasek.image_url; im.style.cssText = "width:100%;border-radius:4px;";
+                    const tx = document.createElement("div"); tx.style.cssText = "font-size:12px;color:var(--muted);margin-top:6px;"; tx.textContent = `#${chosenPasek.id} · ${chosenPasek.ocr_text}`;
                     composerPreview.append(im, tx);
                 } else if (t === "pasek_curve") {
                     if (!chosenPasek || !chosenPasek.group_hash) { composerPreview.style.display = "none"; return; }
@@ -627,14 +1260,13 @@
                     if (r.ok) renderChartInto(composerPreview, r.chart_data, chartModeSelect.value, "podgląd");
                 }
             }
-
             async function searchPicker(q, pid) {
                 const r = await rpc("rpc_admin_search_paski_quick", { p_q: q || "", p_pasek_id: pid || null });
                 pickerResults.innerHTML = "";
                 (r.items || []).forEach(it => {
                     const row = document.createElement("div"); row.className = "picker-item";
-                    const span = document.createElement("span"); span.textContent = `[#${it.id} • ${it.occurrence_count}x] ${it.ocr_text.slice(0, 75)}`;
-                    const b = document.createElement("strong"); b.style.color = "#93c5fd"; b.textContent = "Wybierz";
+                    const span = document.createElement("span"); span.textContent = `#${it.id} (${it.occurrence_count}x) — ${it.ocr_text.slice(0, 72)}`;
+                    const b = document.createElement("strong"); b.textContent = "Wybierz";
                     row.append(span, b);
                     row.onclick = () => { chosenPasek = it; pickerResults.innerHTML = ""; updateComposerPreview(); };
                     pickerResults.appendChild(row);
@@ -643,7 +1275,9 @@
             }
 
             if (IS_ADMIN) {
-                document.getElementById("toggleComposerBtn").onclick = () => composerCard.classList.toggle("open");
+                const openComposer = () => { composerCard.classList.add("open"); composerCard.scrollIntoView({ behavior: "smooth", block: "start" }); };
+                document.getElementById("toggleComposerBtn").onclick = () => { if (composerCard.classList.contains("open")) composerCard.classList.remove("open"); else openComposer(); };
+                document.getElementById("closeComposerBtn").onclick = () => composerCard.classList.remove("open");
                 attTypeSelect.onchange = updateComposerUI;
                 chartModeSelect.onchange = updateComposerPreview;
                 chartDateFrom.onchange = updateComposerPreview;
@@ -656,131 +1290,279 @@
                 wfDedupChk.onchange = updateComposerPreview;
                 document.querySelectorAll(".wf-type-chk").forEach(c => { c.onchange = updateComposerPreview; });
                 document.getElementById("wfAddFormBtn").onclick = addExtraFormsFromInput;
-                wfExtraInput.addEventListener("keydown", (e) => {
-                    if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addExtraFormsFromInput(); }
-                });
+                wfExtraInput.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addExtraFormsFromInput(); } });
                 document.getElementById("pickerSearchBtn").onclick = () => searchPicker(document.getElementById("pickerSearchIn").value);
 
                 const sp = new URLSearchParams(location.search);
-                if (sp.get("attach_pasek")) {
-                    composerCard.classList.add("open"); attTypeSelect.value = "pasek";
-                    await updateComposerUI(); await searchPicker("", parseInt(sp.get("attach_pasek"), 10));
-                } else if (sp.get("attach_chart") === "pasek_curve" && sp.get("g")) {
-                    composerCard.classList.add("open"); attTypeSelect.value = "pasek_curve";
-                    chosenPasek = { group_hash: sp.get("g"), id: 0, ocr_text: "" };
-                    await updateComposerUI();
-                }
+                if (sp.get("attach_pasek")) { composerCard.classList.add("open"); attTypeSelect.value = "pasek"; await updateComposerUI(); await searchPicker("", parseInt(sp.get("attach_pasek"), 10)); }
+                else if (sp.get("attach_chart") === "pasek_curve" && sp.get("g")) { composerCard.classList.add("open"); attTypeSelect.value = "pasek_curve"; chosenPasek = { group_hash: sp.get("g"), id: 0, ocr_text: "" }; await updateComposerUI(); }
 
                 document.getElementById("publishPostBtn").onclick = async () => {
-                    const t = attTypeSelect.value;
-                    const title = postTitleInput.value.trim();
-                    const content = postContentInput.value.trim();
-                    if (!content && t !== "word_frequency") { alert("Wpisz treść posta."); return; }
-
-                    const pubBtn = document.getElementById("publishPostBtn");
-                    pubBtn.disabled = true;
+                    const t = attTypeSelect.value, title = postTitleInput.value.trim(), content = postContentInput.value.trim();
+                    if (!content && t !== "word_frequency") { alert("Wpisz treść wpisu."); return; }
+                    const pubBtn = document.getElementById("publishPostBtn"); pubBtn.disabled = true;
                     try {
                         let r;
                         if (t === "word_frequency") {
                             if (wfExtraInput.value.trim()) addExtraFormsFromInput();
-                            const wfCfg = getWfConfig();
-                            if (!wfCfg.main_word) { alert("Podaj słowo główne do analizy."); wfMainWord.focus(); return; }
-                            r = await rpc("rpc_admin_create_word_freq_post", {
-                                p_title: title,
-                                p_content: content,
-                                p_chart_config: wfCfg,
-                                p_chart_mode: chartModeSelect.value,
-                                p_is_pinned: document.getElementById("postPinChk").checked
-                            });
+                            const wfCfg = getWfConfig(); if (!wfCfg.main_word) { alert("Podaj słowo główne."); wfMainWord.focus(); return; }
+                            r = await rpc("rpc_admin_create_word_freq_post", { p_title: title, p_content: content, p_chart_config: wfCfg, p_chart_mode: chartModeSelect.value, p_is_pinned: document.getElementById("postPinChk").checked });
                         } else {
                             let chCfg = {};
-                            if (t === "pasek_curve") {
-                                if (!chosenPasek || !chosenPasek.group_hash) { alert("Wybierz pasek do wykresu."); return; }
-                                chCfg = { group_hash: chosenPasek.group_hash };
-                            } else if (t === "types_breakdown" || t === "uniqueness_breakdown") {
-                                chCfg = { date_from: chartDateFrom.value, date_to: chartDateTo.value };
-                            }
+                            if (t === "pasek_curve") { if (!chosenPasek || !chosenPasek.group_hash) { alert("Wybierz pasek do wykresu."); return; } chCfg = { group_hash: chosenPasek.group_hash }; }
+                            else if (t === "types_breakdown" || t === "uniqueness_breakdown") chCfg = { date_from: chartDateFrom.value, date_to: chartDateTo.value };
                             if (t === "pasek" && !chosenPasek) { alert("Wybierz pasek z listy."); return; }
-                            r = await rpc("rpc_admin_create_post", {
-                                p_title: title, p_content: content, p_attachment_type: t,
-                                p_pasek_id: (t === "pasek" && chosenPasek) ? chosenPasek.id : null,
-                                p_chart_config: chCfg, p_chart_mode: chartModeSelect.value,
-                                p_is_pinned: document.getElementById("postPinChk").checked
-                            });
+                            r = await rpc("rpc_admin_create_post", { p_title: title, p_content: content, p_attachment_type: t, p_pasek_id: (t === "pasek" && chosenPasek) ? chosenPasek.id : null, p_chart_config: chCfg, p_chart_mode: chartModeSelect.value, p_is_pinned: document.getElementById("postPinChk").checked });
                         }
                         if (r && r.ok) {
                             postTitleInput.value = ""; postContentInput.value = "";
                             wfMainWord.value = ""; wfExtraInput.value = ""; wfExtraForms = []; renderWfTags();
-                            attTypeSelect.value = "none"; chosenPasek = null;
-                            composerCard.classList.remove("open");
-                            await updateComposerUI();
-                            await loadPosts();
-                        } else alert((r && r.error) || "Błąd publikacji");
+                            attTypeSelect.value = "none"; chosenPasek = null; composerCard.classList.remove("open");
+                            currentPage = 1; await updateComposerUI(); await loadPosts();
+                        } else alert((r && r.error) || "Błąd publikacji.");
                     } finally { pubBtn.disabled = false; }
                 };
             }
 
-            // KOMENTARZE DO POSTÓW
+            // ==========================================
+            // CZĘŚĆ 4: PEŁNA EDYCJA INLINE POSTA I ZAŁĄCZNIKA
+            // ==========================================
+            function openInlinePostEditor(card, body, post, titleEl, textEl, edBtn) {
+                if (card.classList.contains("editing")) return;
+                card.classList.add("editing"); edBtn.disabled = true;
+                if (titleEl) titleEl.style.display = "none";
+                if (textEl) textEl.style.display = "none";
+
+                const editor = document.createElement("div"); editor.className = "post-inline-editor";
+                editor.innerHTML = `<div style="font-size:12px;color:var(--muted);">Ładowanie danych wpisu...</div>`;
+                body.appendChild(editor);
+
+                (async () => {
+                    const edRes = await rpc("rpc_admin_get_post_edit_data", { p_post_id: post.id });
+                    const pdata = (edRes && edRes.ok && edRes.post) ? edRes.post : {
+                        id: post.id, title: post.title || "", content: post.content || "",
+                        attachment_type: post.attachment_type || "none", pasek_id: post.pasek?.id || null,
+                        pasek: post.pasek || null, chart_config: {}, chart_mode: post.chart_mode || "live"
+                    };
+                    const curCfg = pdata.chart_config || {};
+                    let edForms = Array.isArray(curCfg.extra_forms) ? [...curCfg.extra_forms] : [];
+                    let edPasek = pdata.pasek || (pdata.pasek_id ? { id: pdata.pasek_id, ocr_text: `Pasek #${pdata.pasek_id}` } : null);
+
+                    editor.innerHTML = "";
+                    const tIn = document.createElement("input"); tIn.type = "text"; tIn.className = "field-input"; tIn.style.fontWeight = "600"; tIn.placeholder = "Tytuł (opcjonalnie)"; tIn.value = pdata.title || "";
+                    const cIn = document.createElement("textarea"); cIn.className = "field-textarea"; cIn.placeholder = "Treść..."; cIn.value = pdata.content || "";
+                    const resizeTa = () => { cIn.style.height = "auto"; cIn.style.height = Math.max(84, cIn.scrollHeight + 6) + "px"; };
+                    cIn.oninput = resizeTa;
+
+                    const attBox = document.createElement("div");
+                    attBox.style.cssText = "background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:9px;";
+                    const attTitle = document.createElement("div"); attTitle.className = "rail-title"; attTitle.textContent = "Załącznik interaktywny";
+
+                    const topRow = document.createElement("div"); topRow.className = "row-2";
+                    const typeSel = document.createElement("select"); typeSel.className = "field-select";
+                    typeSel.innerHTML = `
+                        <option value="none">Brak załącznika</option>
+                        <option value="word_frequency">Częstotliwość występowania słów</option>
+                        <option value="pasek">Wybrany pasek z archiwum</option>
+                        <option value="pasek_curve">Wykres występowania paska</option>
+                        <option value="types_breakdown">Udział typów pasków</option>
+                        <option value="uniqueness_breakdown">Unikalne vs powtarzające się</option>`;
+                    typeSel.value = pdata.attachment_type || "none";
+                    const modeSel = document.createElement("select"); modeSel.className = "field-select";
+                    modeSel.innerHTML = `<option value="live">Aktualizowane na żywo</option><option value="frozen">Zatrzymane (snapshot)</option>`;
+                    modeSel.value = pdata.chart_mode === "frozen" ? "frozen" : "live";
+                    topRow.append(typeSel, modeSel);
+
+                    const dyn = document.createElement("div"); dyn.style.cssText = "display:flex;flex-direction:column;gap:8px;";
+                    attBox.append(attTitle, topRow, dyn);
+
+                    let edMainW, edFrom, edTo, edShowF, edShowP, edDedup, edPctChecks = [];
+                    function renderDyn() {
+                        const t = typeSel.value;
+                        modeSel.style.display = (t === "none" || t === "pasek") ? "none" : "block";
+                        dyn.innerHTML = "";
+                        if (t === "word_frequency") {
+                            const row = document.createElement("div"); row.className = "row-2";
+                            edMainW = document.createElement("input"); edMainW.className = "field-input"; edMainW.placeholder = "Słowo główne"; edMainW.value = curCfg.main_word || "";
+                            const addW = document.createElement("div"); addW.style.cssText = "display:flex;gap:6px;";
+                            const exIn = document.createElement("input"); exIn.className = "field-input"; exIn.placeholder = "Formy dodatkowe";
+                            const exBtn = document.createElement("button"); exBtn.type = "button"; exBtn.className = "btn btn-sm"; exBtn.textContent = "Dodaj";
+                            addW.append(exIn, exBtn); row.append(edMainW, addW);
+                            const tagsWrap = document.createElement("div"); tagsWrap.className = "wf-tags";
+                            const drawTags = () => {
+                                tagsWrap.innerHTML = "";
+                                edForms.forEach((f, i) => {
+                                    const tg = document.createElement("span"); tg.className = "wf-tag"; tg.appendChild(document.createTextNode(f));
+                                    const xb = document.createElement("button"); xb.type = "button"; xb.textContent = "×";
+                                    xb.onclick = () => { edForms.splice(i, 1); drawTags(); };
+                                    tg.appendChild(xb); tagsWrap.appendChild(tg);
+                                });
+                            };
+                            const pushForms = () => { exIn.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(w => { if (!edForms.some(x => x.toLowerCase() === w.toLowerCase())) edForms.push(w); }); exIn.value = ""; drawTags(); };
+                            exBtn.onclick = pushForms;
+                            exIn.onkeydown = e => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); pushForms(); } };
+                            drawTags();
+
+                            const dRow = document.createElement("div"); dRow.className = "row-2";
+                            edFrom = document.createElement("input"); edFrom.type = "date"; edFrom.className = "field-input field-date"; edFrom.value = curCfg.date_from || "";
+                            edTo = document.createElement("input"); edTo.type = "date"; edTo.className = "field-input field-date"; edTo.value = curCfg.date_to || "";
+                            dRow.append(edFrom, edTo);
+
+                            const opts = document.createElement("div"); opts.className = "wf-opt-group";
+                            edShowF = document.createElement("input"); edShowF.type = "checkbox"; edShowF.checked = curCfg.show_form_counts !== false;
+                            edShowP = document.createElement("input"); edShowP.type = "checkbox"; edShowP.checked = curCfg.show_percentage !== false;
+                            edDedup = document.createElement("input"); edDedup.type = "checkbox"; edDedup.checked = Boolean(curCfg.deduplicate);
+                            const mkLbl = (cb, tx) => { const l = document.createElement("label"); l.className = "wf-chk"; l.append(cb, document.createTextNode(tx)); return l; };
+                            const typesSel = Array.isArray(curCfg.percentage_types) ? curCfg.percentage_types : ["news", "person", "author"];
+                            const tRow = document.createElement("div"); tRow.className = "wf-types-row";
+                            edPctChecks = [];
+                            [["news", "Belka informacyjna"], ["person", "Podpis"], ["author", "Autor"]].forEach(([val, lb]) => {
+                                const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = val; cb.checked = typesSel.includes(val);
+                                edPctChecks.push(cb);
+                                const pl = document.createElement("label"); pl.className = "wf-type-pill"; pl.append(cb, document.createTextNode(lb)); tRow.appendChild(pl);
+                            });
+                            opts.append(mkLbl(edShowF, "Pokazuj liczniki form"), mkLbl(edShowP, "Pokazuj udział procentowy"), tRow, mkLbl(edDedup, "Powtórki jednorazowo (1 na grupę)"));
+                            dyn.append(row, tagsWrap, dRow, opts);
+                        } else if (t === "types_breakdown" || t === "uniqueness_breakdown") {
+                            const dRow = document.createElement("div"); dRow.className = "row-2";
+                            edFrom = document.createElement("input"); edFrom.type = "date"; edFrom.className = "field-input field-date"; edFrom.value = curCfg.date_from || "";
+                            edTo = document.createElement("input"); edTo.type = "date"; edTo.className = "field-input field-date"; edTo.value = curCfg.date_to || "";
+                            dRow.append(edFrom, edTo); dyn.appendChild(dRow);
+                        } else if (t === "pasek" || t === "pasek_curve") {
+                            const info = document.createElement("div"); info.style.cssText = "font-size:12px;color:var(--text-2);";
+                            info.textContent = edPasek ? `Wybrano: #${edPasek.id || "?"} — ${(edPasek.ocr_text || "").slice(0, 70)}` : (curCfg.group_hash ? `Grupa: ${curCfg.group_hash}` : "Brak wybranego paska");
+                            const sRow = document.createElement("div"); sRow.style.cssText = "display:flex;gap:6px;";
+                            const sIn = document.createElement("input"); sIn.className = "field-input"; sIn.placeholder = "Szukaj tekstu lub ID...";
+                            const sBtn = document.createElement("button"); sBtn.type = "button"; sBtn.className = "btn btn-sm"; sBtn.textContent = "Szukaj";
+                            const sRes = document.createElement("div"); sRes.className = "picker-results";
+                            sBtn.onclick = async () => {
+                                const q = sIn.value.trim();
+                                const r = await rpc("rpc_admin_search_paski_quick", { p_q: /^\d+$/.test(q) ? "" : q, p_pasek_id: /^\d+$/.test(q) ? parseInt(q, 10) : null });
+                                sRes.innerHTML = "";
+                                (r.items || []).forEach(it => {
+                                    const pr = document.createElement("div"); pr.className = "picker-item";
+                                    pr.textContent = `#${it.id} — ${(it.ocr_text || "").slice(0, 70)}`;
+                                    pr.onclick = () => { edPasek = it; curCfg.group_hash = it.group_hash; info.textContent = `Wybrano: #${it.id} — ${(it.ocr_text || "").slice(0, 70)}`; sRes.innerHTML = ""; };
+                                    sRes.appendChild(pr);
+                                });
+                            };
+                            sRow.append(sIn, sBtn); dyn.append(info, sRow, sRes);
+                        }
+                    }
+                    typeSel.onchange = renderDyn; renderDyn();
+
+                    const errDiv = document.createElement("div"); errDiv.className = "post-inline-err";
+                    const actRow = document.createElement("div"); actRow.className = "post-inline-actions";
+                    const hint = document.createElement("span"); hint.className = "post-inline-hint"; hint.textContent = "Esc — anuluj";
+                    const btns = document.createElement("div"); btns.className = "post-inline-btns";
+                    const cancelBtn = document.createElement("button"); cancelBtn.type = "button"; cancelBtn.className = "btn btn-sm"; cancelBtn.textContent = "Anuluj";
+                    const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn btn-sm btn-active"; saveBtn.textContent = "Zapisz zmiany";
+
+                    const closeEditor = () => {
+                        editor.remove();
+                        if (titleEl) titleEl.style.display = "";
+                        if (textEl) textEl.style.display = "";
+                        card.classList.remove("editing"); edBtn.disabled = false;
+                    };
+                    saveBtn.onclick = async () => {
+                        const attType = typeSel.value; let outCfg = {};
+                        if (attType === "word_frequency") {
+                            const mw = edMainW ? edMainW.value.trim() : "";
+                            if (!mw) { errDiv.textContent = "Podaj słowo główne."; errDiv.style.display = "block"; return; }
+                            const ptypes = edPctChecks.filter(c => c.checked).map(c => c.value);
+                            outCfg = { main_word: mw, extra_forms: edForms, show_form_counts: edShowF.checked, show_percentage: edShowP.checked, percentage_types: ptypes.length ? ptypes : ["news", "person", "author"], deduplicate: edDedup.checked, date_from: edFrom.value || "", date_to: edTo.value || "" };
+                        } else if (attType === "types_breakdown" || attType === "uniqueness_breakdown") {
+                            outCfg = { date_from: edFrom.value || "", date_to: edTo.value || "" };
+                        } else if (attType === "pasek_curve") {
+                            outCfg = { group_hash: edPasek?.group_hash || curCfg.group_hash || "" };
+                        }
+                        saveBtn.disabled = true; saveBtn.textContent = "Zapisywanie...";
+                        const r = await rpc("rpc_admin_update_post_full", {
+                            p_post_id: post.id, p_title: tIn.value.trim(), p_content: cIn.value.trim(),
+                            p_attachment_type: attType, p_pasek_id: attType === "pasek" ? (edPasek?.id || null) : null,
+                            p_chart_config: outCfg, p_chart_mode: modeSel.value
+                        });
+                        if (r && r.ok) await loadPosts();
+                        else { errDiv.textContent = "Błąd: " + ((r && r.error) || "nieznany"); errDiv.style.display = "block"; saveBtn.disabled = false; saveBtn.textContent = "Zapisz zmiany"; }
+                    };
+                    cancelBtn.onclick = closeEditor;
+                    tIn.addEventListener("keydown", e => { if (e.key === "Escape") closeEditor(); });
+                    cIn.addEventListener("keydown", e => { if (e.key === "Escape") closeEditor(); });
+                    btns.append(cancelBtn, saveBtn); actRow.append(hint, btns);
+                    editor.append(tIn, cIn, attBox, errDiv, actRow); resizeTa();
+                })();
+            }
+
+            // ==========================================
+            // CZĘŚĆ 5: KOMENTARZE
+            // ==========================================
             const commentsModal = document.getElementById("commentsModal");
             const commentsTree = document.getElementById("commentsTree");
             const rootNick = document.getElementById("rootNick");
             const rootContent = document.getElementById("rootContent");
             let activePostId = null;
 
-            document.getElementById("modalCloseBtn").onclick = () => { commentsModal.classList.remove("open"); activePostId = null; };
-            commentsModal.addEventListener("click", (e) => { if (e.target === commentsModal) { commentsModal.classList.remove("open"); activePostId = null; } });
+            const closeComments = () => { commentsModal.classList.remove("open"); activePostId = null; };
+            document.getElementById("modalCloseBtn").onclick = closeComments;
+            commentsModal.addEventListener("click", (e) => { if (e.target === commentsModal) closeComments(); });
+            document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeComments(); });
+
+            function syncCommentCount(postId, count) {
+                const p = allPosts.find(x => x.id === postId);
+                if (p) p.comments_count = count;
+                const btn = document.querySelector(`[data-post-comm="${postId}"] span`);
+                if (btn) btn.textContent = `Komentarze (${count})`;
+            }
 
             async function openPostComments(post) {
                 activePostId = post.id;
-                document.getElementById("modalTitle").textContent = `Komentarze • ${post.created_at}`;
+                document.getElementById("modalTitle").textContent = `Komentarze — ${post.created_at}`;
                 if (!rootNick.value) rootNick.value = CURRENT_USER;
                 rootContent.value = ""; commentsModal.classList.add("open");
                 await loadPostComments(post.id);
             }
             async function loadPostComments(postId) {
-                commentsTree.innerHTML = "<div style='color:#94a3b8;font-size:13px'>Ładowanie...</div>";
+                commentsTree.innerHTML = `<div style="color:var(--muted);font-size:13px;">Ładowanie...</div>`;
                 const d = await rpc("rpc_get_post_comments", { p_post_id: postId });
                 const list = d.comments || [];
-                const btn = document.querySelector(`[data-post-comm="${postId}"]`);
-                if (btn) btn.textContent = `💬 Komentarze (${list.length})`;
+                syncCommentCount(postId, list.length);
                 renderPostComments(list);
             }
             function renderPostComments(flat) {
                 commentsTree.innerHTML = "";
-                if (!flat.length) { commentsTree.innerHTML = "<div style='color:#94a3b8;font-size:13px'>Brak komentarzy.</div>"; return; }
+                if (!flat.length) { commentsTree.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak komentarzy.</div>`; return; }
                 const byId = {}, roots = [];
                 flat.forEach(c => { byId[c.id] = Object.assign({}, c, { children: [] }); });
                 flat.forEach(c => { if (c.parent_id && byId[c.parent_id]) byId[c.parent_id].children.push(byId[c.id]); else roots.push(byId[c.id]); });
                 function mkNode(node) {
                     const box = document.createElement("div"); box.className = "c-node";
-                    const top = document.createElement("div"); top.style.cssText = "display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;";
+                    const top = document.createElement("div"); top.className = "c-top";
                     const nk = document.createElement("strong"); nk.textContent = node.nickname;
-                    const tm = document.createElement("span"); tm.style.color = "#94a3b8"; tm.textContent = node.created_at;
+                    const tm = document.createElement("span"); tm.style.cssText = "color:var(--muted);font-variant-numeric:tabular-nums;"; tm.textContent = node.created_at;
                     top.append(nk, tm);
-                    const txt = document.createElement("div"); txt.style.cssText = "font-size:14px;margin-bottom:8px;white-space:pre-wrap;word-break:break-word;"; txt.textContent = node.content;
-                    const acts = document.createElement("div"); acts.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;";
-                    const lk = document.createElement("button"); lk.type = "button"; lk.className = "btn-sm" + (node.user_liked ? " liked" : ""); lk.textContent = `👍 ${node.likes_count || 0}`;
-                    const ls = document.createElement("button"); ls.type = "button"; ls.className = "btn-sm"; ls.textContent = `Polubienia (${(node.likes_list || []).length})`;
+                    const txt = document.createElement("div"); txt.className = "c-text"; txt.textContent = node.content;
+                    const acts = document.createElement("div"); acts.className = "c-actions";
+                    const lk = document.createElement("button"); lk.type = "button"; lk.className = "c-btn" + (node.user_liked ? " liked" : ""); lk.textContent = `Lubię (${node.likes_count || 0})`;
+                    const ls = document.createElement("button"); ls.type = "button"; ls.className = "c-btn"; ls.textContent = `Polubienia (${(node.likes_list || []).length})`;
                     const lbox = document.createElement("div"); lbox.className = "c-likes-box";
                     const fillL = (arr) => { lbox.textContent = (!arr || !arr.length) ? "Brak polubień." : "Polubili: " + arr.map(x => `${x.nickname} (${x.created_at})`).join(", "); };
                     fillL(node.likes_list);
-                    lk.onclick = async () => { const r = await rpc("rpc_toggle_post_comment_like", { p_comment_id: node.id, p_nickname: rootNick.value.trim() || CURRENT_USER }); lk.textContent = `👍 ${r.likes_count}`; ls.textContent = `Polubienia (${r.likes_count})`; fillL(r.likes_list); };
+                    lk.onclick = async () => { const r = await rpc("rpc_toggle_post_comment_like", { p_comment_id: node.id, p_nickname: rootNick.value.trim() || CURRENT_USER }); lk.classList.toggle("liked", Boolean(r.liked)); lk.textContent = `Lubię (${r.likes_count})`; ls.textContent = `Polubienia (${r.likes_count})`; fillL(r.likes_list); };
                     ls.onclick = () => lbox.classList.toggle("open");
-                    const rp = document.createElement("button"); rp.type = "button"; rp.className = "btn-sm"; rp.textContent = "↳ Odpowiedz";
+                    const rp = document.createElement("button"); rp.type = "button"; rp.className = "c-btn"; rp.textContent = "Odpowiedz";
                     const rbox = document.createElement("form"); rbox.className = "c-reply-box";
-                    const rn = document.createElement("input"); rn.className = "input"; rn.style.maxWidth = "200px"; rn.value = rootNick.value || CURRENT_USER; rn.required = true;
-                    const rt = document.createElement("textarea"); rt.className = "textarea"; rt.style.minHeight = "56px"; rt.placeholder = "Odpowiedź..."; rt.required = true;
-                    const rs = document.createElement("button"); rs.type = "submit"; rs.className = "btn-primary"; rs.style.alignSelf = "flex-start"; rs.textContent = "Wyślij";
+                    const rn = document.createElement("input"); rn.className = "field-input"; rn.style.maxWidth = "200px"; rn.value = rootNick.value || CURRENT_USER; rn.required = true;
+                    const rt = document.createElement("textarea"); rt.className = "field-textarea"; rt.style.minHeight = "56px"; rt.placeholder = "Odpowiedź..."; rt.required = true;
+                    const rs = document.createElement("button"); rs.type = "submit"; rs.className = "btn btn-sm btn-active"; rs.style.alignSelf = "flex-start"; rs.textContent = "Wyślij";
                     rbox.append(rn, rt, rs); rp.onclick = () => rbox.classList.toggle("open");
                     rbox.onsubmit = async (e) => {
                         e.preventDefault();
                         const res = await rpc("rpc_add_post_comment", { p_post_id: activePostId, p_nickname: rn.value, p_content: rt.value, p_parent_id: node.id });
-                        const c = res.comments || []; const b = document.querySelector(`[data-post-comm="${activePostId}"]`); if (b) b.textContent = `💬 Komentarze (${c.length})`;
-                        renderPostComments(c);
+                        const c = res.comments || []; syncCommentCount(activePostId, c.length); renderPostComments(c);
                     };
                     acts.append(lk, ls, rp);
                     if (IS_ADMIN) {
-                        const db = document.createElement("button"); db.type = "button"; db.className = "btn-sm act-btn-del"; db.textContent = "🗑 Usuń";
+                        const db = document.createElement("button"); db.type = "button"; db.className = "c-btn btn-danger-hover"; db.textContent = "Usuń";
                         db.onclick = async () => { if (!confirm("Usunąć komentarz?")) return; await rpc("rpc_admin_delete_post_comment", { p_comment_id: node.id }); await loadPostComments(activePostId); };
                         acts.appendChild(db);
                     }
@@ -794,321 +1576,17 @@
                 e.preventDefault(); if (!activePostId) return;
                 const res = await rpc("rpc_add_post_comment", { p_post_id: activePostId, p_nickname: rootNick.value, p_content: rootContent.value });
                 rootContent.value = ""; const c = res.comments || [];
-                const b = document.querySelector(`[data-post-comm="${activePostId}"]`); if (b) b.textContent = `💬 Komentarze (${c.length})`;
-                renderPostComments(c);
+                syncCommentCount(activePostId, c.length); renderPostComments(c);
             };
 
-            // EDYCJA INLINE POSTA (zero prompt())
-           function openInlinePostEditor(card, body, post, titleEl, textEl, tmEl, edBtn) {
-                if (card.classList.contains("editing")) return;
-                card.classList.add("editing"); edBtn.disabled = true;
-                if (titleEl) titleEl.style.display = "none";
-                if (textEl) textEl.style.display = "none";
-
-                const editor = document.createElement("div"); editor.className = "post-inline-editor";
-                editor.innerHTML = `<div style="font-size:12px;color:#94a3b8;">⏳ Ładowanie danych posta i załącznika...</div>`;
-                body.appendChild(editor);
-
-                (async () => {
-                    const edRes = await rpc("rpc_admin_get_post_edit_data", { p_post_id: post.id });
-                    const pdata = (edRes && edRes.ok && edRes.post) ? edRes.post : {
-                        id: post.id, title: post.title || "", content: post.content || "",
-                        attachment_type: post.attachment_type || "none", pasek_id: post.pasek?.id || null,
-                        pasek: post.pasek || null, chart_config: {}, chart_mode: post.chart_mode || "live"
-                    };
-                    const curCfg = pdata.chart_config || {};
-                    let edForms = Array.isArray(curCfg.extra_forms) ? [...curCfg.extra_forms] : [];
-                    let edPasek = pdata.pasek || (pdata.pasek_id ? { id: pdata.pasek_id, ocr_text: "Obecny pasek #" + pdata.pasek_id } : null);
-
-                    editor.innerHTML = "";
-                    const tIn = document.createElement("input"); tIn.type = "text"; tIn.className = "input post-inline-title"; tIn.placeholder = "Tytuł posta (opcjonalnie)"; tIn.value = pdata.title || "";
-                    const cIn = document.createElement("textarea"); cIn.className = "textarea"; cIn.placeholder = "Treść posta..."; cIn.value = pdata.content || "";
-                    const resizeTa = () => { cIn.style.height = "auto"; cIn.style.height = Math.max(84, cIn.scrollHeight + 6) + "px"; };
-                    cIn.oninput = resizeTa;
-
-                    // SEKJA EDYCJI ZAŁĄCZNIKA INTERAKTYWNEGO
-                    const attBox = document.createElement("div");
-                    attBox.style.cssText = "background:#080b12;border:1px solid #232b3d;border-radius:9px;padding:11px;display:flex;flex-direction:column;gap:9px;";
-                    const attTitle = document.createElement("div");
-                    attTitle.style.cssText = "font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#a855f7;";
-                    attTitle.textContent = "Załącznik interaktywny";
-
-                    const topRow = document.createElement("div"); topRow.className = "row-2";
-                    const typeSel = document.createElement("select"); typeSel.className = "select";
-                    typeSel.innerHTML = `
-                        <option value="none">Brak załącznika</option>
-                        <option value="word_frequency">📊 Częstotliwość występowania słów</option>
-                        <option value="pasek">📺 Konkretny pasek z bazy</option>
-                        <option value="pasek_curve">📈 Wykres występowania paska</option>
-                        <option value="types_breakdown">🍩 Udział typów pasków</option>
-                        <option value="uniqueness_breakdown">🔁 Unikalne vs powtarzające się</option>`;
-                    typeSel.value = pdata.attachment_type || "none";
-
-                    const modeSel = document.createElement("select"); modeSel.className = "select";
-                    modeSel.innerHTML = `<option value="live">🟢 Aktualizowany na żywo (Live)</option><option value="frozen">📌 Zatrzymany (snapshot)</option>`;
-                    modeSel.value = pdata.chart_mode === "frozen" ? "frozen" : "live";
-                    topRow.append(typeSel, modeSel);
-
-                    const dyn = document.createElement("div"); dyn.style.cssText = "display:flex;flex-direction:column;gap:8px;";
-                    attBox.append(attTitle, topRow, dyn);
-
-                    // Wspólne pola dla załączników
-                    let edMainW, edFrom, edTo, edShowF, edShowP, edDedup, edPctChecks = [];
-
-                    function renderDyn() {
-                        const t = typeSel.value;
-                        modeSel.style.display = (t === "none" || t === "pasek") ? "none" : "block";
-                        dyn.innerHTML = "";
-                        if (t === "word_frequency") {
-                            const row = document.createElement("div"); row.className = "row-2";
-                            edMainW = document.createElement("input"); edMainW.className = "input"; edMainW.placeholder = "Słowo główne (np. Tusk)"; edMainW.value = curCfg.main_word || "";
-                            const addW = document.createElement("div"); addW.style.cssText = "display:flex;gap:6px;";
-                            const exIn = document.createElement("input"); exIn.className = "input"; exIn.placeholder = "Dodaj formy (przecinek / Enter)";
-                            const exBtn = document.createElement("button"); exBtn.type = "button"; exBtn.className = "btn-sm"; exBtn.textContent = "+ Dodaj";
-                            addW.append(exIn, exBtn); row.append(edMainW, addW);
-
-                            const tagsWrap = document.createElement("div"); tagsWrap.className = "wf-tags";
-                            const drawTags = () => {
-                                tagsWrap.innerHTML = "";
-                                edForms.forEach((f, i) => {
-                                    const tg = document.createElement("span"); tg.className = "wf-tag"; tg.appendChild(document.createTextNode(f));
-                                    const xb = document.createElement("button"); xb.type = "button"; xb.textContent = "×";
-                                    xb.onclick = () => { edForms.splice(i, 1); drawTags(); };
-                                    tg.appendChild(xb); tagsWrap.appendChild(tg);
-                                });
-                            };
-                            const pushForms = () => {
-                                exIn.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(w => {
-                                    if (!edForms.some(x => x.toLowerCase() === w.toLowerCase())) edForms.push(w);
-                                });
-                                exIn.value = ""; drawTags();
-                            };
-                            exBtn.onclick = pushForms;
-                            exIn.onkeydown = e => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); pushForms(); } };
-                            drawTags();
-
-                            const dRow = document.createElement("div"); dRow.className = "row-2";
-                            edFrom = document.createElement("input"); edFrom.type = "date"; edFrom.className = "input"; edFrom.style.colorScheme = "dark"; edFrom.value = curCfg.date_from || "";
-                            edTo = document.createElement("input"); edTo.type = "date"; edTo.className = "input"; edTo.style.colorScheme = "dark"; edTo.value = curCfg.date_to || "";
-                            dRow.append(edFrom, edTo);
-
-                            const opts = document.createElement("div"); opts.className = "wf-opt-group";
-                            edShowF = document.createElement("input"); edShowF.type = "checkbox"; edShowF.checked = curCfg.show_form_counts !== false;
-                            edShowP = document.createElement("input"); edShowP.type = "checkbox"; edShowP.checked = curCfg.show_percentage !== false;
-                            edDedup = document.createElement("input"); edDedup.type = "checkbox"; edDedup.checked = Boolean(curCfg.deduplicate);
-                            const mkLbl = (cb, tx) => { const l = document.createElement("label"); l.className = "wf-chk"; l.append(cb, document.createTextNode(tx)); return l; };
-                            const typesSel = Array.isArray(curCfg.percentage_types) ? curCfg.percentage_types : ["news", "person", "author"];
-                            const tRow = document.createElement("div"); tRow.className = "wf-types-row";
-                            edPctChecks = [];
-                            [["news", "📰 Belka info"], ["person", "👤 Podpis"], ["author", "🎬 Autor"]].forEach(([val, lb]) => {
-                                const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = val; cb.checked = typesSel.includes(val);
-                                edPctChecks.push(cb);
-                                const pl = document.createElement("label"); pl.className = "wf-type-pill"; pl.append(cb, document.createTextNode(lb)); tRow.appendChild(pl);
-                            });
-                            opts.append(mkLbl(edShowF, "Pokazuj liczniki form"), mkLbl(edShowP, "Pokazuj udział procentowy"), tRow, mkLbl(edDedup, "Powtórki jednorazowo (1× na grupę)"));
-                            dyn.append(row, tagsWrap, dRow, opts);
-                        } else if (t === "types_breakdown" || t === "uniqueness_breakdown") {
-                            const dRow = document.createElement("div"); dRow.className = "row-2";
-                            edFrom = document.createElement("input"); edFrom.type = "date"; edFrom.className = "input"; edFrom.style.colorScheme = "dark"; edFrom.value = curCfg.date_from || "";
-                            edTo = document.createElement("input"); edTo.type = "date"; edTo.className = "input"; edTo.style.colorScheme = "dark"; edTo.value = curCfg.date_to || "";
-                            dRow.append(edFrom, edTo); dyn.appendChild(dRow);
-                        } else if (t === "pasek" || t === "pasek_curve") {
-                            const info = document.createElement("div"); info.style.cssText = "font-size:12px;color:#cbd5e1;";
-                            info.textContent = edPasek ? `Aktualnie: #${edPasek.id || "?"} — ${(edPasek.ocr_text || "").slice(0, 70)}` : (curCfg.group_hash ? `Grupa: ${curCfg.group_hash}` : "Nie wybrano paska");
-                            const sRow = document.createElement("div"); sRow.style.cssText = "display:flex;gap:6px;";
-                            const sIn = document.createElement("input"); sIn.className = "input"; sIn.placeholder = "Zmień pasek (szukaj tekstu lub ID)...";
-                            const sBtn = document.createElement("button"); sBtn.type = "button"; sBtn.className = "btn-sm"; sBtn.textContent = "Szukaj";
-                            const sRes = document.createElement("div"); sRes.className = "picker-results";
-                            sBtn.onclick = async () => {
-                                const q = sIn.value.trim();
-                                const r = await rpc("rpc_admin_search_paski_quick", { p_q: /^\d+$/.test(q) ? "" : q, p_pasek_id: /^\d+$/.test(q) ? parseInt(q, 10) : null });
-                                sRes.innerHTML = "";
-                                (r.items || []).forEach(it => {
-                                    const pr = document.createElement("div"); pr.className = "picker-item";
-                                    pr.textContent = `[#${it.id}] ${(it.ocr_text || "").slice(0, 70)}`;
-                                    pr.onclick = () => { edPasek = it; curCfg.group_hash = it.group_hash; info.textContent = `Wybrano: #${it.id} — ${(it.ocr_text || "").slice(0, 70)}`; sRes.innerHTML = ""; };
-                                    sRes.appendChild(pr);
-                                });
-                            };
-                            sRow.append(sIn, sBtn); dyn.append(info, sRow, sRes);
-                        }
-                    }
-                    typeSel.onchange = renderDyn;
-                    renderDyn();
-
-                    const errDiv = document.createElement("div"); errDiv.className = "post-inline-err";
-                    const actRow = document.createElement("div"); actRow.className = "post-inline-actions";
-                    const hint = document.createElement("span"); hint.className = "post-inline-hint"; hint.textContent = "Esc = Anuluj";
-                    const btns = document.createElement("div"); btns.className = "post-inline-btns";
-                    const cancelBtn = document.createElement("button"); cancelBtn.type = "button"; cancelBtn.className = "btn-sm"; cancelBtn.textContent = "Anuluj";
-                    const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn-save-inline"; saveBtn.textContent = "💾 Zapisz post i załącznik";
-
-                    const closeEditor = () => {
-                        editor.remove();
-                        if (titleEl) titleEl.style.display = "";
-                        if (textEl) textEl.style.display = "";
-                        card.classList.remove("editing"); edBtn.disabled = false;
-                    };
-
-                    saveBtn.onclick = async () => {
-                        const attType = typeSel.value;
-                        let outCfg = {};
-                        if (attType === "word_frequency") {
-                            const mw = edMainW ? edMainW.value.trim() : "";
-                            if (!mw) { errDiv.textContent = "Podaj słowo główne."; errDiv.style.display = "block"; return; }
-                            const ptypes = edPctChecks.filter(c => c.checked).map(c => c.value);
-                            outCfg = {
-                                main_word: mw, extra_forms: edForms,
-                                show_form_counts: edShowF.checked, show_percentage: edShowP.checked,
-                                percentage_types: ptypes.length ? ptypes : ["news", "person", "author"],
-                                deduplicate: edDedup.checked,
-                                date_from: edFrom.value || "", date_to: edTo.value || ""
-                            };
-                        } else if (attType === "types_breakdown" || attType === "uniqueness_breakdown") {
-                            outCfg = { date_from: edFrom.value || "", date_to: edTo.value || "" };
-                        } else if (attType === "pasek_curve") {
-                            outCfg = { group_hash: edPasek?.group_hash || curCfg.group_hash || "" };
-                        }
-                        saveBtn.disabled = true; saveBtn.textContent = "Zapisywanie...";
-                        const r = await rpc("rpc_admin_update_post_full", {
-                            p_post_id: post.id, p_title: tIn.value.trim(), p_content: cIn.value.trim(),
-                            p_attachment_type: attType,
-                            p_pasek_id: attType === "pasek" ? (edPasek?.id || null) : null,
-                            p_chart_config: outCfg, p_chart_mode: modeSel.value
-                        });
-                        if (r && r.ok) { await loadPosts(); }
-                        else {
-                            errDiv.textContent = "Błąd zapisu: " + ((r && r.error) || "nieznany");
-                            errDiv.style.display = "block";
-                            saveBtn.disabled = false; saveBtn.textContent = "💾 Zapisz post i załącznik";
-                        }
-                    };
-                    cancelBtn.onclick = closeEditor;
-                    tIn.addEventListener("keydown", e => { if (e.key === "Escape") closeEditor(); });
-                    cIn.addEventListener("keydown", e => { if (e.key === "Escape") closeEditor(); });
-
-                    btns.append(cancelBtn, saveBtn); actRow.append(hint, btns);
-                    editor.append(tIn, cIn, attBox, errDiv, actRow);
-                    resizeTa();
-                })();
-            }
-
-            async function hydrateWordFreqPosts(wfPostIds) {
-                if (!wfPostIds.length) return;
-                try {
-                    const res = await rpc("rpc_get_word_freq_for_posts", { p_post_ids: wfPostIds });
-                    if (!res || !res.ok) return;
-                    (res.items || []).forEach(wf => {
-                        const slot = document.querySelector(`[data-wf-slot="${wf.id}"]`);
-                        if (slot) renderWordFreqWidget(slot, wf.data, wf.chart_mode, wf.created_at);
-                    });
-                } catch (e) {}
-            }
-
-            async function loadPosts() {
-                const feed = document.getElementById("postsFeed");
-                feed.innerHTML = "<div style='color:#94a3b8;text-align:center;padding:30px;'>Ładowanie aktualności...</div>";
-                const d = await rpc("rpc_get_posts", { p_page: 1, p_per_page: 30 });
-                const items = d.items || [];
-                feed.innerHTML = "";
-                if (!items.length) {
-                    feed.innerHTML = "<div style='background:#131824;border:1px dashed #232b3d;padding:40px;text-align:center;border-radius:12px;color:#94a3b8;'>Brak jeszcze wpisów w Aktualnościach.</div>";
-                    return;
-                }
-
-                const wfPostIds = [];
-                items.forEach(post => {
-                    const card = document.createElement("article");
-                    card.className = "post-card" + (post.is_pinned ? " pinned" : "");
-
-                    const head = document.createElement("div"); head.className = "post-head";
-                    const left = document.createElement("div"); left.className = "post-author";
-                    const av = document.createElement("div"); av.className = "avatar";
-                    const isAiAuthor = (post.author_name || "").toUpperCase() === "AI";
-                    av.textContent = isAiAuthor ? "🤖" : "PR";
-                    if (isAiAuthor) av.style.background = "linear-gradient(135deg, #2563eb, #1d4ed8)";
-
-                    const info = document.createElement("div");
-                    const an = document.createElement("div"); an.className = "author-name";
-                    an.appendChild(document.createTextNode(isAiAuthor ? "AI — Przegląd Republiki" : (post.author_name || "Redakcja")));
-                    const vd = document.createElement("span"); vd.className = "verified-dot"; vd.textContent = "✓";
-                    an.appendChild(vd);
-                    const tm = document.createElement("div"); tm.className = "post-time";
-                    tm.textContent = post.created_at + (post.updated_at ? ` • edytowano ${post.updated_at}` : "");
-                    info.append(an, tm); left.append(av, info);
-
-                    const right = document.createElement("div");
-                    if (post.is_pinned) { const pb = document.createElement("span"); pb.className = "pin-badge"; pb.textContent = "📌 Przypięty"; right.appendChild(pb); }
-                    head.append(left, right); card.appendChild(head);
-
-                    const body = document.createElement("div"); body.className = "post-body";
-                    let titleEl = null, textEl = null;
-                    if (post.title) { titleEl = document.createElement("div"); titleEl.className = "post-title"; titleEl.textContent = post.title; body.appendChild(titleEl); }
-                    if (post.content) { textEl = document.createElement("div"); textEl.className = "post-text"; textEl.textContent = post.content; body.appendChild(textEl); }
-                    card.appendChild(body);
-
-                    if (post.attachment_type === "word_frequency") {
-                        const emb = document.createElement("div"); emb.className = "post-embed";
-                        emb.dataset.wfSlot = post.id;
-                        if (post.chart_mode === "frozen" && post.chart_data && post.chart_data.kind === "word_frequency") {
-                            renderWordFreqWidget(emb, post.chart_data, "frozen", post.created_at);
-                        } else {
-                            emb.innerHTML = `<div style="padding:14px;font-size:12.5px;color:#94a3b8;">⏳ Ładowanie aktualnych statystyk...</div>`;
-                            wfPostIds.push(post.id);
-                        }
-                        card.appendChild(emb);
-                    } else if (post.attachment_type === "pasek" && post.pasek) {
-                        const emb = document.createElement("div"); emb.className = "post-embed";
-                        const im = document.createElement("img"); im.src = post.pasek.image_url; im.alt = post.pasek.ocr_text; im.loading = "lazy";
-                        const cap = document.createElement("div"); cap.className = "embed-cap";
-                        const cInfo = document.createElement("span"); cInfo.textContent = `Pasek z ${post.pasek.created_at} • Wystąpił ${post.pasek.occurrence_count}x`;
-                        const cLink = document.createElement("a"); cLink.href = `./occurrences.html?g=${encodeURIComponent(post.pasek.group_hash)}`; cLink.textContent = "Zobacz wystąpienia →";
-                        cap.append(cInfo, cLink); emb.append(im, cap); card.appendChild(emb);
-                    } else if (post.chart_data) {
-                        const emb = document.createElement("div"); emb.className = "post-embed";
-                        renderChartInto(emb, post.chart_data, post.chart_mode, post.created_at);
-                        card.appendChild(emb);
-                    }
-
-                    const foot = document.createElement("div"); foot.className = "post-foot";
-                    const acts = document.createElement("div"); acts.className = "post-actions";
-                    const lk = document.createElement("button"); lk.type = "button";
-                    lk.className = "act-btn" + (post.user_liked ? " liked" : "");
-                    lk.textContent = `❤️ ${post.likes_count || 0}`;
-                    lk.onclick = async () => { const r = await rpc("rpc_toggle_post_like", { p_post_id: post.id }); lk.classList.toggle("liked", Boolean(r.liked)); lk.textContent = `❤️ ${r.likes_count}`; };
-                    const cm = document.createElement("button"); cm.type = "button"; cm.className = "act-btn";
-                    cm.dataset.postComm = post.id; cm.textContent = `💬 Komentarze (${post.comments_count || 0})`;
-                    cm.onclick = () => openPostComments(post);
-                    acts.append(lk, cm);
-
-                    const admActs = document.createElement("div"); admActs.className = "post-actions";
-                    if (IS_ADMIN) {
-                        const pinBtn = document.createElement("button"); pinBtn.type = "button"; pinBtn.className = "btn-sm";
-                        pinBtn.textContent = post.is_pinned ? "Odepnij" : "📌 Przypnij";
-                        pinBtn.onclick = async () => { await rpc("rpc_admin_toggle_pin_post", { p_post_id: post.id }); loadPosts(); };
-                        const edBtn = document.createElement("button"); edBtn.type = "button"; edBtn.className = "btn-sm";
-                        edBtn.textContent = "✏️ Edytuj";
-                        edBtn.onclick = () => openInlinePostEditor(card, body, post, titleEl, textEl, tm, edBtn);
-                        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn-sm act-btn-del";
-                        delBtn.textContent = "🗑 Usuń";
-                        delBtn.onclick = async () => { if (!confirm("Usunąć ten post?")) return; await rpc("rpc_admin_delete_post", { p_post_id: post.id }); card.remove(); };
-                        admActs.append(pinBtn, edBtn, delBtn);
-                    }
-                    foot.append(acts, admActs); card.appendChild(foot);
-                    feed.appendChild(card);
-                });
-
-                if (wfPostIds.length) await hydrateWordFreqPosts(wfPostIds);
-            }
-
-            // Auto-odświeżanie liczników dla postów Live co 60s
+            // Auto-odświeżanie widocznych analiz Live co 60s
             setInterval(() => {
                 if (document.hidden) return;
                 const liveSlots = Array.from(document.querySelectorAll("[data-wf-slot]")).map(el => parseInt(el.dataset.wfSlot, 10)).filter(n => !isNaN(n));
                 if (liveSlots.length) hydrateWordFreqPosts(liveSlots);
             }, 60000);
 
-            loadPosts();
+            await loadPosts();
         })();
     </script>
 </body>
