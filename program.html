@@ -6,8 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Program TV — Paski Republiki</title>
 <script src="./config.js"></script>
+<script src="./auto-tagger.js" defer></script>
 <style>
-:root{--bg:#090b10;--card:#131824;--input:#0b0e16;--border:#232b3d;--text:#f8fafc;--muted:#94a3b8;--red:#dc2626;--green:#22c55e;--amber:#f59e0b;--blue:#2563eb}
+:root{--bg:#090b10;--card:#131824;--input:#0b0e16;--border:#232b3d;--text:#f8fafc;--muted:#94a3b8;--red:#dc2626;--green:#22c55e;--amber:#f59e0b;--blue:#2563eb;--purple:#9333ea}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:20px 16px 60px}
 .container{max-width:1060px;margin:0 auto}
@@ -26,13 +27,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 .summary-stats{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:13.5px;color:var(--muted)}
 .summary-stats strong{color:var(--text)}
 .toolbar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.input{background:var(--input);border:1px solid var(--border);color:var(--text);padding:8.5px 12px;border-radius:8px;font-size:13.5px;outline:none}
+.input,.select{background:var(--input);border:1px solid var(--border);color:var(--text);padding:8.5px 12px;border-radius:8px;font-size:13.5px;outline:none}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#cbd5e1;cursor:pointer;user-select:none}
 .list{display:flex;flex-direction:column;gap:14px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
 .card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .occ-link{background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.4);color:#93c5fd;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none}
+.type-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.type-news{background:rgba(37,99,235,.16);color:#93c5fd}
+.type-person{background:rgba(245,158,11,.18);color:#fcd34d}
+.type-author{background:rgba(168,85,247,.18);color:#e9d5ff}
 .card img{width:100%;height:auto;display:block;background:#05070b}
 .card-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--border);font-size:12px}
 .pager{margin-top:20px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
@@ -61,7 +66,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
     </div>
 
     <div class="toolbar">
-        <input class="input" type="search" id="searchIn" placeholder="Szukaj w paskach tego programu..." style="flex:1 1 240px;">
+        <input class="input" type="search" id="searchIn" placeholder="Szukaj w paskach tego programu..." style="flex:1 1 220px;">
+        <select class="select" id="typeIn" aria-label="Filtruj po typie paska">
+            <option value="">Wszystkie typy</option>
+            <option value="news">📰 Info (wiadomość)</option>
+            <option value="person">👤 Podpis</option>
+            <option value="author">🎬 Autor</option>
+        </select>
         <input class="input" type="date" id="dateIn" style="color-scheme:dark;">
         <label class="chk"><input type="checkbox" id="dedupChk"> Ukryj powtarzające się</label>
         <button class="btn btn-sm" id="resetBtn">Wyczyść filtry</button>
@@ -100,9 +111,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
     }
 
     const searchIn = document.getElementById("searchIn");
+    const typeIn = document.getElementById("typeIn");
     const dateIn = document.getElementById("dateIn");
     const dedupChk = document.getElementById("dedupChk");
     let currentPage = 1, debounce = null;
+
+    const TYPE_META = {
+        news: ["📰 Info", "type-news"],
+        person: ["👤 Podpis", "type-person"],
+        author: ["🎬 Autor", "type-author"]
+    };
 
     async function load(page) {
         currentPage = Math.max(1, page);
@@ -111,6 +129,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
         const data = await rpc("rpc_get_program_paski", {
             p_program_id: progId,
             p_q: searchIn.value.trim(),
+            p_type: typeIn.value || "",
             p_date: dateIn.value || "",
             p_hide_duplicates: dedupChk.checked,
             p_page: currentPage,
@@ -134,13 +153,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 
         const items = data.items || [];
         listEl.innerHTML = "";
-        if (!items.length) { listEl.innerHTML = `<div class="empty">Brak pasków spełniających wybrane filtry w tym programie.</div>`; }
+        if (!items.length) listEl.innerHTML = `<div class="empty">Brak pasków spełniających wybrane filtry w tym programie.</div>`;
         items.forEach(it => {
             const c = document.createElement("article"); c.className = "card";
             const head = document.createElement("div"); head.className = "card-head";
             const meta = document.createElement("div"); meta.className = "card-meta";
             const dt = document.createElement("strong"); dt.textContent = it.created_at;
             meta.appendChild(dt);
+            const [tLbl, tCls] = TYPE_META[it.banner_type] || TYPE_META.news;
+            const tp = document.createElement("span"); tp.className = `type-pill ${tCls}`; tp.textContent = tLbl;
+            meta.appendChild(tp);
             if (it.group_hash) {
                 const occ = document.createElement("a"); occ.className = "occ-link";
                 occ.href = `./occurrences.html?g=${encodeURIComponent(it.group_hash)}`;
@@ -170,7 +192,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
             listEl.appendChild(c);
         });
 
-        // Paginacja
         const pg = document.getElementById("pager"); pg.innerHTML = "";
         const info = document.createElement("span"); info.innerHTML = `Strona <strong>${data.page}</strong> z <strong>${data.total_pages}</strong> • Wyników: <strong>${data.total}</strong>`;
         const btns = document.createElement("div"); btns.className = "pg-btns";
@@ -190,10 +211,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
     }
 
     searchIn.oninput = () => { clearTimeout(debounce); debounce = setTimeout(() => load(1), 280); };
+    typeIn.onchange = () => load(1);
     dateIn.onchange = () => load(1);
     dedupChk.onchange = () => load(1);
-    document.getElementById("resetBtn").onclick = () => { searchIn.value = ""; dateIn.value = ""; dedupChk.checked = false; load(1); };
+    document.getElementById("resetBtn").onclick = () => { searchIn.value = ""; typeIn.value = ""; dateIn.value = ""; dedupChk.checked = false; load(1); };
 
+    window.addEventListener("paski:programs-tagged", () => load(currentPage));
     load(1);
 })();
 </script>
