@@ -301,6 +301,8 @@
                     <button type="button" class="tab-btn" id="tabPending">Oczekujące (<span id="pendingTabCount">0</span>)</button>
                     <button type="button" class="tab-btn" id="tabRejected">Odrzucone (<span id="rejectedTabCount">0</span>)</button>
                     <button type="button" class="tab-btn" id="tabSuggestions">🔗 Sugestie (<span id="suggTabCount">0</span>)</button>
+                    <a href="./programs.html" class="admin-tool-btn tool-templates">📺 Programy TV</a>
+                    <a href="./graphics-studio.html" class="admin-tool-btn tool-merge">🎨 Projektant grafik</a>
                 </div>
                 <button type="button" id="modToggleBtn" class="admin-tool-btn mod-off">Moderacja: ...</button>
             </div>
@@ -336,6 +338,9 @@
                     <label class="chk-filter"><input type="checkbox" id="hideAuthorChk"> Ukryj autorów (Przygotował/Reporter)</label>
                     <label class="chk-filter"><input type="checkbox" id="hideNewsChk"> Ukryj wiadomości (info)</label>
                     <label class="chk-filter" title="Pokazuje każdy pasek tylko raz (pierwsze pojawienie się)"><input type="checkbox" id="hideDupChk"> Ukryj powtarzające się</label>
+                    <select id="programFilterSelect" class="sort-select" aria-label="Filtruj wg programu TV" style="padding:7px 10px;font-size:12.5px;">
+    <option value="">📺 Wszystkie programy</option>
+</select>
                 </div>
                 <label class="toggle-label">
                     <span class="switch"><input type="checkbox" id="liveToggle" checked><span class="slider"></span></span>
@@ -476,6 +481,71 @@
             const hideAuthorChk = document.getElementById("hideAuthorChk");
             const hideNewsChk = document.getElementById("hideNewsChk");
             const hideDupChk = document.getElementById("hideDupChk");
+            const programFilterSelect = document.getElementById("programFilterSelect");
+let programsList = [];
+let allowedProgramIdsSet = null;
+
+async function loadProgramsFilter() {
+    try {
+        const pr = await rpc("rpc_list_programs");
+        if (pr && pr.ok) {
+            programsList = pr.items || [];
+            programFilterSelect.innerHTML = `<option value="">📺 Wszystkie programy</option>`;
+            programsList.forEach(p => {
+                const o = document.createElement("option");
+                o.value = p.id;
+                o.textContent = `📺 ${p.name} (${p.assigned_count})`;
+                programFilterSelect.appendChild(o);
+            });
+        }
+    } catch (e) {}
+}
+
+async function hydrateProgramTagsForCards(items) {
+    if (!items || !items.length) return;
+    try {
+        const ids = items.map(x => x.id);
+        const tr = await rpc("rpc_get_paski_program_tags", { p_pasek_ids: ids });
+        if (!tr || !tr.ok || !tr.tags) return;
+        for (const [pid, tags] of Object.entries(tr.tags)) {
+            const card = feedEl.querySelector(`.pasek-card[data-id="${pid}"] .card-meta`);
+            if (!card) continue;
+            card.querySelectorAll(".prog-tag-pill").forEach(el => el.remove());
+            tags.forEach(t => {
+                const a = document.createElement("a");
+                a.className = "occ-link prog-tag-pill";
+                a.href = `./programs.html?id=${t.id}`;
+                a.style.cssText = `background:${t.color}26;border-color:${t.color}88;color:#f8fafc;`;
+                a.textContent = `● ${t.name}`;
+                card.appendChild(a);
+            });
+        }
+    } catch (e) {}
+}
+
+programFilterSelect.onchange = async () => {
+    const val = programFilterSelect.value;
+    if (!val) { allowedProgramIdsSet = null; loadPage(1); return; }
+    // Jeśli wybrano program, pobierz jego paski przez rpc_get_program_paski
+    isLoading = true; feedEl.innerHTML = "";
+    try {
+        const res = await rpc("rpc_get_program_paski", {
+            p_program_id: parseInt(val, 10),
+            p_q: currentQuery,
+            p_page: 1,
+            p_per_page: 60
+        });
+        const items = applyManualGroupKnowledge(res.items || []);
+        totalMatching = res.total || 0; totalPages = res.total_pages || 1; currentPage = 1;
+        lastLoadedItems = items;
+        if (!items.length) feedEl.innerHTML = `<div class="empty-state">Brak pasków przypisanych do tego programu.</div>`;
+        else {
+            items.forEach(it => feedEl.appendChild(createCardElement(it)));
+            hydrateProgramTagsForCards(items);
+        }
+        renderPagination();
+    } finally { isLoading = false; }
+};
             const liveToggle = document.getElementById("liveToggle");
             const pageSummary = document.getElementById("pageSummary");
             const pageButtons = document.getElementById("pageButtons");
@@ -1524,6 +1594,8 @@
                     } else {
                         for (const item of items) { if (item.id > highestId) highestId = item.id; feedEl.appendChild(createCardElement(item)); }
                     }
+                    
+                    hydrateProgramTagsForCards(items);
                     renderPagination();
                 } finally { isLoading = false; }
             }
@@ -1622,7 +1694,7 @@
                 setTimeout(runBackgroundSimilarityScan, 3500);
                 setInterval(runBackgroundSimilarityScan, 90000);
             }
-            saveSelection(); saveMergeSelection(); updateQuickButtons(); updateAdminTabs(); refreshStats(); loadPage(1);
+            saveSelection(); saveMergeSelection(); updateQuickButtons(); updateAdminTabs(); loadProgramsFilter(); refreshStats(); loadPage(1);
         })();
     </script>
 </body>
