@@ -1,225 +1,691 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow">
-<script src="./auto-tagger.js?v=2" defer></script>
-<title>Program TV — Paski Republiki</title>
-<script src="./config.js"></script>
-<script src="./auto-tagger.js" defer></script>
-<style>
-:root{--bg:#090b10;--card:#131824;--input:#0b0e16;--border:#232b3d;--text:#f8fafc;--muted:#94a3b8;--red:#dc2626;--green:#22c55e;--amber:#f59e0b;--blue:#2563eb;--purple:#9333ea}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:20px 16px 60px}
-.container{max-width:1060px;margin:0 auto}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;margin-bottom:20px;border-bottom:2px solid var(--blue)}
-.top-actions{display:flex;flex-wrap:wrap;gap:8px}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 13px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;cursor:pointer}
-.btn:hover:not(:disabled){border-color:#475569}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn-sm{padding:5px 10px;font-size:12px}
-.btn-blue{background:rgba(37,99,235,.18);border-color:rgba(59,130,246,.5);color:#93c5fd}
-.btn-danger{background:rgba(220,38,38,.16);border-color:rgba(239,68,68,.5);color:#fca5a5}
-.summary-card{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:12px;padding:18px;margin-bottom:18px}
-.summary-title{font-size:21px;font-weight:800;display:flex;align-items:center;gap:10px}
-.prog-dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex-shrink:0}
-.summary-desc{font-size:13.5px;color:#cbd5e1;margin-top:6px}
-.summary-stats{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:13.5px;color:var(--muted)}
-.summary-stats strong{color:var(--text)}
-.toolbar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.input,.select{background:var(--input);border:1px solid var(--border);color:var(--text);padding:8.5px 12px;border-radius:8px;font-size:13.5px;outline:none}
-.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#cbd5e1;cursor:pointer;user-select:none}
-.list{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
-.card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.occ-link{background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.4);color:#93c5fd;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none}
-.type-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
-.type-news{background:rgba(37,99,235,.16);color:#93c5fd}
-.type-person{background:rgba(245,158,11,.18);color:#fcd34d}
-.type-author{background:rgba(168,85,247,.18);color:#e9d5ff}
-.card img{width:100%;height:auto;display:block;background:#05070b}
-.card-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--border);font-size:12px}
-.pager{margin-top:20px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
-.pg-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pg-btn{min-width:34px;height:34px;padding:0 10px;background:#1b2232;border:1px solid var(--border);border-radius:8px;color:#cbd5e1;font-weight:700;cursor:pointer}
-.pg-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
-.pg-btn:disabled{opacity:.35;cursor:not-allowed}
-.empty{text-align:center;padding:42px 20px;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:12px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Program TV — Paski Republiki</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <script src="./config.js"></script>
+    <script src="./auto-tagger.js?v=2" defer></script>
+    <style>
+        :root {
+            --bg: #080a0f; --surface: #0e1118; --surface-2: #141821; --surface-3: #1b212d;
+            --input: #0a0d13; --border: #202632; --border-strong: #323b4d;
+            --text: #eef2f6; --text-2: #b4becd; --muted: #7b8698;
+            --accent: #dc2626; --live: #22c55e; --radius: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { background: var(--bg); color: var(--text); }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45;
+            padding-bottom: 60px; -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+
+        /* HEADER */
+        .site-header { background: rgba(10,12,18,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+        .header-inner { max-width: 1440px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+        .brand-mark { width: 3px; height: 18px; background: var(--accent); border-radius: 1px; flex-shrink: 0; }
+        .header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .status-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); font-size: 11.5px; font-weight: 600; color: var(--text-2); letter-spacing: 0.02em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+        .dot.online { background: var(--live); }
+        .h-nav { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s; white-space: nowrap; }
+        .h-nav:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+
+        /* 2-COLUMN SHELL */
+        .page-shell { max-width: 1440px; margin: 0 auto; padding: 22px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 24px; align-items: start; }
+        .main-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+        .tool-rail { position: sticky; top: 68px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 86px); overflow-y: auto; }
+        .rail-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .rail-box-admin { display: none; border-top: 2px solid var(--accent); }
+        .rail-box-admin.visible { display: flex; }
+        .rail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; }
+        .rail-title { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+        .rail-body { display: flex; flex-direction: column; gap: 10px; }
+        .rail-box.collapsed .rail-body { display: none; }
+        .rail-box.collapsed .chevron-btn { transform: rotate(-90deg); }
+        .rail-divider { height: 1px; background: var(--border); margin: 2px 0; }
+        .chevron-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-2); color: var(--text-2); font-size: 11px; cursor: pointer; transition: transform 0.18s; }
+
+        .field-input, .field-select { width: 100%; background: var(--input); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 13px; font-family: inherit; outline: none; }
+        .field-input:focus, .field-select:focus { border-color: var(--border-strong); }
+        .field-date { color-scheme: dark; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 500; font-family: inherit; text-decoration: none; cursor: pointer; transition: background 0.14s, border-color 0.14s, color 0.14s; white-space: nowrap; }
+        .btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); color: var(--text); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-center { width: 100%; justify-content: center; }
+        .btn-sm { padding: 5px 9px; font-size: 12px; }
+        .btn-active { background: var(--text); border-color: var(--text); color: #0b0e14; font-weight: 600; }
+        .btn-active:hover:not(:disabled) { background: #dbe3ee; border-color: #dbe3ee; color: #0b0e14; }
+        .btn-danger-hover:hover:not(:disabled) { border-color: rgba(220,38,38,0.65); color: #fca5a5; background: rgba(220,38,38,0.1); }
+        .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .chk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-2); cursor: pointer; user-select: none; padding: 2px 0; }
+        .chk-row input { width: 14px; height: 14px; accent-color: var(--text); cursor: pointer; }
+
+        /* PROGRAM SUMMARY */
+        .summary-card { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border-strong); border-radius: var(--radius); padding: 16px 18px; }
+        .summary-kicker { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 5px; }
+        .summary-title-row { display: flex; align-items: center; gap: 10px; }
+        .prog-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .summary-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+        .summary-desc { font-size: 13px; color: var(--text-2); margin-top: 6px; }
+        .summary-stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .summary-stats strong { color: var(--text); }
+
+        /* FEED CARDS (IDENTYCZNE JAK W index.html) */
+        .feed { display: flex; flex-direction: column; gap: 14px; }
+        .pasek-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: border-color 0.15s; }
+        .pasek-card:hover { border-color: var(--border-strong); }
+        .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.01); }
+        .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .card-time { font-size: 12.5px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+        .meta-link { font-size: 11.5px; color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 2px 7px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+        .meta-link:hover { color: var(--text); border-color: var(--border-strong); }
+        .meta-tag { font-size: 11px; color: var(--muted); border: 1px solid var(--border); padding: 2px 7px; border-radius: 4px; }
+        .meta-tag-manual { color: #a7d7b8; border-color: rgba(34,197,94,0.32); }
+
+        .admin-ocr-editor { display: none; padding: 12px 14px; background: var(--input); border-bottom: 1px solid var(--border); flex-direction: column; gap: 10px; }
+        .admin-ocr-editor.open { display: flex; }
+        .ocr-edit-textarea { width: 100%; min-height: 76px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; color: var(--text); padding: 10px 12px; font-size: 15px; font-weight: 500; font-family: inherit; line-height: 1.45; resize: vertical; outline: none; }
+        .ocr-edit-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+        .card-img-wrap { background: #040508; }
+        .card-img-wrap img { width: 100%; height: auto; display: block; }
+        .card-user-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--border); }
+        .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .act-btn { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--border); color: var(--text-2); padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: 500; font-family: inherit; text-decoration: none; cursor: pointer; font-variant-numeric: tabular-nums; transition: background 0.14s, color 0.14s, border-color 0.14s; }
+        .act-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+        .act-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+        .act-btn.liked { border-color: rgba(220,38,38,0.65); color: #f5b5b5; background: rgba(220,38,38,0.1); }
+        .act-btn.liked svg { fill: currentColor; }
+        .act-btn.copied { border-color: var(--border-strong); color: var(--text); background: var(--surface-3); }
+
+        .card-admin-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #0a0d13; border-top: 1px solid var(--border); }
+        .adm-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .adm-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+        .type-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; background: var(--bg); }
+        .type-opt-btn { background: transparent; border: none; border-right: 1px solid var(--border); color: var(--muted); padding: 4px 9px; font-size: 11.5px; font-weight: 500; font-family: inherit; cursor: pointer; }
+        .type-opt-btn:last-child { border-right: none; }
+        .type-opt-btn.active-type { background: var(--surface-3); color: var(--text); font-weight: 600; }
+
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: 13.5px; }
+
+        /* PAGINATION */
+        .pagination-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .page-summary { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .page-summary strong { color: var(--text); }
+        .page-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+        .pg-btn { min-width: 32px; height: 32px; padding: 0 9px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .pg-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
+        .pg-btn.active { background: var(--text); border-color: var(--text); color: #0b0e14; }
+        .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .pg-dots { color: var(--muted); padding: 0 4px; font-size: 12px; }
+        .pg-jump { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+        .pg-jump-input { width: 56px; height: 32px; background: var(--input); border: 1px solid var(--border); border-radius: 5px; color: var(--text); text-align: center; font-size: 12.5px; font-weight: 600; outline: none; font-variant-numeric: tabular-nums; }
+
+        /* COMMENTS MODAL */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { width: 100%; max-width: 720px; max-height: 90vh; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .modal-close { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .modal-preview-img { width: 100%; border-radius: 6px; border: 1px solid var(--border); }
+        .comment-form { display: flex; flex-direction: column; gap: 8px; background: var(--input); padding: 12px; border-radius: 6px; border: 1px solid var(--border); }
+        .c-input, .c-textarea { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 5px; font-size: 13.5px; font-family: inherit; outline: none; }
+        .c-input { width: 220px; max-width: 100%; }
+        .c-textarea { width: 100%; min-height: 66px; resize: vertical; }
+        .c-tree { display: flex; flex-direction: column; gap: 8px; }
+        .c-node { background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+        .c-children { margin-top: 8px; margin-left: 14px; padding-left: 12px; border-left: 1px solid var(--border-strong); display: flex; flex-direction: column; gap: 8px; }
+        .c-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; margin-bottom: 5px; }
+        .c-nick { font-weight: 700; color: var(--text); }
+        .c-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+        .c-text { font-size: 13.5px; color: var(--text-2); margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+        .c-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .c-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 500; }
+        .c-btn.liked { border-color: rgba(220,38,38,0.65); color: #f5b5b5; }
+        .c-likes-box { margin-top: 8px; padding: 7px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; font-size: 11.5px; color: var(--muted); display: none; }
+        .c-likes-box.open { display: block; }
+        .c-reply-box { margin-top: 8px; display: none; flex-direction: column; gap: 7px; }
+        .c-reply-box.open { display: flex; }
+
+        .site-footer { margin-top: 16px; padding: 18px 0 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); line-height: 1.7; }
+        .site-footer strong { color: var(--text-2); }
+        .site-footer a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+
+        @media (max-width: 1180px) {
+            .page-shell { grid-template-columns: 1fr; padding: 16px 16px 40px; gap: 16px; }
+            .tool-rail { order: -1; position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+        }
+        @media (max-width: 680px) {
+            .header-inner { padding: 10px 12px; }
+            .page-shell { padding: 10px 10px 36px; gap: 10px; }
+            .tool-rail { grid-template-columns: 1fr; gap: 8px; }
+            .rail-box { padding: 10px 12px; }
+            .feed { gap: 10px; }
+            .card-header { padding: 6px 9px; gap: 5px; }
+            .card-meta, .card-badges { gap: 5px; }
+            .card-time { font-size: 11.5px; }
+            .meta-link, .meta-tag { font-size: 10.5px; padding: 1.5px 6px; }
+            .card-user-bar { padding: 5px 8px; gap: 4px; }
+            .card-admin-bar { padding: 5px 8px; gap: 4px; flex-direction: row; align-items: center; justify-content: flex-start; }
+            .action-group, .adm-cluster { gap: 3px; }
+            .adm-lbl { display: none; }
+            .act-btn { padding: 4px 6px; font-size: 11px; gap: 3px; border-radius: 4px; }
+            .act-btn svg { width: 14px; height: 14px; }
+            .act-lbl-hide-sm { display: none; }
+            .act-icon-only-sm { padding: 4px 6px; min-width: 28px; justify-content: center; }
+            .type-opt-btn { padding: 3px 6px; font-size: 10.5px; }
+            .pagination-wrap { justify-content: center; padding: 10px; }
+            .pg-jump { margin-left: 0; padding-left: 0; border-left: none; }
+            .c-children { margin-left: 8px; padding-left: 8px; }
+        }
+    </style>
 </head>
 <body>
-<div class="container">
-    <div class="topbar" id="topbar">
-        <h1>📺 Archiwum programu TV</h1>
-        <div class="top-actions">
-            <a href="./programs.html" id="adminManageLink" class="btn btn-blue" style="display:none;">⚙️ Zarządzaj regułami</a>
-            <a href="./news.html" class="btn">📰 Aktualności</a>
-            <a href="./index.html" class="btn">← Wróć do pasków</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="./index.html" class="brand-link"><span class="brand-mark"></span><span>Paski Republiki</span></a>
+            <div class="header-meta">
+                <div class="status-chip"><span class="dot" id="liveDot"></span><span id="liveText">Sprawdzanie</span></div>
+                <a href="./index.html" class="h-nav">Archiwum</a>
+                <a href="./news.html" class="h-nav">Aktualności</a>
+                <a href="./admin.html" id="adminNavLink" class="h-nav" style="display:none;">Panel Admina</a>
+                <button type="button" id="logoutBtn" class="h-nav">Wyloguj</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-shell">
+        <main class="main-col">
+            <section class="summary-card" id="summaryCard">
+                <div class="summary-kicker">Program TV</div>
+                <div class="summary-title-row">
+                    <span class="prog-dot" id="progDot"></span>
+                    <div class="summary-title" id="progName">Ładowanie...</div>
+                </div>
+                <div class="summary-desc" id="progDesc" style="display:none;"></div>
+                <div class="summary-stats" id="progStats"></div>
+            </section>
+
+            <section id="list" class="feed"></section>
+
+            <nav class="pagination-wrap" id="paginationWrap" style="display:none;">
+                <div class="page-summary" id="pageSummary"></div>
+                <div class="page-buttons" id="pageButtons"></div>
+            </nav>
+
+            <footer class="site-footer">
+                <p><strong>Niezależny prywatny projekt dokumentacyjno-archiwalny.</strong> Strona nie jest powiązana z Telewizją Republika S.A.</p>
+                <p>Autor: <strong>Aleksander Koziak</strong> &middot; <a href="mailto:koziak.aleksander.10@gmail.com">koziak.aleksander.10@gmail.com</a></p>
+            </footer>
+        </main>
+
+        <!-- PRAWA KOLUMNA NARZĘDZI -->
+        <aside class="tool-rail">
+            <section class="rail-box rail-box-admin" id="adminRailBox">
+                <div class="rail-head" id="adminRailHead" title="Rozwiń lub zwiń">
+                    <div class="rail-title">Administracja</div>
+                    <button type="button" class="chevron-btn" aria-label="Zwiń lub rozwiń">&#9662;</button>
+                </div>
+                <div class="rail-body">
+                    <a href="./programs.html" id="adminManageLink" class="btn btn-center">Zarządzaj regułami programu</a>
+                    <a href="./review.html" class="btn btn-center">Szybka edycja OCR</a>
+                </div>
+            </section>
+
+            <section class="rail-box" id="filterRailBox">
+                <div class="rail-head" id="filterRailHead" title="Rozwiń lub zwiń">
+                    <div class="rail-title">Wyszukiwanie i filtry</div>
+                    <button type="button" class="chevron-btn" aria-label="Zwiń lub rozwiń">&#9662;</button>
+                </div>
+                <div class="rail-body">
+                    <input type="search" id="searchIn" class="field-input" placeholder="Szukaj w paskach programu...">
+                    <input type="date" id="dateIn" class="field-input field-date" aria-label="Wybierz dzień">
+                    <div class="seg-row">
+                        <button type="button" class="btn btn-sm" id="btnToday">Dzisiaj</button>
+                        <button type="button" class="btn btn-sm" id="btnYesterday">Wczoraj</button>
+                        <button type="button" class="btn btn-sm btn-active" id="btnAllDays">Wszystkie</button>
+                    </div>
+                    <div class="rail-divider"></div>
+                    <div class="rail-title">Typ i sortowanie</div>
+                    <select class="field-select" id="typeIn" aria-label="Filtruj po typie">
+                        <option value="">Wszystkie typy</option>
+                        <option value="news">Wiadomość (belka info)</option>
+                        <option value="person">Podpis osoby</option>
+                        <option value="author">Autor materiału</option>
+                    </select>
+                    <select class="field-select" id="sortIn" aria-label="Sortowanie">
+                        <option value="newest">Data: od najnowszych</option>
+                        <option value="oldest">Data: od najstarszych</option>
+                        <option value="likes_desc">Najwięcej polubień</option>
+                        <option value="comments_desc">Najwięcej komentarzy</option>
+                        <option value="occurrences_desc">Najczęściej powtarzane</option>
+                    </select>
+                    <div class="rail-divider"></div>
+                    <label class="chk-row"><span>Ukryj powtarzające się</span><input type="checkbox" id="dedupChk"></label>
+                    <button type="button" class="btn btn-sm btn-center" id="resetBtn">Wyczyść filtry</button>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- MODAL KOMENTARZY -->
+    <div class="modal-backdrop" id="commentsModal">
+        <div class="modal-box">
+            <div class="modal-head"><strong id="modalTitle">Komentarze</strong><button type="button" class="modal-close" id="modalCloseBtn">Zamknij</button></div>
+            <div class="modal-body">
+                <img id="modalImg" class="modal-preview-img" src="" alt="">
+                <form class="comment-form" id="rootCommentForm">
+                    <input type="text" id="rootNick" class="c-input" placeholder="Twój nick" maxlength="40" required>
+                    <textarea id="rootContent" class="c-textarea" placeholder="Napisz komentarz do paska..." maxlength="800" required></textarea>
+                    <button type="submit" class="btn btn-active" style="align-self:flex-start;">Dodaj komentarz</button>
+                </form>
+                <div id="commentsTree" class="c-tree"></div>
+            </div>
         </div>
     </div>
 
-    <div class="summary-card" id="summaryCard">
-        <div class="summary-title"><span class="prog-dot" id="progDot"></span><span id="progName">Ładowanie...</span></div>
-        <div class="summary-desc" id="progDesc" style="display:none;"></div>
-        <div class="summary-stats" id="progStats"></div>
-    </div>
+    <script>
+        (async function () {
+            const cfg = window.PASKI_CONFIG;
+            const tok = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
+            const progId = parseInt(new URLSearchParams(location.search).get("id") || "0", 10);
+            if (!tok) { location.replace("./login.html"); return; }
+            if (!progId) { location.replace("./index.html"); return; }
 
-    <div class="toolbar">
-        <input class="input" type="search" id="searchIn" placeholder="Szukaj w paskach tego programu..." style="flex:1 1 220px;">
-        <select class="select" id="typeIn" aria-label="Filtruj po typie paska">
-            <option value="">Wszystkie typy</option>
-            <option value="news">📰 Info (wiadomość)</option>
-            <option value="person">👤 Podpis</option>
-            <option value="author">🎬 Autor</option>
-        </select>
-        <input class="input" type="date" id="dateIn" style="color-scheme:dark;">
-        <label class="chk"><input type="checkbox" id="dedupChk"> Ukryj powtarzające się</label>
-        <button class="btn btn-sm" id="resetBtn">Wyczyść filtry</button>
-    </div>
-
-    <div class="list" id="list"></div>
-    <div class="pager" id="pager"></div>
-</div>
-
-<script>
-(async function () {
-    const cfg = window.PASKI_CONFIG;
-    const tok = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
-    const progId = parseInt(new URLSearchParams(location.search).get("id") || "0", 10);
-    if (!tok) { location.replace("./login.html"); return; }
-    if (!progId) { location.replace("./index.html"); return; }
-
-    async function rpc(name, params) {
-        const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
-            method: "POST",
-            headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-            body: JSON.stringify(Object.assign({ p_token: tok }, params || {}))
-        });
-        const d = await res.json();
-        if (d && d.error === "UNAUTHORIZED") { location.replace("./login.html"); throw new Error("401"); }
-        return d;
-    }
-
-    const me = await rpc("rpc_me");
-    if (!me || !me.ok) { location.replace("./login.html"); return; }
-    const IS_ADMIN = Boolean(me.user.is_admin);
-    if (IS_ADMIN) {
-        const ml = document.getElementById("adminManageLink");
-        ml.style.display = "inline-flex";
-        ml.href = `./programs.html?id=${progId}`;
-    }
-
-    const searchIn = document.getElementById("searchIn");
-    const typeIn = document.getElementById("typeIn");
-    const dateIn = document.getElementById("dateIn");
-    const dedupChk = document.getElementById("dedupChk");
-    let currentPage = 1, debounce = null;
-
-    const TYPE_META = {
-        news: ["📰 Info", "type-news"],
-        person: ["👤 Podpis", "type-person"],
-        author: ["🎬 Autor", "type-author"]
-    };
-
-    async function load(page) {
-        currentPage = Math.max(1, page);
-        const listEl = document.getElementById("list");
-        listEl.innerHTML = `<div class="empty">Ładowanie pasków programu...</div>`;
-        const data = await rpc("rpc_get_program_paski", {
-            p_program_id: progId,
-            p_q: searchIn.value.trim(),
-            p_type: typeIn.value || "",
-            p_date: dateIn.value || "",
-            p_hide_duplicates: dedupChk.checked,
-            p_page: currentPage,
-            p_per_page: 20
-        });
-        if (!data || !data.ok) {
-            document.getElementById("progName").textContent = "Nie znaleziono programu.";
-            listEl.innerHTML = `<div class="empty">${(data && data.error) || "Błąd ładowania."}</div>`;
-            return;
-        }
-        const prog = data.program || { name: "Program TV", color: "#3b82f6", description: "" };
-        document.title = `${prog.name} — Paski Republiki`;
-        document.getElementById("progName").textContent = prog.name;
-        document.getElementById("progDot").style.background = prog.color || "#3b82f6";
-        document.getElementById("summaryCard").style.borderLeftColor = prog.color || "#3b82f6";
-        document.getElementById("topbar").style.borderBottomColor = prog.color || "#3b82f6";
-        const descEl = document.getElementById("progDesc");
-        if (prog.description) { descEl.textContent = prog.description; descEl.style.display = "block"; }
-        else descEl.style.display = "none";
-        document.getElementById("progStats").innerHTML = `<span>Pasujących pasków: <strong>${data.total || 0}</strong></span><span>Strona: <strong>${data.page || 1} / ${data.total_pages || 1}</strong></span>`;
-
-        const items = data.items || [];
-        listEl.innerHTML = "";
-        if (!items.length) listEl.innerHTML = `<div class="empty">Brak pasków spełniających wybrane filtry w tym programie.</div>`;
-        items.forEach(it => {
-            const c = document.createElement("article"); c.className = "card";
-            const head = document.createElement("div"); head.className = "card-head";
-            const meta = document.createElement("div"); meta.className = "card-meta";
-            const dt = document.createElement("strong"); dt.textContent = it.created_at;
-            meta.appendChild(dt);
-            const [tLbl, tCls] = TYPE_META[it.banner_type] || TYPE_META.news;
-            const tp = document.createElement("span"); tp.className = `type-pill ${tCls}`; tp.textContent = tLbl;
-            meta.appendChild(tp);
-            if (it.group_hash) {
-                const occ = document.createElement("a"); occ.className = "occ-link";
-                occ.href = `./occurrences.html?g=${encodeURIComponent(it.group_hash)}`;
-                occ.textContent = `🔁 Wystąpił ${it.occurrence_count || 1}x`;
-                meta.appendChild(occ);
+            async function rpc(name, params) {
+                const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+                    method: "POST",
+                    headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+                    body: JSON.stringify(Object.assign({ p_token: tok }, params || {}))
+                });
+                const d = await res.json();
+                if (d && d.error === "UNAUTHORIZED") {
+                    sessionStorage.removeItem("paski_session_token");
+                    localStorage.removeItem("paski_session_token");
+                    location.replace("./login.html");
+                    throw new Error("UNAUTHORIZED");
+                }
+                return d;
             }
-            const right = document.createElement("div"); right.style.cssText = "display:flex;gap:6px;align-items:center;";
+
+            const me = await rpc("rpc_me");
+            if (!me || !me.ok) { location.replace("./login.html"); return; }
+            const CURRENT_USER = me.user.username;
+            const IS_ADMIN = Boolean(me.user.is_admin);
+
+            const SVG = {
+                heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+                comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+                download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+            };
+
+            const logoutBtn = document.getElementById("logoutBtn");
+            logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
+            logoutBtn.onclick = async () => {
+                await rpc("rpc_logout");
+                sessionStorage.removeItem("paski_session_token");
+                localStorage.removeItem("paski_session_token");
+                location.replace("./login.html");
+            };
+
+            const adminRailBox = document.getElementById("adminRailBox");
+            const filterRailBox = document.getElementById("filterRailBox");
             if (IS_ADMIN) {
-                const rm = document.createElement("button"); rm.className = "btn btn-sm btn-danger";
-                rm.textContent = "✕ Usuń z programu";
-                rm.onclick = async () => {
-                    await rpc("rpc_admin_exclude_program_pasek", { p_program_id: progId, p_pasek_id: it.id });
-                    c.remove();
-                };
-                right.appendChild(rm);
+                document.getElementById("adminNavLink").style.display = "inline-flex";
+                adminRailBox.classList.add("visible");
+                document.getElementById("adminManageLink").href = `./programs.html?id=${progId}`;
             }
-            head.append(meta, right);
-            const im = document.createElement("img"); im.src = it.image_url; im.alt = it.ocr_text || ""; im.loading = "lazy";
-            const foot = document.createElement("div"); foot.className = "card-foot";
-            const fl = document.createElement("span"); fl.style.color = "#cbd5e1"; fl.textContent = it.ocr_text || "";
-            const fr = document.createElement("div"); fr.style.cssText = "display:flex;gap:6px;";
-            const cp = document.createElement("button"); cp.className = "btn btn-sm"; cp.textContent = "📋 Kopiuj tekst";
-            cp.onclick = () => { navigator.clipboard?.writeText(it.ocr_text || ""); cp.textContent = "Skopiowano!"; setTimeout(() => cp.textContent = "📋 Kopiuj tekst", 1200); };
-            fr.appendChild(cp);
-            foot.append(fl, fr);
-            c.append(head, im, foot);
-            listEl.appendChild(c);
-        });
+            if (localStorage.getItem("paski_prog_admin_rail_collapsed") === "1") adminRailBox.classList.add("collapsed");
+            if (localStorage.getItem("paski_prog_rail_collapsed") === "1") filterRailBox.classList.add("collapsed");
+            document.getElementById("adminRailHead").onclick = () => localStorage.setItem("paski_prog_admin_rail_collapsed", adminRailBox.classList.toggle("collapsed") ? "1" : "0");
+            document.getElementById("filterRailHead").onclick = () => localStorage.setItem("paski_prog_rail_collapsed", filterRailBox.classList.toggle("collapsed") ? "1" : "0");
 
-        const pg = document.getElementById("pager"); pg.innerHTML = "";
-        const info = document.createElement("span"); info.innerHTML = `Strona <strong>${data.page}</strong> z <strong>${data.total_pages}</strong> • Wyników: <strong>${data.total}</strong>`;
-        const btns = document.createElement("div"); btns.className = "pg-btns";
-        const mk = (lbl, t, dis, act) => {
-            const b = document.createElement("button"); b.className = "pg-btn" + (act ? " active" : ""); b.textContent = lbl; b.disabled = dis;
-            if (!dis && !act) b.onclick = () => { load(t); window.scrollTo({ top: 0, behavior: "smooth" }); };
-            return b;
-        };
-        btns.appendChild(mk("«", 1, currentPage <= 1, false));
-        btns.appendChild(mk("‹", currentPage - 1, currentPage <= 1, false));
-        for (let p = 1; p <= (data.total_pages || 1); p++) {
-            if (p === 1 || p === data.total_pages || Math.abs(p - currentPage) <= 2) btns.appendChild(mk(String(p), p, false, p === currentPage));
-        }
-        btns.appendChild(mk("›", currentPage + 1, currentPage >= data.total_pages, false));
-        btns.appendChild(mk("»", data.total_pages, currentPage >= data.total_pages, false));
-        pg.append(info, btns);
-    }
+            async function refreshStatus() {
+                try {
+                    const s = await rpc("rpc_get_stats");
+                    document.getElementById("liveDot").classList.toggle("online", Boolean(s.worker_alive));
+                    document.getElementById("liveText").textContent = s.worker_alive ? "Na żywo" : "Offline";
+                } catch (e) {}
+            }
+            refreshStatus();
 
-    searchIn.oninput = () => { clearTimeout(debounce); debounce = setTimeout(() => load(1), 280); };
-    typeIn.onchange = () => load(1);
-    dateIn.onchange = () => load(1);
-    dedupChk.onchange = () => load(1);
-    document.getElementById("resetBtn").onclick = () => { searchIn.value = ""; typeIn.value = ""; dateIn.value = ""; dedupChk.checked = false; load(1); };
+            const searchIn = document.getElementById("searchIn");
+            const typeIn = document.getElementById("typeIn");
+            const sortIn = document.getElementById("sortIn");
+            const dateIn = document.getElementById("dateIn");
+            const dedupChk = document.getElementById("dedupChk");
+            const btnToday = document.getElementById("btnToday");
+            const btnYesterday = document.getElementById("btnYesterday");
+            const btnAllDays = document.getElementById("btnAllDays");
+            const paginationWrap = document.getElementById("paginationWrap");
+            const pageSummary = document.getElementById("pageSummary");
+            const pageButtons = document.getElementById("pageButtons");
 
-    window.addEventListener("paski:programs-tagged", () => load(currentPage));
-    load(1);
-})();
-</script>
+            let currentPage = 1, totalPages = 1, totalMatching = 0, debounce = null, loadedItems = [];
+
+            function fmtDate(off) {
+                const d = new Date(); d.setDate(d.getDate() + off);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            }
+            function updateQuickDates() {
+                const v = dateIn.value;
+                btnToday.classList.toggle("btn-active", v === fmtDate(0));
+                btnYesterday.classList.toggle("btn-active", v === fmtDate(-1));
+                btnAllDays.classList.toggle("btn-active", v === "");
+            }
+
+            // KOMENTARZE
+            const commentsModal = document.getElementById("commentsModal");
+            const commentsTree = document.getElementById("commentsTree");
+            const rootNick = document.getElementById("rootNick");
+            const rootContent = document.getElementById("rootContent");
+            let activeModalPasekId = null;
+
+            const closeComments = () => { commentsModal.classList.remove("open"); activeModalPasekId = null; };
+            document.getElementById("modalCloseBtn").onclick = closeComments;
+            commentsModal.addEventListener("click", (e) => { if (e.target === commentsModal) closeComments(); });
+            document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeComments(); });
+
+            function syncCommCount(pid, cnt) {
+                const it = loadedItems.find(x => x.id === pid); if (it) it.comments_count = cnt;
+                const sp = document.querySelector(`[data-comm-btn-id="${pid}"] .comm-cnt`); if (sp) sp.textContent = String(cnt);
+            }
+            async function openCommentsModal(item) {
+                activeModalPasekId = item.id;
+                document.getElementById("modalTitle").textContent = `Komentarze — ${item.created_at}`;
+                document.getElementById("modalImg").src = item.image_url;
+                if (!rootNick.value) rootNick.value = CURRENT_USER;
+                rootContent.value = ""; commentsModal.classList.add("open");
+                await loadComments(item.id);
+            }
+            async function loadComments(pasekId) {
+                commentsTree.innerHTML = `<div style="color:var(--muted);font-size:13px;">Ładowanie...</div>`;
+                const d = await rpc("rpc_get_comments", { p_pasek_id: pasekId });
+                const list = d.comments || []; syncCommCount(pasekId, list.length); renderCommentTree(list);
+            }
+            function renderCommentTree(flatList) {
+                commentsTree.innerHTML = "";
+                if (!flatList.length) { commentsTree.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak komentarzy.</div>`; return; }
+                const byId = {}, roots = [];
+                flatList.forEach(c => { byId[c.id] = Object.assign({}, c, { children: [] }); });
+                flatList.forEach(c => { if (c.parent_id && byId[c.parent_id]) byId[c.parent_id].children.push(byId[c.id]); else roots.push(byId[c.id]); });
+                function buildNode(node) {
+                    const box = document.createElement("div"); box.className = "c-node";
+                    const top = document.createElement("div"); top.className = "c-top";
+                    const nk = document.createElement("span"); nk.className = "c-nick"; nk.textContent = node.nickname;
+                    const tm = document.createElement("span"); tm.className = "c-time"; tm.textContent = node.created_at;
+                    top.append(nk, tm);
+                    const body = document.createElement("div"); body.className = "c-text"; body.textContent = node.content;
+                    const acts = document.createElement("div"); acts.className = "c-actions";
+                    const likeBtn = document.createElement("button"); likeBtn.type = "button"; likeBtn.className = "c-btn" + (node.user_liked ? " liked" : ""); likeBtn.textContent = `Lubię (${node.likes_count || 0})`;
+                    const listBtn = document.createElement("button"); listBtn.type = "button"; listBtn.className = "c-btn"; listBtn.textContent = `Polubienia (${(node.likes_list || []).length})`;
+                    const likesBox = document.createElement("div"); likesBox.className = "c-likes-box";
+                    const fillLikes = (arr) => { likesBox.textContent = (!arr || !arr.length) ? "Brak polubień." : "Polubili: " + arr.map(x => `${x.nickname} (${x.created_at})`).join(", "); };
+                    fillLikes(node.likes_list);
+                    likeBtn.onclick = async () => { const r = await rpc("rpc_toggle_comment_like", { p_comment_id: node.id, p_nickname: rootNick.value.trim() || CURRENT_USER }); likeBtn.classList.toggle("liked", Boolean(r.liked)); likeBtn.textContent = `Lubię (${r.likes_count})`; listBtn.textContent = `Polubienia (${r.likes_count})`; fillLikes(r.likes_list); };
+                    listBtn.onclick = () => likesBox.classList.toggle("open");
+                    const replyBtn = document.createElement("button"); replyBtn.type = "button"; replyBtn.className = "c-btn"; replyBtn.textContent = "Odpowiedz";
+                    const replyBox = document.createElement("form"); replyBox.className = "c-reply-box";
+                    const rNick = document.createElement("input"); rNick.type = "text"; rNick.className = "c-input"; rNick.value = rootNick.value || CURRENT_USER; rNick.required = true;
+                    const rTxt = document.createElement("textarea"); rTxt.className = "c-textarea"; rTxt.placeholder = "Twoja odpowiedź..."; rTxt.required = true;
+                    const rSend = document.createElement("button"); rSend.type = "submit"; rSend.className = "btn btn-sm btn-active"; rSend.style.alignSelf = "flex-start"; rSend.textContent = "Wyślij";
+                    replyBox.append(rNick, rTxt, rSend); replyBtn.onclick = () => replyBox.classList.toggle("open");
+                    replyBox.onsubmit = async (e) => {
+                        e.preventDefault();
+                        const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rNick.value, p_content: rTxt.value, p_parent_id: node.id });
+                        if (res.error) { alert(res.error); return; }
+                        const c = res.comments || []; syncCommCount(activeModalPasekId, c.length); renderCommentTree(c);
+                    };
+                    acts.append(likeBtn, listBtn, replyBtn);
+                    if (IS_ADMIN) {
+                        const db = document.createElement("button"); db.type = "button"; db.className = "c-btn btn-danger-hover"; db.textContent = "Usuń";
+                        db.onclick = async () => { if (!confirm("Usunąć komentarz?")) return; await rpc("rpc_admin_delete_comment", { p_comment_id: node.id }); await loadComments(activeModalPasekId); };
+                        acts.appendChild(db);
+                    }
+                    box.append(top, body, acts, likesBox, replyBox);
+                    if (node.children.length > 0) { const cw = document.createElement("div"); cw.className = "c-children"; node.children.forEach(ch => cw.appendChild(buildNode(ch))); box.appendChild(cw); }
+                    return box;
+                }
+                roots.forEach(r => commentsTree.appendChild(buildNode(r)));
+            }
+            document.getElementById("rootCommentForm").onsubmit = async (e) => {
+                e.preventDefault(); if (!activeModalPasekId) return;
+                const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rootNick.value, p_content: rootContent.value });
+                if (res.error) { alert(res.error); return; }
+                rootContent.value = ""; const c = res.comments || []; syncCommCount(activeModalPasekId, c.length); renderCommentTree(c);
+            };
+
+            function copyTextWithFeedback(text, btnEl) {
+                navigator.clipboard?.writeText(text).then(() => {
+                    const lbl = btnEl.querySelector(".act-lbl-hide-sm"); const orig = lbl ? lbl.textContent : "";
+                    if (lbl) lbl.textContent = "Skopiowano"; btnEl.classList.add("copied");
+                    setTimeout(() => { if (lbl) lbl.textContent = orig; btnEl.classList.remove("copied"); }, 1400);
+                }).catch(() => {});
+            }
+
+            function renderPagination() {
+                if (totalMatching <= 0) { paginationWrap.style.display = "none"; return; }
+                paginationWrap.style.display = "flex";
+                pageSummary.innerHTML = `Strona <strong>${currentPage}</strong> z <strong>${totalPages}</strong> &middot; Wyników: <strong>${totalMatching}</strong>`;
+                pageButtons.innerHTML = "";
+                const mkBtn = (label, target, disabled, active) => {
+                    const b = document.createElement("button"); b.type = "button"; b.className = "pg-btn" + (active ? " active" : ""); b.textContent = label; b.disabled = disabled;
+                    if (!disabled && !active) b.onclick = () => { load(target); window.scrollTo({ top: 0, behavior: "smooth" }); };
+                    return b;
+                };
+                pageButtons.appendChild(mkBtn("«", 1, currentPage <= 1, false));
+                pageButtons.appendChild(mkBtn("‹", currentPage - 1, currentPage <= 1, false));
+                const pages = []; for (let p = 1; p <= totalPages; p++) if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) pages.push(p);
+                let prev = 0;
+                for (const p of pages) {
+                    if (prev && p - prev > 1) { const d = document.createElement("span"); d.className = "pg-dots"; d.textContent = "..."; pageButtons.appendChild(d); }
+                    pageButtons.appendChild(mkBtn(String(p), p, false, p === currentPage)); prev = p;
+                }
+                pageButtons.appendChild(mkBtn("›", currentPage + 1, currentPage >= totalPages, false));
+                pageButtons.appendChild(mkBtn("»", totalPages, currentPage >= totalPages, false));
+
+                const jumpForm = document.createElement("form"); jumpForm.className = "pg-jump";
+                const lbl = document.createElement("span"); lbl.textContent = "Strona:";
+                const inp = document.createElement("input"); inp.type = "number"; inp.min = "1"; inp.max = String(totalPages); inp.value = String(currentPage); inp.className = "pg-jump-input"; inp.disabled = totalPages <= 1;
+                const goBtn = document.createElement("button"); goBtn.type = "submit"; goBtn.className = "pg-btn"; goBtn.textContent = "Idź"; goBtn.disabled = totalPages <= 1;
+                jumpForm.onsubmit = (e) => { e.preventDefault(); let t = parseInt(inp.value, 10); if (isNaN(t)) return; load(Math.max(1, Math.min(totalPages, t))); window.scrollTo({ top: 0, behavior: "smooth" }); };
+                jumpForm.append(lbl, inp, goBtn); pageButtons.appendChild(jumpForm);
+            }
+
+            const TYPE_NAMES = { news: "Wiadomość", person: "Podpis", author: "Autor" };
+
+            async function load(page) {
+                currentPage = Math.max(1, page);
+                const listEl = document.getElementById("list");
+                listEl.innerHTML = `<div class="empty-state">Ładowanie pasków programu...</div>`;
+                const data = await rpc("rpc_get_program_paski", {
+                    p_program_id: progId,
+                    p_q: searchIn.value.trim(),
+                    p_type: typeIn.value || "",
+                    p_date: dateIn.value || "",
+                    p_hide_duplicates: dedupChk.checked,
+                    p_sort: sortIn.value || "newest",
+                    p_page: currentPage,
+                    p_per_page: 20
+                });
+                if (!data || !data.ok) {
+                    document.getElementById("progName").textContent = "Nie znaleziono programu.";
+                    listEl.innerHTML = `<div class="empty-state">${(data && data.error) || "Błąd ładowania."}</div>`;
+                    return;
+                }
+                const prog = data.program || { name: "Program TV", color: "#dc2626", description: "" };
+                document.title = `${prog.name} — Paski Republiki`;
+                document.getElementById("progName").textContent = prog.name;
+                document.getElementById("progDot").style.background = prog.color || "#94a3b8";
+                document.getElementById("summaryCard").style.borderLeftColor = prog.color || "#323b4d";
+                const descEl = document.getElementById("progDesc");
+                if (prog.description) { descEl.textContent = prog.description; descEl.style.display = "block"; }
+                else descEl.style.display = "none";
+
+                totalMatching = Number(data.total || 0);
+                totalPages = Number(data.total_pages || 1);
+                document.getElementById("progStats").innerHTML = `<span>Pasujących pasków: <strong>${totalMatching}</strong></span><span>Strona: <strong>${currentPage} z ${totalPages}</strong></span>`;
+
+                loadedItems = data.items || [];
+                listEl.innerHTML = "";
+                if (!loadedItems.length) {
+                    listEl.innerHTML = `<div class="empty-state">Brak pasków spełniających wybrane filtry w tym programie.</div>`;
+                    renderPagination();
+                    return;
+                }
+
+                loadedItems.forEach(it => {
+                    const card = document.createElement("article"); card.className = "pasek-card"; card.dataset.id = it.id;
+                    const header = document.createElement("div"); header.className = "card-header";
+                    const meta = document.createElement("div"); meta.className = "card-meta";
+                    const dt = document.createElement("span"); dt.className = "card-time"; dt.textContent = it.created_at;
+                    meta.appendChild(dt);
+
+                    if (it.group_hash) {
+                        const occ = document.createElement("a"); occ.className = "meta-link";
+                        occ.href = `./occurrences.html?g=${encodeURIComponent(it.group_hash)}`;
+                        occ.textContent = `Wystąpił ${it.occurrence_count || 1}x`;
+                        meta.appendChild(occ);
+                    }
+
+                    const badges = document.createElement("div"); badges.className = "card-badges";
+                    let manualBadge = null;
+                    if (IS_ADMIN && it.ocr_edited_manually) {
+                        manualBadge = document.createElement("span"); manualBadge.className = "meta-tag meta-tag-manual"; manualBadge.textContent = "Ręczny OCR";
+                        badges.appendChild(manualBadge);
+                    }
+                    const tp = document.createElement("span"); tp.className = "meta-tag";
+                    tp.textContent = TYPE_NAMES[it.banner_type] || "Wiadomość";
+                    badges.appendChild(tp);
+
+                    header.append(meta, badges); card.appendChild(header);
+
+                    let ocrEditorBox = null, imEl = null;
+                    if (IS_ADMIN) {
+                        ocrEditorBox = document.createElement("div"); ocrEditorBox.className = "admin-ocr-editor";
+                        const ta = document.createElement("textarea"); ta.className = "ocr-edit-textarea"; ta.rows = 2; ta.value = it.ocr_text || "";
+                        ta.oninput = () => { ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; };
+                        const ctrl = document.createElement("div"); ctrl.className = "ocr-edit-controls";
+                        const lb = document.createElement("div"); lb.style.cssText = "display:flex;gap:6px;";
+                        const up = document.createElement("button"); up.type = "button"; up.className = "btn btn-sm"; up.textContent = "Wielkie litery"; up.onclick = () => { ta.value = ta.value.toUpperCase(); };
+                        const cl = document.createElement("button"); cl.type = "button"; cl.className = "btn btn-sm"; cl.textContent = "Zamknij"; cl.onclick = () => ocrEditorBox.classList.remove("open");
+                        lb.append(up, cl);
+                        const sv = document.createElement("button"); sv.type = "button"; sv.className = "btn btn-sm btn-active"; sv.textContent = "Zapisz OCR dla grupy";
+                        sv.onclick = async () => {
+                            const r = await rpc("rpc_admin_update_ocr_text", { p_pasek_id: it.id, p_ocr_text: ta.value });
+                            if (r && r.ok) {
+                                it.ocr_text = r.ocr_text; it.ocr_edited_manually = true;
+                                if (imEl) imEl.alt = r.ocr_text;
+                                if (!manualBadge) { manualBadge = document.createElement("span"); manualBadge.className = "meta-tag meta-tag-manual"; manualBadge.textContent = "Ręczny OCR"; badges.prepend(manualBadge); }
+                                sv.textContent = `Zapisano (${r.updated || 1}x)`; setTimeout(() => sv.textContent = "Zapisz OCR dla grupy", 1600);
+                            } else alert((r && r.error) || "Błąd zapisu");
+                        };
+                        ctrl.append(lb, sv); ocrEditorBox.append(ta, ctrl); card.appendChild(ocrEditorBox);
+                    }
+
+                    const imgWrap = document.createElement("div"); imgWrap.className = "card-img-wrap";
+                    imEl = document.createElement("img"); imEl.src = it.image_url; imEl.alt = it.ocr_text || ""; imEl.loading = "lazy";
+                    imgWrap.appendChild(imEl); card.appendChild(imgWrap);
+
+                    const userBar = document.createElement("div"); userBar.className = "card-user-bar";
+                    const leftActs = document.createElement("div"); leftActs.className = "action-group";
+                    const likeBtn = document.createElement("button"); likeBtn.type = "button"; likeBtn.className = "act-btn" + (it.user_liked ? " liked" : "");
+                    likeBtn.innerHTML = `${SVG.heart}<span>${it.likes_count || 0}</span>`;
+                    likeBtn.onclick = async () => {
+                        const r = await rpc("rpc_toggle_pasek_like", { p_pasek_id: it.id });
+                        if (r && !r.error) { it.user_liked = Boolean(r.liked); it.likes_count = Number(r.likes_count || 0); likeBtn.classList.toggle("liked", it.user_liked); likeBtn.querySelector("span").textContent = it.likes_count; }
+                    };
+                    const commBtn = document.createElement("button"); commBtn.type = "button"; commBtn.className = "act-btn"; commBtn.dataset.commBtnId = it.id;
+                    commBtn.title = "Komentarze"; commBtn.setAttribute("aria-label", "Komentarze");
+                    commBtn.innerHTML = `${SVG.comment}<span class="act-lbl-hide-sm">Komentarze</span><span class="comm-cnt">${it.comments_count || 0}</span>`;
+                    commBtn.onclick = () => openCommentsModal(it);
+                    leftActs.append(likeBtn, commBtn);
+
+                    const rightActs = document.createElement("div"); rightActs.className = "action-group";
+                    const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "act-btn act-icon-only-sm";
+                    copyBtn.title = "Kopiuj tekst"; copyBtn.setAttribute("aria-label", "Kopiuj tekst");
+                    copyBtn.innerHTML = `${SVG.copy}<span class="act-lbl-hide-sm">Kopiuj tekst</span>`;
+                    copyBtn.onclick = () => copyTextWithFeedback(it.ocr_text || "", copyBtn);
+
+                    const dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "act-btn act-icon-only-sm";
+                    dlBtn.title = "Pobierz"; dlBtn.setAttribute("aria-label", "Pobierz");
+                    dlBtn.innerHTML = `${SVG.download}<span class="act-lbl-hide-sm">Pobierz</span>`;
+                    dlBtn.onclick = async () => {
+                        const b = await fetch(it.image_url).then(r => r.blob());
+                        const u = URL.createObjectURL(b); const a = document.createElement("a");
+                        a.href = u; a.download = it.image_filename || `pasek_${it.id}.webp`;
+                        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+                    };
+                    rightActs.append(copyBtn, dlBtn);
+                    userBar.append(leftActs, rightActs); card.appendChild(userBar);
+
+                    if (IS_ADMIN) {
+                        const admBar = document.createElement("div"); admBar.className = "card-admin-bar";
+                        const typeCluster = document.createElement("div"); typeCluster.className = "adm-cluster";
+                        const typeLbl = document.createElement("span"); typeLbl.className = "adm-lbl"; typeLbl.textContent = "Typ";
+                        const typeSeg = document.createElement("div"); typeSeg.className = "type-seg";
+                        [["news", "Wiadomość"], ["person", "Podpis"], ["author", "Autor"]].forEach(([val, lbl]) => {
+                            const b = document.createElement("button"); b.type = "button";
+                            b.className = "type-opt-btn" + (it.banner_type === val ? " active-type" : "");
+                            b.dataset.t = val; b.textContent = lbl;
+                            b.onclick = async () => {
+                                if (val === it.banner_type) return;
+                                const res = await rpc("rpc_admin_set_banner_type", { p_pasek_id: it.id, p_banner_type: val });
+                                if (res && res.ok) {
+                                    it.banner_type = val; tp.textContent = TYPE_NAMES[val] || "Wiadomość";
+                                    typeSeg.querySelectorAll("button").forEach(x => x.classList.toggle("active-type", x.dataset.t === val));
+                                }
+                            };
+                            typeSeg.appendChild(b);
+                        });
+                        typeCluster.append(typeLbl, typeSeg);
+
+                        const toolsCluster = document.createElement("div"); toolsCluster.className = "adm-cluster";
+                        const ocrB = document.createElement("button"); ocrB.type = "button"; ocrB.className = "act-btn"; ocrB.textContent = "Edytuj OCR";
+                        ocrB.onclick = () => { const op = ocrEditorBox.classList.toggle("open"); if (op) { const t = ocrEditorBox.querySelector("textarea"); t.style.height = "auto"; t.style.height = Math.max(76, t.scrollHeight + 6) + "px"; t.focus(); } };
+                        const postB = document.createElement("a"); postB.className = "act-btn"; postB.href = `./news.html?attach_pasek=${it.id}`; postB.textContent = "Post";
+                        const tplB = document.createElement("a"); tplB.className = "act-btn"; tplB.href = `./ocr-templates.html?pasek_id=${it.id}`; tplB.textContent = "Wzorzec";
+                        const rmB = document.createElement("button"); rmB.type = "button"; rmB.className = "act-btn btn-danger-hover"; rmB.textContent = "Usuń z programu";
+                        rmB.onclick = async () => {
+                            await rpc("rpc_admin_exclude_program_pasek", { p_program_id: progId, p_pasek_id: it.id });
+                            card.remove();
+                        };
+                        toolsCluster.append(ocrB, postB, tplB, rmB);
+                        admBar.append(typeCluster, toolsCluster); card.appendChild(admBar);
+                    }
+                    listEl.appendChild(card);
+                });
+
+                renderPagination();
+            }
+
+            searchIn.oninput = () => { clearTimeout(debounce); debounce = setTimeout(() => load(1), 280); };
+            typeIn.onchange = () => load(1);
+            sortIn.onchange = () => load(1);
+            dateIn.onchange = () => { updateQuickDates(); load(1); };
+            dedupChk.onchange = () => load(1);
+            btnToday.onclick = () => { dateIn.value = fmtDate(0); updateQuickDates(); load(1); };
+            btnYesterday.onclick = () => { dateIn.value = fmtDate(-1); updateQuickDates(); load(1); };
+            btnAllDays.onclick = () => { dateIn.value = ""; updateQuickDates(); load(1); };
+            document.getElementById("resetBtn").onclick = () => {
+                searchIn.value = ""; typeIn.value = ""; sortIn.value = "newest";
+                dateIn.value = ""; dedupChk.checked = false; updateQuickDates(); load(1);
+            };
+
+            window.addEventListener("paski:programs-tagged", () => load(currentPage));
+            updateQuickDates();
+            load(1);
+        })();
+    </script>
 </body>
 </html>
