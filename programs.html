@@ -175,17 +175,46 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-s
     </main>
 </div>
 
-<!-- MODAL WYBORU PASKA (dla wzorca LUB ręcznego dodania do programu) -->
+<!-- MODAL WYBORU PASKA (WZBOGACONY: powtórki, data, godziny, typ, kolor!) -->
 <div class="modal-bg" id="pickerModal">
-    <div class="modal-box">
-        <div class="modal-head"><strong id="pickerTitle">Wybierz pasek</strong><button class="btn btn-sm" id="pickerCloseBtn">✕ Zamknij</button></div>
+    <div class="modal-box" style="max-width:880px;">
+        <div class="modal-head">
+            <strong id="pickerTitle">Wybierz pasek</strong>
+            <button class="btn btn-sm" id="pickerCloseBtn">✕ Zamknij</button>
+        </div>
         <div class="modal-body">
-            <div style="display:flex;gap:8px;">
-                <input class="input" id="pickerQ" placeholder="Szukaj tekstu lub ID paska...">
-                <input class="input" type="date" id="pickerDate" style="max-width:165px;color-scheme:dark;">
-                <button class="btn btn-blue btn-sm" id="pickerGoBtn">Szukaj</button>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;background:var(--input);border:1px solid var(--border);padding:11px;border-radius:10px;">
+                <input class="input" id="pickerQ" placeholder="Tekst lub ID..." style="grid-column:span 2;">
+                <input class="input" type="date" id="pickerDate" style="color-scheme:dark;" title="Data">
+                <select class="select" id="pickerType">
+                    <option value="">Wszystkie typy</option>
+                    <option value="news">📰 Wiadomość</option>
+                    <option value="person">👤 Podpis</option>
+                    <option value="author">🎬 Autor</option>
+                </select>
+                <div style="display:flex;gap:4px;align-items:center;">
+                    <input class="input" type="time" id="pickerHourFrom" style="color-scheme:dark;" title="Od godziny">
+                    <span style="color:var(--muted);font-size:11px;">–</span>
+                    <input class="input" type="time" id="pickerHourTo" style="color-scheme:dark;" title="Do godziny">
+                </div>
+                <select class="select" id="pickerColor" title="Filtruj po dominującym kolorze">
+                    <option value="">🎨 Dowolny kolor</option>
+                    <option value="yellow">🟨 Dużo żółtego</option>
+                    <option value="red">🟥 Dużo czerwonego</option>
+                    <option value="blue">🟦 Dużo niebieskiego</option>
+                    <option value="black">⬛ Dużo czarnego</option>
+                </select>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#e2e8f0;cursor:pointer;padding:0 4px;">
+                    <input type="checkbox" id="pickerDedup" checked> Ukryj powtórki
+                </label>
+                <div style="display:flex;gap:6px;">
+                    <button class="btn btn-blue btn-sm" id="pickerGoBtn" style="flex:1;">🔍 Szukaj</button>
+                    <button class="btn btn-sm" id="pickerClearBtn" title="Wyczyść filtry">✕</button>
+                </div>
             </div>
+            <div id="pickerStatus" style="font-size:12px;color:var(--muted);"></div>
             <div id="pickerResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div class="pager" id="pickerPager"></div>
         </div>
     </div>
 </div>
@@ -444,35 +473,157 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-s
         toast("Usunięto program."); await loadPrograms();
     };
 
-    // PICKER MODAL
+    // PICKER MODAL (z domyślnym ukrywaniem powtórek, godziną, typem i kolorem HSV!)
     const pickerModal = document.getElementById("pickerModal");
-    document.getElementById("pickerCloseBtn").onclick = () => pickerModal.classList.remove("open");
-    document.getElementById("addRuleBannerBtn").onclick = () => { pickerMode = "rule"; document.getElementById("pickerTitle").textContent = "Wybierz pasek wzorcowy"; pickerModal.classList.add("open"); runPickerSearch(); };
-    document.getElementById("addManualBtn").onclick = () => { if (!active?.id) { toast("Najpierw zapisz program.", true); return; } pickerMode = "manual"; document.getElementById("pickerTitle").textContent = "Dodaj pasek ręcznie do programu"; pickerModal.classList.add("open"); runPickerSearch(); };
-    document.getElementById("pickerGoBtn").onclick = runPickerSearch;
+    let pickerPage = 1;
+    const colorCache = new Map();
 
-    async function runPickerSearch() {
-        const res = await rpc("rpc_admin_search_paski_for_picker", { p_q: document.getElementById("pickerQ").value.trim(), p_date: document.getElementById("pickerDate").value, p_page: 1, p_per_page: 25 });
-        const box = document.getElementById("pickerResults"); box.innerHTML = "";
-        (res.items || []).forEach(it => {
-            const row = document.createElement("div"); row.className = "pick-row";
-            const top = document.createElement("div"); top.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;";
-            top.innerHTML = `<span>#${it.id} • ${it.created_at}</span>`;
-            const b = document.createElement("button"); b.className = "btn btn-ok btn-sm"; b.textContent = pickerMode === "rule" ? "Użyj jako wzór" : "+ Przypisz ręcznie";
-            b.onclick = async () => {
-                if (pickerMode === "rule") {
-                    activeRules.push({ id: "rule_" + Date.now(), source_pasek_id: it.id, source_image_url: it.image_url, markers: [] });
-                    renderRules(); pickerModal.classList.remove("open");
-                } else {
-                    const ar = await rpc("rpc_admin_assign_program_paski", { p_program_id: active.id, p_items: [{ pasek_id: it.id, score: 1.0 }], p_mode: "manual" });
-                    if (ar.ok) { toast(`Dodano pasek #${it.id} ręcznie!`); pickerModal.classList.remove("open"); await loadPrograms(active.id); loadAssigned(1); }
-                }
-            };
-            top.appendChild(b);
-            const im = document.createElement("img"); im.src = it.image_url; im.loading = "lazy";
-            const tx = document.createElement("div"); tx.style.cssText = "font-size:12px;color:var(--muted)"; tx.textContent = it.ocr_text;
-            row.append(top, im, tx); box.appendChild(row);
-        });
+    function rgbToHsv(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+        let h = 0;
+        if (d !== 0) {
+            if (max === r) h = ((g - b) / d) % 6;
+            else if (max === g) h = (b - r) / d + 2;
+            else h = (r - g) / d + 4;
+            h *= 60; if (h < 0) h += 360;
+        }
+        return [h, max === 0 ? 0 : d / max, max];
+    }
+
+    async function analyzeDominantColors(id, url) {
+        if (colorCache.has(id)) return colorCache.get(id);
+        const cvs = await loadImageCanvas(url);
+        const s = document.createElement("canvas"); s.width = 64; s.height = 16;
+        const ctx = s.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(cvs, 0, 0, 64, 16);
+        const d = ctx.getImageData(0, 0, 64, 16).data;
+        const tot = 64 * 16;
+        let y = 0, r = 0, b = 0, k = 0;
+        for (let i = 0; i < d.length; i += 4) {
+            const [h, sat, val] = rgbToHsv(d[i], d[i + 1], d[i + 2]);
+            if (h >= 20 && h <= 66 && sat >= 0.36 && val >= 0.42) y++;
+            if ((h <= 18 || h >= 336) && sat >= 0.36 && val >= 0.30) r++;
+            if (h >= 185 && h <= 262 && sat >= 0.28 && val >= 0.20) b++;
+            if (val <= 0.24) k++;
+        }
+        const res = { yellow: y / tot, red: r / tot, blue: b / tot, black: k / tot };
+        colorCache.set(id, res);
+        return res;
+    }
+
+    const COLOR_META = {
+        yellow: { lbl: "Żółty", min: 0.20, icon: "🟨" },
+        red:    { lbl: "Czerwony", min: 0.20, icon: "🟥" },
+        blue:   { lbl: "Niebieski", min: 0.22, icon: "🟦" },
+        black:  { lbl: "Czarny", min: 0.30, icon: "⬛" }
+    };
+
+    document.getElementById("pickerCloseBtn").onclick = () => pickerModal.classList.remove("open");
+    document.getElementById("addRuleBannerBtn").onclick = () => { pickerMode = "rule"; document.getElementById("pickerTitle").textContent = "Wybierz pasek wzorcowy"; pickerModal.classList.add("open"); runPickerSearch(1); };
+    document.getElementById("addManualBtn").onclick = () => { if (!active?.id) { toast("Najpierw zapisz program.", true); return; } pickerMode = "manual"; document.getElementById("pickerTitle").textContent = "Dodaj pasek ręcznie do programu"; pickerModal.classList.add("open"); runPickerSearch(1); };
+    document.getElementById("pickerGoBtn").onclick = () => runPickerSearch(1);
+    document.getElementById("pickerClearBtn").onclick = () => {
+        document.getElementById("pickerQ").value = "";
+        document.getElementById("pickerDate").value = "";
+        document.getElementById("pickerType").value = "";
+        document.getElementById("pickerHourFrom").value = "";
+        document.getElementById("pickerHourTo").value = "";
+        document.getElementById("pickerColor").value = "";
+        document.getElementById("pickerDedup").checked = true;
+        runPickerSearch(1);
+    };
+    ["pickerDate", "pickerType", "pickerHourFrom", "pickerHourTo", "pickerColor", "pickerDedup"].forEach(id => {
+        document.getElementById(id).onchange = () => runPickerSearch(1);
+    });
+
+    function renderPickerCard(it, colorRatio, colorKey) {
+        const row = document.createElement("div"); row.className = "pick-row";
+        const top = document.createElement("div"); top.style.cssText = "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;";
+        const meta = document.createElement("span");
+        const cTxt = (colorKey && colorRatio !== undefined) ? ` • ${COLOR_META[colorKey].icon} ${Math.round(colorRatio * 100)}%` : "";
+        meta.textContent = `#${it.id} • ${it.created_at} • ${it.banner_type || "news"}${cTxt}`;
+        const b = document.createElement("button"); b.className = "btn btn-ok btn-sm";
+        b.textContent = pickerMode === "rule" ? "Użyj jako wzór" : "+ Przypisz ręcznie";
+        b.onclick = async () => {
+            if (pickerMode === "rule") {
+                activeRules.push({ id: "rule_" + Date.now(), source_pasek_id: it.id, source_image_url: it.image_url, markers: [] });
+                renderRules(); pickerModal.classList.remove("open");
+            } else {
+                const ar = await rpc("rpc_admin_assign_program_paski", { p_program_id: active.id, p_items: [{ pasek_id: it.id, score: 1.0 }], p_mode: "manual" });
+                if (ar.ok) { toast(`Dodano pasek #${it.id} ręcznie!`); pickerModal.classList.remove("open"); await loadPrograms(active.id); loadAssigned(1); }
+            }
+        };
+        top.append(meta, b);
+        const im = document.createElement("img"); im.src = it.image_url; im.loading = "lazy";
+        const tx = document.createElement("div"); tx.style.cssText = "font-size:12px;color:var(--muted)"; tx.textContent = it.ocr_text;
+        row.append(top, im, tx);
+        return row;
+    }
+
+    async function runPickerSearch(page) {
+        pickerPage = Math.max(1, page || 1);
+        const box = document.getElementById("pickerResults");
+        const st = document.getElementById("pickerStatus");
+        const pg = document.getElementById("pickerPager");
+        box.innerHTML = ""; pg.innerHTML = "";
+        const wantColor = document.getElementById("pickerColor").value;
+        const baseParams = {
+            p_q: document.getElementById("pickerQ").value.trim(),
+            p_date: document.getElementById("pickerDate").value,
+            p_type: document.getElementById("pickerType").value,
+            p_hour_from: document.getElementById("pickerHourFrom").value,
+            p_hour_to: document.getElementById("pickerHourTo").value,
+            p_hide_duplicates: document.getElementById("pickerDedup").checked
+        };
+
+        if (!wantColor) {
+            st.textContent = "Szukanie...";
+            const res = await rpc("rpc_admin_search_paski_for_picker", Object.assign({}, baseParams, { p_page: pickerPage, p_per_page: 30 }));
+            const items = res.items || [];
+            st.textContent = `Znaleziono: ${res.total || 0} pasków • Strona ${res.page || 1} / ${res.total_pages || 1}`;
+            if (!items.length) box.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">Brak pasków spełniających filtry.</div>`;
+            items.forEach(it => box.appendChild(renderPickerCard(it)));
+            const info = document.createElement("span"); info.textContent = `Strona ${res.page || 1} z ${res.total_pages || 1}`;
+            const btns = document.createElement("div"); btns.style.cssText = "display:flex;gap:6px;";
+            const bp = document.createElement("button"); bp.className = "btn btn-sm"; bp.textContent = "‹ Poprzednia"; bp.disabled = pickerPage <= 1; bp.onclick = () => runPickerSearch(pickerPage - 1);
+            const bn = document.createElement("button"); bn.className = "btn btn-sm"; bn.textContent = "Następna ›"; bn.disabled = pickerPage >= (res.total_pages || 1); bn.onclick = () => runPickerSearch(pickerPage + 1);
+            btns.append(bp, bn); pg.append(info, btns);
+            return;
+        }
+
+        // Tryb filtrowania wg dominującego koloru (skanuje paczki po 60 pasków do znalezienia 24 pasujących)
+        const cm = COLOR_META[wantColor];
+        let scanP = pickerPage, found = 0, checked = 0, totalPages = 1;
+        st.textContent = `${cm.icon} Szukam pasków z dużą ilością koloru (${cm.lbl})...`;
+        for (let iter = 0; iter < 5 && found < 24; iter++) {
+            const res = await rpc("rpc_admin_search_paski_for_picker", Object.assign({}, baseParams, { p_page: scanP, p_per_page: 60 }));
+            totalPages = res.total_pages || 1;
+            const list = res.items || [];
+            if (!list.length) break;
+            for (let i = 0; i < list.length && found < 24; i += 6) {
+                const chunk = list.slice(i, i + 6);
+                await Promise.all(chunk.map(async (it) => {
+                    try {
+                        const ratios = await analyzeDominantColors(it.id, it.image_url);
+                        if (ratios[wantColor] >= cm.min) {
+                            found++;
+                            box.appendChild(renderPickerCard(it, ratios[wantColor], wantColor));
+                        }
+                    } catch {}
+                    checked++;
+                }));
+                st.textContent = `${cm.icon} Sprawdzono: ${checked} • Pasujących (${cm.lbl}): ${found}`;
+            }
+            if (scanP >= totalPages) break;
+            scanP++;
+        }
+        if (!found) box.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">Nie znaleziono pasujących pasków w tej partii — kliknij „Szukaj dalej”.</div>`;
+        if (scanP <= totalPages) {
+            const more = document.createElement("button"); more.className = "btn btn-sm btn-blue"; more.textContent = "Szukaj w starszych paskach →";
+            more.onclick = () => runPickerSearch(scanP);
+            pg.appendChild(more);
+        }
     }
 
     // SKANOWANIE / PRZYPORZĄDKOWANIE
