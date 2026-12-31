@@ -821,45 +821,117 @@
         </div>
     </div>
 
-    <script>
+<script>
         (async function () {
             const cfg = window.PASKI_CONFIG;
-            const TOKEN = sessionStorage.getItem("paski_session_token") || localStorage.getItem("paski_session_token");
-            if (!TOKEN) { location.replace("./login.html"); return; }
-
-            async function rpc(name, params) {
-                const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
-                    method: "POST",
-                    headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-                    body: JSON.stringify(Object.assign({ p_token: TOKEN }, params || {}))
-                });
-                const data = await res.json();
-                if (data && data.error === "UNAUTHORIZED") {
-                    sessionStorage.removeItem("paski_session_token");
-                    localStorage.removeItem("paski_session_token");
-                    location.replace("./login.html");
-                    throw new Error("UNAUTHORIZED");
-                }
-                return data;
-            }
-
-            const me = await rpc("rpc_me");
-            if (!me || !me.ok) {
-                sessionStorage.removeItem("paski_session_token");
-                localStorage.removeItem("paski_session_token");
-                location.replace("./login.html");
+            if (!cfg || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
+                document.getElementById("liveText").textContent = "Błąd konfiguracji";
                 return;
             }
-            const CURRENT_USER = me.user.username;
-            const IS_ADMIN = Boolean(me.user.is_admin);
 
-            const SVG = {
-                heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
-                comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-                copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-                download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
-            };
+            // Bezpieczne odczytywanie/zapisywanie storage (nigdy nie wywali strony)
+            function safeGet(store, key, defVal) {
+                try { const v = store.getItem(key); return v === null ? defVal : v; } catch (e) { return defVal; }
+            }
+            function safeSet(store, key, val) {
+                try { store.setItem(key, val); } catch (e) {}
+            }
+            function safeDel(store, key) {
+                try { store.removeItem(key); } catch (e) {}
+            }
+            function readIntList(key, maxLen) {
+                try {
+                    const raw = safeGet(sessionStorage, key, "[]");
+                    const arr = JSON.parse(raw);
+                    if (!Array.isArray(arr)) return [];
+                    const clean = arr.map(Number).filter(n => Number.isInteger(n) && n > 0);
+                    return maxLen ? clean.slice(0, maxLen) : clean;
+                } catch (e) {
+                    safeDel(sessionStorage, key);
+                    return [];
+                }
+            }
 
+            function getActiveToken() {
+                return safeGet(localStorage, "paski_session_token", "") || safeGet(sessionStorage, "paski_session_token", "");
+            }
+
+            let TOKEN = getActiveToken();
+            if (!TOKEN) { location.replace("./login.html"); return; }
+
+            function clearAllTokensAndRedirect() {
+                safeDel(sessionStorage, "paski_session_token");
+                safeDel(localStorage, "paski_session_token");
+                location.replace("./login.html");
+            }
+
+            // PANCERNE RPC: timeout 12s, cache: no-store, 1x auto-retry przy błędzie sieci/5xx, bezpieczny JSON
+            async function rpc(name, params, opts) {
+                const timeoutMs = (opts && opts.timeoutMs) || 12000;
+                const externalSignal = opts && opts.signal;
+                const maxAttempts = (opts && opts.noRetry) ? 1 : 2;
+                let lastErr = null;
+
+                for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                    if (externalSignal && externalSignal.aborted) throw new DOMException("Aborted", "AbortError");
+                    const ac = new AbortController();
+                    const onExtAbort = () => ac.abort();
+                    if (externalSignal) externalSignal.addEventListener("abort", onExtAbort, { once: true });
+                    const timer = setTimeout(() => ac.abort(), timeoutMs);
+
+                    try {
+                        const res = await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+                            method: "POST",
+                            cache: "no-store",
+                            signal: ac.signal,
+                            headers: {
+                                "apikey": cfg.SUPABASE_ANON_KEY,
+                                "Authorization": `Bearer ${cfg.SUPABASE_ANON_KEY}`,
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(Object.assign({ p_token: (opts && opts.token) || TOKEN }, params || {}))
+                        });
+
+                        const raw = await res.text();
+                        let data = null;
+                        try { data = raw ? JSON.parse(raw) : {}; }
+                        catch (je) { data = { error: `HTTP ${res.status}` }; }
+
+                        if (!res.ok) {
+                            const msg = (data && (data.message || data.error)) || `HTTP ${res.status}`;
+                            if (res.status >= 500 && attempt < maxAttempts) {
+                                lastErr = new Error(msg);
+                                await new Promise(r => setTimeout(r, 600));
+                                continue;
+                            }
+                            if (!data || !data.error) data = { error: msg };
+                        }
+
+                        if (data && data.error === "UNAUTHORIZED") {
+                            if (!(opts && opts.skipAuthRedirect)) {
+                                clearAllTokensAndRedirect();
+                                throw new Error("UNAUTHORIZED");
+                            }
+                        }
+                        return data;
+                    } catch (err) {
+                        if (err && err.message === "UNAUTHORIZED") throw err;
+                        if (externalSignal && externalSignal.aborted) throw err;
+                        lastErr = err;
+                        if (attempt < maxAttempts) {
+                            await new Promise(r => setTimeout(r, 600));
+                            continue;
+                        }
+                        throw lastErr;
+                    } finally {
+                        clearTimeout(timer);
+                        if (externalSignal) externalSignal.removeEventListener("abort", onExtAbort);
+                    }
+                }
+                throw lastErr || new Error("RPC error");
+            }
+
+            // REFERENCJE DOM
             const feedEl = document.getElementById("feed");
             const mainToolbar = document.getElementById("mainToolbar");
             const paginationWrap = document.getElementById("paginationWrap");
@@ -890,47 +962,94 @@
             const summaryTime = document.getElementById("summaryTime");
             const summaryBody = document.getElementById("summaryBody");
             const logoutBtn = document.getElementById("logoutBtn");
+            const adminRailHead = document.getElementById("adminRailHead");
+            const searchRailHead = document.getElementById("searchRailHead");
+
+            // Weryfikacja sesji z odpornością na dual-token i błędy sieci (NIGDY nie wiesza strony na "Sprawdzanie"!)
+            async function authenticateBoot() {
+                const candidates = [];
+                const lsTok = safeGet(localStorage, "paski_session_token", "");
+                const ssTok = safeGet(sessionStorage, "paski_session_token", "");
+                if (lsTok) candidates.push({ store: "local", tok: lsTok });
+                if (ssTok && ssTok !== lsTok) candidates.push({ store: "session", tok: ssTok });
+
+                for (const cand of candidates) {
+                    const me = await rpc("rpc_me", {}, { token: cand.tok, skipAuthRedirect: true, timeoutMs: 9000 });
+                    if (me && me.ok && me.user) {
+                        TOKEN = cand.tok;
+                        return me;
+                    }
+                    if (me && me.error === "UNAUTHORIZED") {
+                        safeDel(cand.store === "local" ? localStorage : sessionStorage, "paski_session_token");
+                    }
+                }
+                if (!getActiveToken()) {
+                    clearAllTokensAndRedirect();
+                    throw new Error("UNAUTHORIZED");
+                }
+                // Jeśli oba wygasły
+                clearAllTokensAndRedirect();
+                throw new Error("UNAUTHORIZED");
+            }
+
+            let CURRENT_USER = "";
+            let IS_ADMIN = false;
+
+            while (true) {
+                try {
+                    const me = await authenticateBoot();
+                    CURRENT_USER = me.user.username;
+                    IS_ADMIN = Boolean(me.user.is_admin);
+                    break;
+                } catch (bootErr) {
+                    if (bootErr && bootErr.message === "UNAUTHORIZED") return;
+                    liveDot.classList.remove("online");
+                    liveTxt.textContent = "Ponawiam...";
+                    feedEl.innerHTML = `<div class="empty-state">Chwilowy problem z połączeniem z bazą (${bootErr.message || "timeout"}). Ponawiam automatycznie...<div style="margin-top:12px;"><button type="button" class="btn btn-sm btn-active" id="bootRetryBtn">Spróbuj teraz</button></div></div>`;
+                    await new Promise(resolve => {
+                        const t = setTimeout(resolve, 3500);
+                        const rb = document.getElementById("bootRetryBtn");
+                        if (rb) rb.onclick = () => { clearTimeout(t); resolve(); };
+                    });
+                }
+            }
+
+            const SVG = {
+                heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+                comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+                download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+            };
+
             logoutBtn.textContent = `Wyloguj (${CURRENT_USER})`;
             logoutBtn.onclick = async () => {
-                await rpc("rpc_logout");
-                sessionStorage.removeItem("paski_session_token");
-                localStorage.removeItem("paski_session_token");
-                location.replace("./login.html");
+                try { await rpc("rpc_logout", {}, { noRetry: true, timeoutMs: 4000 }); } catch (e) {}
+                clearAllTokensAndRedirect();
             };
 
             const welcomeModal = document.getElementById("welcomeModal");
-            const closeWelcome = () => { localStorage.setItem("paski_welcome_accepted", "1"); welcomeModal.classList.remove("open"); };
+            const closeWelcome = () => { safeSet(localStorage, "paski_welcome_accepted", "1"); welcomeModal.classList.remove("open"); };
             document.getElementById("aboutBtn").onclick = () => welcomeModal.classList.add("open");
             document.getElementById("welcomeCloseBtn").onclick = closeWelcome;
             document.getElementById("welcomeAcceptBtn").onclick = closeWelcome;
             welcomeModal.addEventListener("click", (e) => { if (e.target === welcomeModal) closeWelcome(); });
-            if (!localStorage.getItem("paski_welcome_accepted")) welcomeModal.classList.add("open");
-
-            if (localStorage.getItem("paski_summary_collapsed") === "1") summaryCard.classList.add("collapsed");
-            summaryHead.onclick = () => {
-                const isC = summaryCard.classList.toggle("collapsed");
-                localStorage.setItem("paski_summary_collapsed", isC ? "1" : "0");
-            };
-            const adminRailHead = document.getElementById("adminRailHead");
-            const searchRailHead = document.getElementById("searchRailHead");
-            if (localStorage.getItem("paski_admin_rail_collapsed") === "1") adminBar.classList.add("collapsed");
-            if (localStorage.getItem("paski_search_rail_collapsed") === "1") mainToolbar.classList.add("collapsed");
-            if (adminRailHead) adminRailHead.onclick = () => {
-                const c = adminBar.classList.toggle("collapsed");
-                localStorage.setItem("paski_admin_rail_collapsed", c ? "1" : "0");
-            };
-            if (searchRailHead) searchRailHead.onclick = () => {
-                const c = mainToolbar.classList.toggle("collapsed");
-                localStorage.setItem("paski_search_rail_collapsed", c ? "1" : "0");
-            };
-
-            hidePersonChk.checked = localStorage.getItem("paski_hide_person") !== "0";
-            hideAuthorChk.checked = localStorage.getItem("paski_hide_author") !== "0";
-            hideNewsChk.checked = localStorage.getItem("paski_hide_news") === "1";
-            hideDupChk.checked = localStorage.getItem("paski_hide_dups") === "1";
+            if (!safeGet(localStorage, "paski_welcome_accepted", "")) welcomeModal.classList.add("open");
 
             const adminBar = document.getElementById("adminBar");
             const adminNavLink = document.getElementById("adminNavLink");
+            if (safeGet(localStorage, "paski_summary_collapsed", "") === "1") summaryCard.classList.add("collapsed");
+            summaryHead.onclick = () => safeSet(localStorage, "paski_summary_collapsed", summaryCard.classList.toggle("collapsed") ? "1" : "0");
+
+            if (safeGet(localStorage, "paski_admin_rail_collapsed", "") === "1") adminBar.classList.add("collapsed");
+            if (safeGet(localStorage, "paski_search_rail_collapsed", "") === "1") mainToolbar.classList.add("collapsed");
+            if (adminRailHead) adminRailHead.onclick = () => safeSet(localStorage, "paski_admin_rail_collapsed", adminBar.classList.toggle("collapsed") ? "1" : "0");
+            if (searchRailHead) searchRailHead.onclick = () => safeSet(localStorage, "paski_search_rail_collapsed", mainToolbar.classList.toggle("collapsed") ? "1" : "0");
+
+            hidePersonChk.checked = safeGet(localStorage, "paski_hide_person", "1") !== "0";
+            hideAuthorChk.checked = safeGet(localStorage, "paski_hide_author", "1") !== "0";
+            hideNewsChk.checked = safeGet(localStorage, "paski_hide_news", "0") === "1";
+            hideDupChk.checked = safeGet(localStorage, "paski_hide_dups", "0") === "1";
+
             const tabApproved = document.getElementById("tabApproved");
             const tabPending = document.getElementById("tabPending");
             const tabRejected = document.getElementById("tabRejected");
@@ -959,6 +1078,7 @@
             const rootCommentForm = document.getElementById("rootCommentForm");
             const rootNick = document.getElementById("rootNick");
             const rootContent = document.getElementById("rootContent");
+            const commentsTree = document.getElementById("commentsTree");
 
             const progAssignModal = document.getElementById("progAssignModal");
             const progAssignTitle = document.getElementById("progAssignTitle");
@@ -968,16 +1088,15 @@
 
             let currentPage = 1, totalPages = 1, totalMatching = 0;
             let currentQuery = "", currentDate = "", currentSort = "newest", currentStatus = "approved", currentProgramId = "";
-            let highestId = 0, isLoading = false, debounceTimer = null, moderationEnabled = false, compMode = false, mergeMode = false, activeModalPasekId = null;
+            let highestId = 0, loadSeq = 0, activeLoadAbort = null, feedHadError = false;
+            let debounceTimer = null, moderationEnabled = false, compMode = false, mergeMode = false, activeModalPasekId = null;
             let lastLoadedItems = [], programsList = [];
             const manualGroupsCache = new Map();
 
-            let selectedIds = [];
-            try { const s = JSON.parse(sessionStorage.getItem("paski_comp_ids") || "[]"); if (Array.isArray(s)) selectedIds = s.slice(0, 20); } catch (e) {}
+            let selectedIds = readIntList("paski_comp_ids", 20);
             if (selectedIds.length > 0) compMode = true;
 
-            let mergeIds = [];
-            try { const m = JSON.parse(sessionStorage.getItem("paski_merge_ids") || "[]"); if (Array.isArray(m)) mergeIds = m; } catch (e) {}
+            let mergeIds = readIntList("paski_merge_ids", 50);
             if (IS_ADMIN && mergeIds.length > 0 && !compMode) mergeMode = true;
 
             function normalizeOcrForCompare(txt) {
@@ -988,9 +1107,9 @@
                 return normalizeOcrForCompare(a.ocr_text) !== normalizeOcrForCompare(b.ocr_text);
             }
             function applyManualGroupKnowledge(items) {
-                if (!IS_ADMIN || !Array.isArray(items)) return items;
-                items.forEach(it => { if (it.group_hash && it.ocr_edited_manually) manualGroupsCache.set(it.group_hash, it.ocr_text); });
-                items.forEach(it => { if (it.group_hash && manualGroupsCache.has(it.group_hash)) { it.ocr_edited_manually = true; it.ocr_text = manualGroupsCache.get(it.group_hash); } });
+                if (!IS_ADMIN || !Array.isArray(items)) return items || [];
+                items.forEach(it => { if (it && it.group_hash && it.ocr_edited_manually) manualGroupsCache.set(it.group_hash, it.ocr_text); });
+                items.forEach(it => { if (it && it.group_hash && manualGroupsCache.has(it.group_hash)) { it.ocr_edited_manually = true; it.ocr_text = manualGroupsCache.get(it.group_hash); } });
                 return items;
             }
             function syncManualOcrBadgesInDom(groupHash, ocrText) {
@@ -1010,7 +1129,7 @@
             }
 
             function saveSelection() {
-                try { sessionStorage.setItem("paski_comp_ids", JSON.stringify(selectedIds)); } catch (e) {}
+                safeSet(sessionStorage, "paski_comp_ids", JSON.stringify(selectedIds));
                 compCountEl.textContent = selectedIds.length;
                 compGenerateBtn.disabled = selectedIds.length < 2 || selectedIds.length > 20;
                 compDock.classList.toggle("visible", !mergeMode && (compMode || selectedIds.length > 0));
@@ -1018,7 +1137,7 @@
                 compModeBtn.classList.toggle("btn-active", compMode);
             }
             function saveMergeSelection() {
-                try { sessionStorage.setItem("paski_merge_ids", JSON.stringify(mergeIds)); } catch (e) {}
+                safeSet(sessionStorage, "paski_merge_ids", JSON.stringify(mergeIds));
                 mergeCountEl.textContent = mergeIds.length;
                 mergeConfirmBtn.disabled = mergeIds.length < 2;
                 mergeDock.classList.toggle("visible", IS_ADMIN && (mergeMode || mergeIds.length > 0));
@@ -1072,10 +1191,9 @@
                 }).catch(() => {});
             }
 
-            // PROGRAMY TV: LISTA DO FILTRA + TAGI NA KARTACH (PUBLICZNE LINKI DO program.html)
             async function loadProgramsFilter() {
                 try {
-                    const pr = await rpc("rpc_list_programs");
+                    const pr = await rpc("rpc_list_programs", {}, { timeoutMs: 8000 });
                     if (pr && pr.ok) {
                         programsList = pr.items || [];
                         const prev = programFilterSelect.value;
@@ -1096,7 +1214,7 @@
                 if (!items || !items.length) return;
                 try {
                     const ids = items.map(x => x.id);
-                    const tr = await rpc("rpc_get_paski_program_tags", { p_pasek_ids: ids });
+                    const tr = await rpc("rpc_get_paski_program_tags", { p_pasek_ids: ids }, { timeoutMs: 8000 });
                     if (!tr || !tr.ok || !tr.tags) return;
                     ids.forEach(pid => {
                         const meta = feedEl.querySelector(`.pasek-card[data-id="${pid}"] .card-meta`);
@@ -1122,7 +1240,6 @@
                 loadProgramsFilter();
             });
 
-            // MODAL: RĘCZNE PRZYPISANIE PASKA DO PROGRAMU
             const closeProgAssignModal = () => progAssignModal.classList.remove("open");
             document.getElementById("progAssignCloseBtn").onclick = closeProgAssignModal;
             progAssignModal.addEventListener("click", (e) => { if (e.target === progAssignModal) closeProgAssignModal(); });
@@ -1136,65 +1253,60 @@
                 progAssignList.innerHTML = `<div style="color:var(--muted);font-size:13px;">Ładowanie...</div>`;
                 progAssignModal.classList.add("open");
 
-                const [pr, tr] = await Promise.all([
-                    rpc("rpc_list_programs"),
-                    rpc("rpc_get_paski_program_tags", { p_pasek_ids: [item.id] })
-                ]);
-                const allProgs = (pr && pr.ok && Array.isArray(pr.items)) ? pr.items : [];
-                const currentTags = (tr && tr.ok && tr.tags && tr.tags[String(item.id)]) ? tr.tags[String(item.id)] : [];
-                const assignedMap = new Map(currentTags.map(t => [Number(t.id), t]));
+                try {
+                    const [pr, tr] = await Promise.all([
+                        rpc("rpc_list_programs"),
+                        rpc("rpc_get_paski_program_tags", { p_pasek_ids: [item.id] })
+                    ]);
+                    const allProgs = (pr && pr.ok && Array.isArray(pr.items)) ? pr.items : [];
+                    const currentTags = (tr && tr.ok && tr.tags && tr.tags[String(item.id)]) ? tr.tags[String(item.id)] : [];
+                    const assignedMap = new Map(currentTags.map(t => [Number(t.id), t]));
 
-                progAssignList.innerHTML = "";
-                if (!allProgs.length) {
-                    progAssignList.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak programów. Utwórz je w Panelu Admina.</div>`;
-                    return;
+                    progAssignList.innerHTML = "";
+                    if (!allProgs.length) { progAssignList.innerHTML = `<div style="color:var(--muted);font-size:13px;">Brak programów. Utwórz je w Panelu Admina.</div>`; return; }
+                    allProgs.forEach(p => {
+                        const row = document.createElement("div");
+                        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:6px;background:var(--input);border:1px solid var(--border);";
+                        const left = document.createElement("div");
+                        left.style.cssText = "display:flex;align-items:center;gap:8px;min-width:0;";
+                        const dot = document.createElement("span");
+                        dot.style.cssText = `width:8px;height:8px;border-radius:50%;background:${p.color || "#94a3b8"};flex-shrink:0;`;
+                        const nm = document.createElement("strong");
+                        nm.style.cssText = "font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+                        nm.textContent = p.name;
+                        left.append(dot, nm);
+
+                        const btn = document.createElement("button"); btn.type = "button";
+                        const syncBtn = () => {
+                            const ex = assignedMap.get(Number(p.id));
+                            if (ex) { btn.className = "btn btn-sm btn-danger-hover"; btn.textContent = ex.assigned_by === "manual" ? "Usuń (ręcznie)" : "Usuń (auto)"; row.style.borderColor = "var(--border-strong)"; }
+                            else { btn.className = "btn btn-sm btn-active"; btn.textContent = "Dodaj"; row.style.borderColor = "var(--border)"; }
+                        };
+                        syncBtn();
+
+                        btn.onclick = async () => {
+                            btn.disabled = true;
+                            try {
+                                const ex = assignedMap.get(Number(p.id));
+                                if (ex) {
+                                    const r = await rpc("rpc_admin_exclude_program_pasek", { p_program_id: p.id, p_pasek_id: item.id });
+                                    if (r && r.ok) { assignedMap.delete(Number(p.id)); progAssignStatus.textContent = `Usunięto z programu „${p.name}”.`; }
+                                } else {
+                                    const r = await rpc("rpc_admin_assign_program_paski", { p_program_id: p.id, p_items: [{ pasek_id: item.id, score: 1.0 }], p_mode: "manual" });
+                                    if (r && r.ok) { assignedMap.set(Number(p.id), { id: p.id, name: p.name, color: p.color, assigned_by: "manual" }); progAssignStatus.textContent = `Przypisano do programu „${p.name}”.`; }
+                                }
+                                syncBtn();
+                                hydrateProgramTagsForCards([item]);
+                                loadProgramsFilter();
+                            } finally { btn.disabled = false; }
+                        };
+                        row.append(left, btn); progAssignList.appendChild(row);
+                    });
+                } catch (e) {
+                    progAssignList.innerHTML = `<div style="color:#e8a8a8;font-size:13px;">Błąd pobierania programów.</div>`;
                 }
-                allProgs.forEach(p => {
-                    const row = document.createElement("div");
-                    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:6px;background:var(--input);border:1px solid var(--border);";
-                    const left = document.createElement("div");
-                    left.style.cssText = "display:flex;align-items:center;gap:8px;min-width:0;";
-                    const dot = document.createElement("span");
-                    dot.style.cssText = `width:8px;height:8px;border-radius:50%;background:${p.color || "#94a3b8"};flex-shrink:0;`;
-                    const nm = document.createElement("strong");
-                    nm.style.cssText = "font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
-                    nm.textContent = p.name;
-                    left.append(dot, nm);
-
-                    const btn = document.createElement("button"); btn.type = "button";
-                    const syncBtn = () => {
-                        const ex = assignedMap.get(Number(p.id));
-                        if (ex) {
-                            btn.className = "btn btn-sm btn-danger-hover";
-                            btn.textContent = ex.assigned_by === "manual" ? "Usuń (ręcznie)" : "Usuń (auto)";
-                            row.style.borderColor = "var(--border-strong)";
-                        } else {
-                            btn.className = "btn btn-sm btn-active";
-                            btn.textContent = "Dodaj";
-                            row.style.borderColor = "var(--border)";
-                        }
-                    };
-                    syncBtn();
-
-                    btn.onclick = async () => {
-                        btn.disabled = true;
-                        const ex = assignedMap.get(Number(p.id));
-                        if (ex) {
-                            const r = await rpc("rpc_admin_exclude_program_pasek", { p_program_id: p.id, p_pasek_id: item.id });
-                            if (r && r.ok) { assignedMap.delete(Number(p.id)); progAssignStatus.textContent = `Usunięto z programu „${p.name}”.`; }
-                        } else {
-                            const r = await rpc("rpc_admin_assign_program_paski", { p_program_id: p.id, p_items: [{ pasek_id: item.id, score: 1.0 }], p_mode: "manual" });
-                            if (r && r.ok) { assignedMap.set(Number(p.id), { id: p.id, name: p.name, color: p.color, assigned_by: "manual" }); progAssignStatus.textContent = `Przypisano do programu „${p.name}”.`; }
-                        }
-                        syncBtn(); btn.disabled = false;
-                        hydrateProgramTagsForCards([item]);
-                        loadProgramsFilter();
-                    };
-                    row.append(left, btn); progAssignList.appendChild(row);
-                });
             }
 
-            // TWORZENIE KARTY PASKA
             function createCardElement(item, onMutate) {
                 const isSel = selectedIds.includes(item.id);
                 const isMergeSel = mergeIds.includes(item.id);
@@ -1205,7 +1317,6 @@
                 card.dataset.id = item.id;
                 if (item.group_hash) card.dataset.groupHash = item.group_hash;
 
-                // NAGŁÓWEK
                 const header = document.createElement("div"); header.className = "card-header";
                 const meta = document.createElement("div"); meta.className = "card-meta";
 
@@ -1237,12 +1348,11 @@
                     lblM.append(cbM, document.createTextNode("Połącz")); meta.appendChild(lblM);
                 }
 
-                const timeEl = document.createElement("span"); timeEl.className = "card-time"; timeEl.textContent = item.created_at;
+                const timeEl = document.createElement("span"); timeEl.className = "card-time"; timeEl.textContent = item.created_at || "";
                 meta.appendChild(timeEl);
 
                 if (item.group_hash) {
-                    const occ = document.createElement("a");
-                    occ.className = "meta-link";
+                    const occ = document.createElement("a"); occ.className = "meta-link";
                     occ.href = `./occurrences.html?g=${encodeURIComponent(item.group_hash)}`;
                     occ.textContent = `Wystąpił ${item.occurrence_count || 1}x`;
                     meta.appendChild(occ);
@@ -1269,11 +1379,10 @@
                     const noteDiv = document.createElement("div"); noteDiv.className = "ai-note-banner"; noteDiv.textContent = item.ai_note; card.appendChild(noteDiv);
                 }
 
-                // EDYTOR OCR
                 let ocrEditorBox = null, imgEl = null;
                 if (IS_ADMIN) {
                     ocrEditorBox = document.createElement("div"); ocrEditorBox.className = "admin-ocr-editor";
-                    const ta = document.createElement("textarea"); ta.className = "ocr-edit-textarea"; ta.rows = 2; ta.value = item.ocr_text;
+                    const ta = document.createElement("textarea"); ta.className = "ocr-edit-textarea"; ta.rows = 2; ta.value = item.ocr_text || "";
                     ta.oninput = () => { ta.style.height = "auto"; ta.style.height = Math.max(76, ta.scrollHeight + 6) + "px"; };
                     const ctrl = document.createElement("div"); ctrl.className = "ocr-edit-controls";
                     const leftBtns = document.createElement("div"); leftBtns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
@@ -1299,12 +1408,10 @@
                     ctrl.append(leftBtns, saveBtn); ocrEditorBox.append(ta, ctrl); card.appendChild(ocrEditorBox);
                 }
 
-                // OBRAZEK
                 const imgWrap = document.createElement("div"); imgWrap.className = "card-img-wrap";
-                imgEl = document.createElement("img"); imgEl.src = item.image_url; imgEl.alt = item.ocr_text; imgEl.loading = "lazy"; imgEl.decoding = "async";
+                imgEl = document.createElement("img"); imgEl.src = item.image_url; imgEl.alt = item.ocr_text || ""; imgEl.loading = "lazy"; imgEl.decoding = "async";
                 imgWrap.appendChild(imgEl); card.appendChild(imgWrap);
 
-                // PASEK AKCJI UŻYTKOWNIKA
                 const userBar = document.createElement("div"); userBar.className = "card-user-bar";
                 const leftActs = document.createElement("div"); leftActs.className = "action-group";
                 const likeBtn = document.createElement("button"); likeBtn.type = "button"; likeBtn.className = "act-btn" + (item.user_liked ? " liked" : "");
@@ -1323,7 +1430,7 @@
                 const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "act-btn act-icon-only-sm";
                 copyBtn.title = "Kopiuj tekst"; copyBtn.setAttribute("aria-label", "Kopiuj tekst");
                 copyBtn.innerHTML = `${SVG.copy}<span class="act-lbl-hide-sm">Kopiuj tekst</span>`;
-                copyBtn.onclick = () => copyTextWithFeedback(item.ocr_text, copyBtn);
+                copyBtn.onclick = () => copyTextWithFeedback(item.ocr_text || "", copyBtn);
 
                 const dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "act-btn act-icon-only-sm";
                 dlBtn.title = "Pobierz"; dlBtn.setAttribute("aria-label", "Pobierz");
@@ -1337,7 +1444,6 @@
                 rightActs.append(copyBtn, dlBtn);
                 userBar.append(leftActs, rightActs); card.appendChild(userBar);
 
-                // PASEK ADMINA NA KARCIE (JEDNOLITY, BEZ TĘCZY I EMOTEK)
                 if (IS_ADMIN) {
                     const adminCardBar = document.createElement("div"); adminCardBar.className = "card-admin-bar";
 
@@ -1391,7 +1497,6 @@
                         rb.onclick = async () => { await rpc("rpc_admin_set_pasek_status", { p_pasek_id: item.id, p_status: "rejected" }); item.status = "rejected"; if (onMutate) onMutate("status", "rejected"); else card.remove(); refreshStats(); };
                         modCluster.appendChild(rb);
                     }
-
                     adminCardBar.append(typeCluster, toolsCluster, modCluster);
                     card.appendChild(adminCardBar);
                 }
@@ -1399,13 +1504,12 @@
                 return card;
             }
 
-            // STRAŻNIK SUGESTII 24/7
             let guardRunning = false;
             async function runSuggestionsGuardWatchdog() {
                 if (!IS_ADMIN || guardRunning || document.hidden) return;
                 guardRunning = true;
                 try {
-                    const res = await rpc("rpc_admin_get_merge_suggestions");
+                    const res = await rpc("rpc_admin_get_merge_suggestions", {}, { timeoutMs: 8000 });
                     const suggs = (res && res.suggestions) || [];
                     const bad = suggs.filter(s => isConflictingManualPair(s.item_a, s.item_b));
                     if (bad.length > 0) {
@@ -1422,7 +1526,6 @@
                 } catch (e) {} finally { guardRunning = false; }
             }
 
-            // SKANER TŁA PODOBIEŃSTWA
             function popcnt32(v) { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; }
             function parsePixWords(hex) { if (!hex || hex.length !== 32) return null; return [parseInt(hex.slice(0, 8), 16) >>> 0, parseInt(hex.slice(8, 16), 16) >>> 0, parseInt(hex.slice(16, 24), 16) >>> 0, parseInt(hex.slice(24, 32), 16) >>> 0]; }
             function levSim(a, b) {
@@ -1440,7 +1543,7 @@
                 if (!IS_ADMIN || bgScanRunning || document.hidden) return;
                 bgScanRunning = true;
                 try {
-                    const data = await rpc("rpc_admin_get_scan_candidates");
+                    const data = await rpc("rpc_admin_get_scan_candidates", {}, { timeoutMs: 12000 });
                     if (!data || !data.ok) return;
                     const rawGroups = data.groups || []; lastScanGroupsCount = rawGroups.length;
                     const rejSet = new Set(); (data.rejected || []).forEach(([ga, gb]) => rejSet.add(ga < gb ? `${ga}|${gb}` : `${gb}|${ga}`));
@@ -1490,9 +1593,15 @@
             }
 
             async function loadSuggestionsTab() {
-                if (!IS_ADMIN || isLoading) return;
-                isLoading = true; feedEl.innerHTML = "";
+                if (!IS_ADMIN) return;
+                const mySeq = ++loadSeq;
+                if (activeLoadAbort) activeLoadAbort.abort();
+                activeLoadAbort = new AbortController();
+                feedEl.innerHTML = `<div class="empty-state">Ładowanie sugestii...</div>`;
                 try {
+                    const res = await rpc("rpc_admin_get_merge_suggestions", {}, { signal: activeLoadAbort.signal });
+                    if (mySeq !== loadSeq) return;
+                    feedEl.innerHTML = "";
                     const bar = document.createElement("div"); bar.className = "sugg-scan-bar";
                     const barTxt = document.createElement("span");
                     barTxt.textContent = `Skaner podobieństwa aktywny. Sprawdzanych grup: ${lastScanGroupsCount || "..."}`;
@@ -1502,7 +1611,6 @@
                     rescanBtn.onclick = async () => { rescanBtn.disabled = true; rescanBtn.textContent = "Skanowanie..."; await runBackgroundSimilarityScan(); await loadSuggestionsTab(); };
                     rightGrp.append(notice, rescanBtn); bar.append(barTxt, rightGrp); feedEl.appendChild(bar);
 
-                    const res = await rpc("rpc_admin_get_merge_suggestions");
                     const rawSuggs = (res && res.suggestions) || [];
                     const suggs = [], toAutoReject = [];
                     for (const s of rawSuggs) { if (isConflictingManualPair(s.item_a, s.item_b)) toAutoReject.push(s.id); else suggs.push(s); }
@@ -1531,10 +1639,12 @@
                         wrap.appendChild(createCardElement(s.item_b, onCardMutate));
                         feedEl.appendChild(wrap);
                     });
-                } finally { isLoading = false; }
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                    feedEl.innerHTML = `<div class="empty-state">Błąd ładowania sugestii (${err.message || "błąd sieci"}).</div>`;
+                }
             }
 
-            // KOMENTARZE
             async function openCommentsModal(item) {
                 activeModalPasekId = item.id;
                 modalTitle.textContent = `Komentarze — ${item.created_at}`;
@@ -1550,8 +1660,8 @@
                 commentsTree.innerHTML = `<div style="color:var(--muted);font-size:13px;">Ładowanie...</div>`;
                 const data = await rpc("rpc_get_comments", { p_pasek_id: pasekId });
                 const list = data.comments || [];
-                const btn = document.querySelector(`[data-comm-btn-id="${pasekId}"] span`);
-                if (btn) btn.textContent = `Komentarze (${list.length})`;
+                const btn = document.querySelector(`[data-comm-btn-id="${pasekId}"] .comm-cnt`);
+                if (btn) btn.textContent = String(list.length);
                 renderCommentTree(list);
             }
             function renderCommentTree(flatList) {
@@ -1588,7 +1698,7 @@
                         e.preventDefault();
                         const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rNick.value, p_content: rTxt.value, p_parent_id: node.id });
                         if (res.error) { alert(res.error); return; }
-                        const c = res.comments || []; const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"] span`); if (b) b.textContent = `Komentarze (${c.length})`;
+                        const c = res.comments || []; const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"] .comm-cnt`); if (b) b.textContent = String(c.length);
                         renderCommentTree(c);
                     };
                     acts.append(likeBtn, listBtn, replyBtn);
@@ -1608,11 +1718,10 @@
                 const res = await rpc("rpc_add_comment", { p_pasek_id: activeModalPasekId, p_nickname: rootNick.value, p_content: rootContent.value });
                 if (res.error) { alert(res.error); return; }
                 rootContent.value = ""; const c = res.comments || [];
-                const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"] span`); if (b) b.textContent = `Komentarze (${c.length})`;
+                const b = document.querySelector(`[data-comm-btn-id="${activeModalPasekId}"] .comm-cnt`); if (b) b.textContent = String(c.length);
                 renderCommentTree(c);
             };
 
-            // KOMPILACJA PNG & ŁĄCZENIE
             compModeBtn.onclick = () => { compMode = !compMode; if (compMode) mergeMode = false; saveSelection(); saveMergeSelection(); rerenderCurrentFeed(); };
             compClearBtn.onclick = () => {
                 selectedIds = []; saveSelection();
@@ -1657,7 +1766,6 @@
                 };
             }
 
-            // PAGINACJA
             function renderPagination() {
                 pageSummary.innerHTML = `Strona <strong>${currentPage}</strong> z <strong>${totalPages}</strong> &middot; Wyników: <strong>${totalMatching}</strong>`;
                 pageButtons.innerHTML = "";
@@ -1685,10 +1793,19 @@
                 jumpForm.append(lbl, inp, goBtn); pageButtons.appendChild(jumpForm);
             }
 
+            // PANCERNE ŁADOWANIE STRONY (bez blokady isLoading, z anulowaniem i czytelnym recovery)
             async function loadPage(pageNum) {
                 if (currentStatus === "suggestions") { await loadSuggestionsTab(); return; }
-                if (isLoading) return;
-                isLoading = true; currentPage = Math.max(1, pageNum); highestId = 0; feedEl.innerHTML = "";
+                const mySeq = ++loadSeq;
+                if (activeLoadAbort) activeLoadAbort.abort();
+                activeLoadAbort = new AbortController();
+
+                currentPage = Math.max(1, pageNum);
+                highestId = 0;
+                feedHadError = false;
+                feedEl.innerHTML = `<div class="empty-state">Ładowanie pasków...</div>`;
+                pageSummary.textContent = "Ładowanie...";
+
                 try {
                     let data;
                     if (currentProgramId) {
@@ -1696,27 +1813,69 @@
                             p_program_id: parseInt(currentProgramId, 10),
                             p_q: currentQuery, p_date: currentDate, p_hide_duplicates: hideDupChk.checked,
                             p_page: currentPage, p_per_page: 20
-                        });
+                        }, { signal: activeLoadAbort.signal, timeoutMs: 15000 });
                     } else {
                         data = await rpc("rpc_get_paski", {
                             p_q: currentQuery, p_date: currentDate, p_sort: currentSort,
                             p_status: IS_ADMIN ? currentStatus : "approved", p_page: currentPage, p_per_page: 20,
                             p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked,
                             p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
-                        });
+                        }, { signal: activeLoadAbort.signal, timeoutMs: 15000 });
                     }
-                    totalMatching = data.total || 0; totalPages = data.total_pages || 1;
+
+                    if (mySeq !== loadSeq) return;
+                    if (!data || data.error) throw new Error((data && data.error) || "Nieprawidłowa odpowiedź serwera");
+
+                    totalMatching = Number(data.total || 0);
+                    totalPages = Math.max(1, Number(data.total_pages || 1));
                     if (currentPage > totalPages) currentPage = totalPages;
+
                     const items = applyManualGroupKnowledge(data.items || []);
                     lastLoadedItems = items;
+                    feedEl.innerHTML = "";
+
                     if (!items.length) {
                         const empty = document.createElement("div"); empty.className = "empty-state"; empty.textContent = "Brak pasków spełniających wybrane kryteria."; feedEl.appendChild(empty);
                     } else {
-                        for (const item of items) { if (item.id > highestId) highestId = item.id; feedEl.appendChild(createCardElement(item)); }
+                        for (const item of items) {
+                            try {
+                                if (item.id > highestId) highestId = item.id;
+                                feedEl.appendChild(createCardElement(item));
+                            } catch (cardErr) {
+                                console.warn("Błąd renderowania karty #" + (item && item.id), cardErr);
+                            }
+                        }
                         hydrateProgramTagsForCards(items);
                     }
                     renderPagination();
-                } finally { isLoading = false; }
+                } catch (err) {
+                    if (mySeq !== loadSeq) return;
+                    if (err && err.name === "AbortError") return;
+                    feedHadError = true;
+                    const errBox = document.createElement("div");
+                    errBox.className = "empty-state";
+                    errBox.innerHTML = `<div>Nie udało się załadować pasków (${err.message || "błąd połączenia"}).</div>`;
+                    const acts = document.createElement("div");
+                    acts.style.cssText = "margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;";
+                    const rBtn = document.createElement("button");
+                    rBtn.type = "button"; rBtn.className = "btn btn-sm btn-active"; rBtn.textContent = "Spróbuj ponownie";
+                    rBtn.onclick = () => loadPage(currentPage);
+                    acts.appendChild(rBtn);
+                    if (hideDupChk.checked) {
+                        const dBtn = document.createElement("button");
+                        dBtn.type = "button"; dBtn.className = "btn btn-sm"; dBtn.textContent = "Załaduj bez „Ukryj powtarzające się”";
+                        dBtn.onclick = () => {
+                            hideDupChk.checked = false;
+                            safeSet(localStorage, "paski_hide_dups", "0");
+                            loadPage(1);
+                        };
+                        acts.appendChild(dBtn);
+                    }
+                    errBox.appendChild(acts);
+                    feedEl.innerHTML = "";
+                    feedEl.appendChild(errBox);
+                    pageSummary.textContent = "Błąd ładowania";
+                }
             }
 
             function rerenderCurrentFeed() {
@@ -1727,7 +1886,7 @@
             }
 
             async function pollLiveUpdates() {
-                if (currentProgramId || !liveToggle.checked || isLoading || currentPage !== 1 || currentSort !== "newest" || currentStatus === "suggestions" || document.hidden) return;
+                if (currentProgramId || !liveToggle.checked || feedHadError || currentPage !== 1 || currentSort !== "newest" || currentStatus === "suggestions" || document.hidden) return;
                 if (document.querySelector(".admin-ocr-editor.open")) return;
                 try {
                     const data = await rpc("rpc_get_paski", {
@@ -1735,7 +1894,8 @@
                         p_status: IS_ADMIN ? currentStatus : "approved", p_after_id: highestId,
                         p_hide_person: hidePersonChk.checked, p_hide_author: hideAuthorChk.checked,
                         p_hide_news: hideNewsChk.checked, p_hide_duplicates: hideDupChk.checked
-                    });
+                    }, { timeoutMs: 8000, noRetry: true });
+                    if (!data || data.error) return;
                     const items = applyManualGroupKnowledge(data.items || []);
                     if (items.length > 0) {
                         totalMatching = data.total || totalMatching;
@@ -1757,8 +1917,10 @@
             async function refreshStats() {
                 if (document.hidden) return;
                 try {
-                    const stats = await rpc("rpc_get_stats");
-                    totalCountEl.textContent = stats.total_count; todayCountEl.textContent = stats.today_count;
+                    const stats = await rpc("rpc_get_stats", {}, { timeoutMs: 8000 });
+                    if (!stats || stats.error) return;
+                    totalCountEl.textContent = stats.total_count ?? "-";
+                    todayCountEl.textContent = stats.today_count ?? "-";
                     liveDot.classList.toggle("online", Boolean(stats.worker_alive));
                     liveTxt.textContent = stats.worker_alive ? "Na żywo" : "Offline";
                     moderationEnabled = Boolean(stats.moderation_mode);
@@ -1777,7 +1939,10 @@
                         navPendingBadge.style.display = stats.pending_count > 0 ? "inline-flex" : "none";
                         navPendingBadge.textContent = stats.pending_count;
                     }
-                } catch (e) {}
+                } catch (e) {
+                    liveDot.classList.remove("online");
+                    liveTxt.textContent = "Offline";
+                }
             }
 
             if (IS_ADMIN) {
@@ -1796,10 +1961,10 @@
                 updateActiveProgramBar();
                 loadPage(1);
             };
-            hidePersonChk.onchange = () => { localStorage.setItem("paski_hide_person", hidePersonChk.checked ? "1" : "0"); loadPage(1); };
-            hideAuthorChk.onchange = () => { localStorage.setItem("paski_hide_author", hideAuthorChk.checked ? "1" : "0"); loadPage(1); };
-            hideNewsChk.onchange = () => { localStorage.setItem("paski_hide_news", hideNewsChk.checked ? "1" : "0"); loadPage(1); };
-            hideDupChk.onchange = () => { localStorage.setItem("paski_hide_dups", hideDupChk.checked ? "1" : "0"); loadPage(1); };
+            hidePersonChk.onchange = () => { safeSet(localStorage, "paski_hide_person", hidePersonChk.checked ? "1" : "0"); loadPage(1); };
+            hideAuthorChk.onchange = () => { safeSet(localStorage, "paski_hide_author", hideAuthorChk.checked ? "1" : "0"); loadPage(1); };
+            hideNewsChk.onchange = () => { safeSet(localStorage, "paski_hide_news", hideNewsChk.checked ? "1" : "0"); loadPage(1); };
+            hideDupChk.onchange = () => { safeSet(localStorage, "paski_hide_dups", hideDupChk.checked ? "1" : "0"); loadPage(1); };
 
             searchInput.addEventListener("input", () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(() => { currentQuery = searchInput.value.trim(); loadPage(1); }, 300); });
             dateInput.addEventListener("change", () => { currentDate = dateInput.value; updateQuickButtons(); loadPage(1); });
@@ -1816,11 +1981,24 @@
                 }
             });
 
+            // Auto-odświeżenie po wybudzeniu komputera / powrocie na kartę / odzyskaniu sieci
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden) {
+                    refreshStats();
+                    if (feedHadError) loadPage(currentPage);
+                    else if (liveToggle.checked) pollLiveUpdates();
+                }
+            });
+            window.addEventListener("online", () => {
+                refreshStats();
+                if (feedHadError) loadPage(currentPage);
+            });
+
             setInterval(() => { refreshStats(); if (liveToggle.checked) pollLiveUpdates(); }, 15000);
             if (IS_ADMIN) {
-                setTimeout(runSuggestionsGuardWatchdog, 1500);
+                setTimeout(runSuggestionsGuardWatchdog, 3500);
                 setInterval(runSuggestionsGuardWatchdog, 30000);
-                setTimeout(runBackgroundSimilarityScan, 3500);
+                setTimeout(runBackgroundSimilarityScan, 5000);
                 setInterval(runBackgroundSimilarityScan, 90000);
             }
             saveSelection(); saveMergeSelection(); updateQuickButtons(); updateAdminTabs();
