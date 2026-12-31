@@ -301,7 +301,7 @@
     window.runAutoProgramTagger = runAutoProgramTagger;
 
     // Natychmiastowe wyzwalacze: start, powrót do karty, focus, powrót sieci + co 10s!
-    setTimeout(() => runAutoProgramTagger({ forcePrograms: true }), 300);
+    setTimeout(() => runAutoProgramTagger({ forcePrograms: true }), 2500);
     setInterval(() => runAutoProgramTagger({ forcePrograms: false }), POLL_INTERVAL_MS);
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden) runAutoProgramTagger({ forcePrograms: true });
